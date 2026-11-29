@@ -1534,7 +1534,7 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
       nagatsuAnnouncements: [
         {
           sourceLabel: "『DAY 1 指令書』の長津ブリーフィングと同文",
-          text: "「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン（総トン数約40t）』が突如全電源を喪失、AIS（自動船舶識別装置）も停波し、救難信号を発信した直後に通信が途絶いたしました。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」",
+          text: "「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン（総トン数約40t）』が突如全電源を喪失、AIS（自動船舶識別装置）も停波し、救難信号を発信した直後に通信が途絶いたしました。出港記録によると、同船は小笠原でスキューバダイビングの案内を行っており、船長1名と乗客のダイバー2名、計3名が乗船している模様です。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」",
         },
       ],
       gmGuides: [
@@ -2168,7 +2168,7 @@ ${PRE_GAME_GM_ANNOUNCEMENT_PART2}
 📢【GMからの開始描写】：「これより本編を開始します。現在、東京・霞が関にある海上保安庁本部の会議室には朝潮・貝浜・長津（6名時はGMが担当）の3名が、約1,000km離れた小笠原諸島・父島にある海上保安庁支部の会議室には坂凪・太刀魚・浪寄・初瀬の4名が集まっており、両会議室が通信回線で結ばれています。」
 
 ┏━━ 📡 オペレーター（長津）のアナウンス（『DAY 1 指令書』と同文） ━━┓
-「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン（総トン数約40t）』が突如全電源を喪失、AIS（自動船舶識別装置）も停波し、救難信号を発信した直後に通信が途絶いたしました。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」
+「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン（総トン数約40t）』が突如全電源を喪失、AIS（自動船舶識別装置）も停波し、救難信号を発信した直後に通信が途絶いたしました。出港記録によると、同船は小笠原でスキューバダイビングの案内を行っており、船長1名と乗客のダイバー2名、計3名が乗船している模様です。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 ・朝潮（PC1）の進行（ミッション①）で全員の点呼・自己紹介を行わせ、最後に「それではこれより合同海難救助チームを設立する」とまとめさせます。
 
@@ -2591,7 +2591,7 @@ function getGmNoteForDay(project: MMProject, dayNumber: number): GmProgressionNo
       existing.readAloudScript.includes("深海音響チャネル") ||
       (dayNumber === 0 && (!existing.readAloudScript.includes("ゲーム開始前 フェーズ1") || existing.readAloudScript.includes("天藍蒼穹") || existing.readAloudScript.includes("最終的な決定権と責任") || existing.readAloudScript.includes("もし6人の場合、長津は不在となります"))) ||
       (dayNumber >= 1 && !existing.readAloudScript.includes("【GMからの開始描写】")) ||
-      (dayNumber === 1 && (existing.readAloudScript.includes("ゲーム開始前アナウンス") || existing.readAloudScript.includes("これより合同海難救助チームを開設します"))) ||
+      (dayNumber === 1 && (existing.readAloudScript.includes("ゲーム開始前アナウンス") || existing.readAloudScript.includes("これより合同海難救助チームを開設します") || !existing.readAloudScript.includes("出港記録によると"))) ||
       (dayNumber === 2 && (existing.readAloudScript.includes("3つの調査項目から1つ") || existing.readAloudScript.includes("SP-03"))) ||
       (dayNumber === 3 && (existing.readAloudScript.includes("時速6.25km") || existing.readAloudScript.includes("移動スピードを算出し") || !existing.readAloudScript.includes("D-2"))) ||
       (dayNumber === 4 && (!existing.readAloudScript.includes("自由に閲覧可能") || !existing.readAloudScript.includes("SP-03") || !existing.readAloudScript.includes("特別措置法案") || existing.readAloudScript.includes("昨日ヘリコプターで鳥島沖へ出動していた"))) ||
