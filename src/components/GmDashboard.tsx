@@ -3743,7 +3743,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     オープニング地理紹介動画：小笠原諸島の位置と距離
                   </h3>
                   <p className="text-[11px] text-slate-300">
-                    本編開始前のゲーム外ガイドとして、東京湾から南へ約1,000km（船で24時間）・父島を含む群島であることを紹介する映像です。
+                    東京湾から南へ約1,000kmの小笠原諸島の距離案内から、南西沖の救難信号・東京本部と現地を結ぶ通信・深海の明滅、キービジュアルのタイトルコールまでを収めた音声付きオープニング映像です。
                   </p>
                 </div>
               </div>

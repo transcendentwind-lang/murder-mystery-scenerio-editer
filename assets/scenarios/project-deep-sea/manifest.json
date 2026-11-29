@@ -233,6 +233,17 @@
       "sha256": "04af58bc835c1eb4ab429e66c42a338e362a38e8ff02d6bd9cd76d17d2bcb68b"
     },
     {
+      "id": "material-50",
+      "path": "releases/images/key_visual_poster.jpg",
+      "title": "キービジュアル・ポスター画像",
+      "kind": "release",
+      "format": "jpg",
+      "participantApp": false,
+      "legacyUrl": null,
+      "bytes": 189190,
+      "sha256": "a044f71234862f87b6f679d9558c06d27c9ad01436ae9e4f205af8723662bd1e"
+    },
+    {
       "id": "material-39",
       "path": "releases/images/monitor-png/day0_eruption_monitoring_chart.png",
       "title": "【高画質PNG】【Day 0】伊豆・小笠原諸島 広域監視海図（白地図・プレイヤー書き込み用）",
@@ -438,8 +449,8 @@
       "format": "mp4",
       "participantApp": false,
       "legacyUrl": null,
-      "bytes": 5783066,
-      "sha256": "a1dafc8f43a1e12784734d6e98f6b6e9f305d9a14e940627cbda965a66434698"
+      "bytes": 10311891,
+      "sha256": "bad2d0b17f799cb741ad70e5afd3d1520191f1534719348cc4bee7ba9b3e7104"
     },
     {
       "id": "material-33",
@@ -462,6 +473,28 @@
       "legacyUrl": null,
       "bytes": 26900,
       "sha256": "6117a12a15c35b930f19cdaced910fb8dc30224b440399a49a53f41a40367c92"
+    },
+    {
+      "id": "material-51",
+      "path": "sources/key_visual_clean_bg.jpg",
+      "title": "オープニング動画用キービジュアル背景原本",
+      "kind": "source",
+      "format": "jpg",
+      "participantApp": false,
+      "legacyUrl": null,
+      "bytes": 769786,
+      "sha256": "6ce75dcedd2b5dce94857bff3cf8234d265ffe02a05ac67f0f1d05d2efbda6b0"
+    },
+    {
+      "id": "material-52",
+      "path": "sources/key_visual_title_logo.png",
+      "title": "オープニング動画用タイトルロゴ透過原本",
+      "kind": "source",
+      "format": "png",
+      "participantApp": false,
+      "legacyUrl": null,
+      "bytes": 103686,
+      "sha256": "b2f779a1543768716188bb95d65ca82ab16da0605560daaafb5d5421c660c183"
     },
     {
       "id": "material-index",

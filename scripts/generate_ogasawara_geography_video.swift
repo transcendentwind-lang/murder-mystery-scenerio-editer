@@ -3,6 +3,8 @@ import CoreGraphics
 import CoreText
 import ImageIO
 import AVFoundation
+import CoreMedia
+import AudioToolbox
 import UniformTypeIdentifiers
 
 // MARK: - Math & Easing Helpers
@@ -10,8 +12,10 @@ import UniformTypeIdentifiers
 let W: Double = 1920.0
 let H: Double = 1080.0
 let FPS: Int32 = 30
-let DURATION: Double = 24.0
+let DURATION: Double = 68.0
 let TOTAL_FRAMES: Int = Int(DURATION * Double(FPS))
+let SAMPLE_RATE: Double = 48_000.0
+let TOTAL_AUDIO_FRAMES: Int = Int(DURATION * SAMPLE_RATE)
 
 func clamp(_ x: Double, _ a: Double = 0.0, _ b: Double = 1.0) -> Double {
     return min(max(x, a), b)
@@ -83,6 +87,21 @@ func rgba(_ r: Int, _ g: Int, _ b: Int, _ a: Double = 1.0) -> CGColor {
     return CGColor(
         colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
         components: [CGFloat(r) / 255.0, CGFloat(g) / 255.0, CGFloat(b) / 255.0, CGFloat(a)]
+    )!
+}
+
+func lerpRGBA(_ r1: Double, _ g1: Double, _ b1: Double, _ a1: Double,
+              _ r2: Double, _ g2: Double, _ b2: Double, _ a2: Double,
+              _ u: Double) -> CGColor {
+    let t = clamp(u)
+    return CGColor(
+        colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
+        components: [
+            CGFloat(lerp(r1, r2, t) / 255.0),
+            CGFloat(lerp(g1, g2, t) / 255.0),
+            CGFloat(lerp(b1, b2, t) / 255.0),
+            CGFloat(lerp(a1, a2, t))
+        ]
     )!
 }
 
@@ -530,24 +549,84 @@ func fillRoundedRect(
 // Note on CGContext shadow in flipped top-down context:
 // Check shadow direction carefully when previewing PNG!
 
-// MARK: - Camera Choreography
+
+// MARK: - Key Visual Asset Loader & Top-Down CGImage Helper
+
+func loadCGImage(at path: String) -> CGImage {
+    let url = URL(fileURLWithPath: path)
+    guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+          let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else {
+        fatalError("Failed to load required image asset at: \(path)")
+    }
+    return img
+}
+
+let KV_BG_IMAGE = loadCGImage(at: "assets/scenarios/project-deep-sea/sources/key_visual_clean_bg.jpg")
+let KV_LOGO_IMAGE = loadCGImage(at: "assets/scenarios/project-deep-sea/sources/key_visual_title_logo.png")
+
+func drawImageTopDown(
+    _ ctx: CGContext,
+    _ img: CGImage,
+    rect: CGRect,
+    alpha: Double = 1.0,
+    shadowColor: CGColor? = nil,
+    shadowBlur: Double = 0.0,
+    shadowOffsetY: Double = 0.0
+) {
+    guard alpha > 0.001 else { return }
+    ctx.saveGState()
+    ctx.setAlpha(CGFloat(clamp(alpha)))
+    ctx.interpolationQuality = .high
+    if let sc = shadowColor, shadowBlur > 0 {
+        ctx.setShadow(offset: CGSize(width: 0, height: -shadowOffsetY), blur: CGFloat(shadowBlur), color: sc)
+    }
+    ctx.translateBy(x: rect.minX, y: rect.maxY)
+    ctx.scaleBy(x: 1.0, y: -1.0)
+    ctx.draw(img, in: CGRect(x: 0, y: 0, width: rect.width, height: rect.height))
+    ctx.restoreGState()
+}
+
+// MARK: - Shared Event Timing Helpers (Synced Between Video & Audio!)
+
+// SOS Morse Code (··· ——— ···) active on [24.80 .. 29.82], abruptly severed mid-dash at t = 29.82s!
+let SOS_INTERVALS: [(Double, Double)] = [
+    // Cycle 1 (24.80 .. 27.98)
+    (24.80, 24.94), (25.06, 25.20), (25.32, 25.46), // · · ·
+    (25.70, 26.08), (26.22, 26.60), (26.74, 27.12), // — — —
+    (27.36, 27.50), (27.62, 27.76), (27.88, 28.02), // · · ·
+    // Cycle 2 (starts at 28.52, abruptly cut off at 29.82s!)
+    (28.52, 28.66), (28.78, 28.92), (29.04, 29.18), // · · ·
+    (29.42, 29.82)                                  // — [CUT!]
+]
+let BLACKOUT_TIME: Double = 29.82
+let ABYSS_PULSE_TIMES: [Double] = [47.8, 50.6, 53.4]
+
+func isSOSBeepOn(at t: Double) -> Bool {
+    for (a, b) in SOS_INTERVALS {
+        if t >= a && t <= b { return true }
+    }
+    return false
+}
+
+// Exact timestamp when Act 1 ferry route passes a given routeFrac in [0..1]
+func timeForRouteProgress(_ targetFrac: Double) -> Double {
+    var lo = 2.6, hi = 13.8
+    for _ in 0..<24 {
+        let mid = 0.5 * (lo + hi)
+        if easeInOutCubic(progress(mid, 2.6, 13.8)) < targetFrac { lo = mid } else { hi = mid }
+    }
+    return 0.5 * (lo + hi)
+}
+
+// MARK: - Camera Choreography Across Acts 1–3
 
 func cameraAtTime(_ t: Double) -> Camera {
-    // Timeline Phases:
-    // 0.0 - 2.8s: Hold on Kanto / Tokyo Bay (lat 35.1N, lon 139.65E, pxPerKm = 2.65)
-    // 2.8 - 13.8s: Follow ferry route southward to Chichijima while keeping surrounding islands clear
-    // 13.8 - 15.0s: Arrive at Chichijima (hold briefly at medium scale)
-    // 15.0 - 18.4s: Smooth zoom into Ogasawara Archipelago (Mukojima + Chichijima + Hahajima + Nishinoshima)
-    //               shifted gracefully to right-center so Left Overview Route Panel fits cleanly without overlap!
-    // 18.4 - 24.0s: Gentle archipelago showcase hold
-
     let startGP = GeoPoint(lat: 35.42, lon: 138.95)
     let routeFrac = easeInOutCubic(progress(t, 2.6, 13.8))
     let (_, curSample) = sampleRoute(at: routeFrac)
 
-    // Camera during voyage: start wide enough to show iconic Honshu (Noto, Ise Bay, Izu, Tokyo Bay, Boso, Choshi), then track smoothly south!
     let followBlend = easeInOutCubic(progress(t, 2.6, 5.2))
-    let midOceanZoomOut = sin( clamp(progress(t, 3.0, 13.5)) * Double.pi ) // 0 -> 1 -> 0
+    let midOceanZoomOut = sin(clamp(progress(t, 3.0, 13.5)) * Double.pi)
 
     let voyageWX = lerp(startGP.wx, curSample.wx - 25.0, followBlend)
     let voyageWY = lerp(startGP.wy, curSample.wy - 20.0, followBlend)
@@ -555,996 +634,1398 @@ func cameraAtTime(_ t: Double) -> Camera {
     let voyageScreenX = lerp(W * 0.60, W * 0.58, followBlend)
     let voyageScreenY = H * 0.52
 
-    // Zoomed Archipelago Target Camera (15.0s -> 18.4s):
-    // Center around 27.12°N, 141.78°E so Nishinoshima (140.88°E) AND Mukojima/Chichijima/Hahajima (27.7°N..26.5°N, 142.2°E) fit beautifully on the right 66% of the screen!
+    // Act 1 Finale: Ogasawara Archipelago Showcase (15.0s -> 22.0s)
     let archCenter = GeoPoint(lat: 27.12, lon: 141.72)
-    let archScale = 4.35 // ~185km tall span = ~805px on 1080p! Huge, detailed islands!
+    let archScale = 4.35
     let archScreenX = W * 0.65
     let archScreenY = H * 0.55
 
     let zoomT = easeInOutCubic(progress(t, 15.0, 18.4))
-    // Subtle slow drift during 18.4 - 24.0s so image feels alive
-    let postDrift = progress(t, 18.4, 24.0) * 0.12
+    let postDrift = progress(t, 18.4, 22.0) * 0.10
 
-    return Camera(
-        centerWX: lerp(voyageWX, archCenter.wx, zoomT),
-        centerWY: lerp(voyageWY, archCenter.wy, zoomT),
-        pxPerKm: lerp(voyageScale, archScale + postDrift, zoomT),
-        screenCenterX: lerp(voyageScreenX, archScreenX, zoomT),
-        screenCenterY: lerp(voyageScreenY, archScreenY, zoomT)
-    )
+    var wx = lerp(voyageWX, archCenter.wx, zoomT)
+    var wy = lerp(voyageWY, archCenter.wy, zoomT)
+    var scale = lerp(voyageScale, archScale + postDrift, zoomT)
+    var sx = lerp(voyageScreenX, archScreenX, zoomT)
+    var sy = lerp(voyageScreenY, archScreenY, zoomT)
+
+    // Act 2 (22.0s -> 34.0s): Shift focus to Southwest Ogasawara Sea (Chichijima + SW distress waters centered on full screen)
+    if t > 21.8 {
+        let swFocus = GeoPoint(lat: 26.94, lon: 141.96)
+        let toSW = easeInOutCubic(progress(t, 21.8, 24.6))
+        let swDrift = progress(t, 24.6, 34.0) * 0.25
+        wx = lerp(wx, swFocus.wx, toSW)
+        wy = lerp(wy, swFocus.wy, toSW)
+        scale = lerp(scale, 5.35 + swDrift, toSW)
+        sx = lerp(sx, W * 0.52, toSW)
+        sy = lerp(sy, H * 0.50, toSW)
+    }
+
+    // Act 3 (34.0s -> 46.5s): Pull out majestically to frame the entire 1,000km Tokyo HQ <-> Ogasawara Field link!
+    if t > 34.0 {
+        let pullOut = easeInOutCubic(progress(t, 34.0, 36.8))
+        let linkDrift = progress(t, 36.8, 46.0) * 0.02
+        wx = lerp(wx, 80.0, pullOut)
+        wy = lerp(wy, 475.0, pullOut)
+        scale = lerp(scale, 0.72 + linkDrift, pullOut)
+        sx = lerp(sx, W * 0.50, pullOut)
+        sy = lerp(sy, 505.0, pullOut)
+    }
+
+    return Camera(centerWX: wx, centerWY: wy, pxPerKm: scale, screenCenterX: sx, screenCenterY: sy)
 }
 
-// MARK: - Main Frame Renderer
+// Analytical KV Soundwave Curve (matches the Key Visual's flat side tails + dramatic center acoustic spikes!)
+func kvWaveformOffsetY(normU: Double) -> Double {
+    // normU in [0.0 .. 1.0]; flat tails on [0..0.11] and [0.89..1.0]
+    guard normU > 0.10 && normU < 0.90 else { return 0.0 }
+    let x = (normU - 0.10) / 0.80 // [0..1]
+    let window = pow(sin(x * Double.pi), 1.35)
+    // Sum of sharp smooth Gaussian-modulated harmonic wavelets matching the KV sky waveform
+    let w1 = sin(x * 38.0 - 0.6) * 0.52
+    let w2 = sin(x * 74.0 + 1.1) * 0.36
+    let w3 = cos(x * 19.0 - 2.1) * 0.28
+    // Prominent deep spike near center-right ("渡") & tall peak near left-center ("え/海") & right ("声")
+    let spike1 = -0.85 * exp(-pow((x - 0.24) / 0.032, 2.0))
+    let spike2 = +1.15 * exp(-pow((x - 0.49) / 0.026, 2.0)) // downward in top-down screen (+Y)
+    let spike3 = -0.92 * exp(-pow((x - 0.76) / 0.028, 2.0))
+    return (w1 + w2 + w3) * window * 95.0 + (spike1 + spike2 + spike3) * 112.0
+}
+
+// MARK: - Main Frame Renderer (Acts 1–5)
 
 func renderFrame(_ ctx: CGContext, time t: Double) {
-    let cam = cameraAtTime(t)
-    let routeFrac = easeInOutCubic(progress(t, 2.6, 13.8))
-    let (routeIdx, curSample) = sampleRoute(at: routeFrac)
-    let archZoom = easeInOutCubic(progress(t, 15.0, 18.4))
-
-    // 1. Luminous Cartographic Ocean Background Gradient
     let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
-    let oceanGrad = CGGradient(
-        colorsSpace: colorSpace,
-        colors: [
-            rgba(214, 238, 250, 1.0), // Bright coastal sky-blue top
-            rgba(182, 221, 243, 1.0), // Clear Pacific azure middle
-            rgba(154, 205, 235, 1.0)  // Deeper subtropical blue bottom
-        ] as CFArray,
-        locations: [0.0, 0.55, 1.0]
-    )!
-    ctx.drawLinearGradient(oceanGrad, start: CGPoint(x: W * 0.5, y: 0), end: CGPoint(x: W * 0.5, y: H), options: [])
 
-    // 2. Subtle Latitude & Longitude Grid Lines (Pure Atlas Feel)
-    let fontGrid = makeFont(size: 16, bold: false)
-    ctx.saveGState()
-    ctx.setStrokeColor(rgba(255, 255, 255, 0.42))
-    ctx.setLineWidth(1.2)
-    ctx.setLineDash(phase: 0, lengths: [6, 6])
+    // =========================================================================
+    // ACTS 1–3: CARTOGRAPHIC ATLAS -> TACTICAL DARK SEA CHART (0.0s .. 47.4s)
+    // =========================================================================
+    if t < 47.5 {
+        let cam = cameraAtTime(t)
+        let routeFrac = easeInOutCubic(progress(t, 2.6, 13.8))
+        let (routeIdx, curSample) = sampleRoute(at: routeFrac)
+        let archZoom = easeInOutCubic(progress(t, 15.0, 18.4))
 
-    for latDeg in stride(from: 25, through: 38, by: 1) {
-        let pL = cam.toScreen(GeoPoint(lat: Double(latDeg), lon: 132.0))
-        let pR = cam.toScreen(GeoPoint(lat: Double(latDeg), lon: 146.0))
-        if pL.y > -40 && pL.y < H + 40 {
-            ctx.move(to: CGPoint(x: 0, y: pL.y))
-            ctx.addLine(to: CGPoint(x: W, y: pR.y))
-            ctx.strokePath()
-            if pL.y > 145 && pL.y < H - 95 {
-                drawText(ctx, "\(latDeg)°N", x: W - 18, y: Double(pL.y) - 12, font: fontGrid, color: rgba(45, 95, 130, 0.65), align: .right)
-            }
-        }
-    }
-    for lonDeg in stride(from: 135, through: 145, by: 1) {
-        let pT = cam.toScreen(GeoPoint(lat: 41.0, lon: Double(lonDeg)))
-        let pB = cam.toScreen(GeoPoint(lat: 24.0, lon: Double(lonDeg)))
-        if pT.x > -40 && pT.x < W + 40 {
-            ctx.move(to: CGPoint(x: pT.x, y: 0))
-            ctx.addLine(to: CGPoint(x: pB.x, y: H))
-            ctx.strokePath()
-            if pB.x > 460 && pB.x < W - 260 {
-                drawText(ctx, "\(lonDeg)°E", x: Double(pB.x) + 6, y: H - 20, font: fontGrid, color: rgba(45, 95, 130, 0.65), align: .left)
-            }
-        }
-    }
-    ctx.restoreGState()
+        // Transition factor from Bright Atlas (0.0) -> Dark Stormy Tactical Chart (1.0) during 22.0s .. 24.5s
+        let darkMode = easeInOutCubic(progress(t, 22.0, 24.5))
+        let dayAlpha = 1.0 - darkMode
 
-    // 3. Shallow Coastal Reef / Shelf Halos around Honshu & Islands
-    func buildGeoPath(_ coords: [(Double, Double)]) -> CGPath {
-        let path = CGMutablePath()
-        for (i, c) in coords.enumerated() {
-            let pt = cam.toScreen(GeoPoint(lat: c.0, lon: c.1))
-            if i == 0 { path.move(to: pt) }
-            else { path.addLine(to: pt) }
-        }
-        path.closeSubpath()
-        return path
-    }
+        // 1. Ocean Background Gradient
+        let oceanTop = lerpRGBA(214, 238, 250, 1.0,  8, 23, 40, 1.0, darkMode)
+        let oceanMid = lerpRGBA(182, 221, 243, 1.0,  6, 17, 31, 1.0, darkMode)
+        let oceanBot = lerpRGBA(154, 205, 235, 1.0,  4, 11, 22, 1.0, darkMode)
+        let oceanGrad = CGGradient(
+            colorsSpace: colorSpace,
+            colors: [oceanTop, oceanMid, oceanBot] as CFArray,
+            locations: [0.0, 0.55, 1.0]
+        )!
+        ctx.drawLinearGradient(oceanGrad, start: CGPoint(x: W * 0.5, y: 0), end: CGPoint(x: W * 0.5, y: H), options: [])
 
-    let landMassPaths = [
-        buildGeoPath(honshuLand),
-        buildGeoPath(shikokuLand),
-        buildGeoPath(kyushuLand),
-        buildGeoPath(awajiLand),
-        buildGeoPath(sadoLand)
-    ]
-    let lakePaths = [
-        buildGeoPath(lakeBiwa),
-        buildGeoPath(lakeKasumigaura),
-        buildGeoPath(lakeKitaura),
-        buildGeoPath(lakeHamana),
-        buildGeoPath(lakeInawashiro),
-        buildGeoPath(lakeSuwa)
-    ]
-
-    // Coastal shallow turquoise glow around Japan landmasses
-    ctx.saveGState()
-    ctx.setStrokeColor(rgba(225, 246, 252, 0.75))
-    ctx.setLineWidth(CGFloat(max(9.0, 9.0 * cam.pxPerKm / 2.2)))
-    ctx.setLineJoin(.round)
-    for lp in landMassPaths { ctx.addPath(lp) }
-    ctx.strokePath()
-    ctx.restoreGState()
-
-    // Draw Honshu, Shikoku, Kyushu, Awaji, Sado Landmasses (Warm Atlas Ivory-Sand with gentle green-gray coastline)
-    for landPath in landMassPaths {
+        // 2. Latitude & Longitude Grid Lines
+        let fontGrid = makeFont(size: 15, bold: false)
         ctx.saveGState()
-        ctx.setFillColor(rgba(244, 240, 224, 1.0))
-        ctx.addPath(landPath)
-        ctx.fillPath()
-        ctx.setStrokeColor(rgba(115, 138, 122, 0.95))
-        ctx.setLineWidth(1.9)
-        ctx.setLineJoin(.round)
-        ctx.addPath(landPath)
-        ctx.strokePath()
-        ctx.restoreGState()
-    }
+        ctx.setStrokeColor(lerpRGBA(255, 255, 255, 0.42, 56, 148, 190, 0.16, darkMode))
+        ctx.setLineWidth(1.1)
+        ctx.setLineDash(phase: 0, lengths: [6, 6])
 
-    // Draw major lakes (Lake Biwa, Kasumigaura, Lake Hamana)
-    for lkPath in lakePaths {
-        ctx.saveGState()
-        ctx.setFillColor(rgba(196, 229, 246, 1.0))
-        ctx.addPath(lkPath)
-        ctx.fillPath()
-        ctx.setStrokeColor(rgba(118, 152, 168, 0.75))
-        ctx.setLineWidth(1.2)
-        ctx.setLineJoin(.round)
-        ctx.addPath(lkPath)
-        ctx.strokePath()
-        ctx.restoreGState()
-    }
-
-    // Geographic labels on Honshu (fade softly when far south)
-    let honshuPos = cam.toScreen(GeoPoint(lat: 36.32, lon: 137.98))
-    if honshuPos.y > -200 && honshuPos.y < H + 100 {
-        drawText(ctx, "本 州", x: Double(honshuPos.x), y: Double(honshuPos.y), font: makeFont(size: 26, bold: true), color: rgba(90, 102, 95, 0.75), align: .center, tracking: 8.0)
-
-        // Mt. Fuji landmark for intuitive orientation
-        let fujiPt = cam.toScreen(GeoPoint(lat: 35.36, lon: 138.73))
-        ctx.saveGState()
-        let fPath = CGMutablePath()
-        fPath.move(to: CGPoint(x: fujiPt.x - 11, y: fujiPt.y + 8))
-        fPath.addLine(to: CGPoint(x: fujiPt.x, y: fujiPt.y - 10))
-        fPath.addLine(to: CGPoint(x: fujiPt.x + 11, y: fujiPt.y + 8))
-        fPath.closeSubpath()
-        ctx.setFillColor(rgba(120, 150, 185, 0.85))
-        ctx.addPath(fPath)
-        ctx.fillPath()
-        ctx.restoreGState()
-        drawText(ctx, "富士山", x: Double(fujiPt.x), y: Double(fujiPt.y) + 21, font: makeFont(size: 16, bold: true), color: rgba(75, 90, 105, 0.85), align: .center)
-
-        let izuPenPt = cam.toScreen(GeoPoint(lat: 34.97, lon: 138.93))
-        drawText(ctx, "伊豆半島", x: Double(izuPenPt.x), y: Double(izuPenPt.y), font: makeFont(size: 13.0, bold: true), color: rgba(85, 100, 95, 0.82), align: .center, strokeColor: rgba(244, 240, 224, 0.85), strokeWidth: 3.0)
-
-        let bosoPt = cam.toScreen(GeoPoint(lat: 35.24, lon: 140.16))
-        drawText(ctx, "房総半島", x: Double(bosoPt.x), y: Double(bosoPt.y), font: makeFont(size: 13.5, bold: true), color: rgba(85, 100, 95, 0.82), align: .center, strokeColor: rgba(244, 240, 224, 0.85), strokeWidth: 3.0)
-    }
-
-    // 4. Draw Transit Islands (Izu Islands -> Nanpo Islands)
-    for isl in transitIslands {
-        let pt = cam.toScreen(isl.gp)
-        guard pt.y > -80 && pt.y < H + 80 && pt.x > -80 && pt.x < W + 80 else { continue }
-
-        let rx = max(5.5, isl.rxKm * cam.pxPerKm * 0.95)
-        let ry = max(5.5, isl.ryKm * cam.pxPerKm * 0.95)
-
-        // Coral / shallow shelf halo
-        let haloRect = CGRect(x: Double(pt.x) - rx - 6, y: Double(pt.y) - ry - 6, width: (rx + 6) * 2, height: (ry + 6) * 2)
-        ctx.saveGState()
-        ctx.setFillColor(rgba(210, 245, 248, 0.65))
-        ctx.fillEllipse(in: haloRect)
-
-        // Gentle ripple when ferry arrow passes this island
-        if isl.showInTransit && routeFrac >= isl.passProgress {
-            let sincePass = progress(routeFrac, isl.passProgress, min(1.0, isl.passProgress + 0.14))
-            if sincePass < 1.0 {
-                let ringR = max(rx, ry) + 8.0 + sincePass * 36.0
-                ctx.setStrokeColor(rgba(230, 95, 60, (1.0 - sincePass) * 0.75))
-                ctx.setLineWidth(2.5)
-                ctx.strokeEllipse(in: CGRect(x: Double(pt.x) - ringR, y: Double(pt.y) - ringR, width: ringR * 2, height: ringR * 2))
-            }
-        }
-
-        // Island body (lush green-ivory)
-        let bodyRect = CGRect(x: Double(pt.x) - rx, y: Double(pt.y) - ry, width: rx * 2, height: ry * 2)
-        ctx.setFillColor(rgba(205, 232, 185, 1.0))
-        ctx.fillEllipse(in: bodyRect)
-        ctx.setStrokeColor(rgba(52, 118, 72, 0.95))
-        ctx.setLineWidth(2.0)
-        ctx.strokeEllipse(in: bodyRect)
-        ctx.restoreGState()
-
-        if isl.showInTransit && !(Double(pt.y) > H - 118.0 && t < 18.2) {
-            let passed = routeFrac >= isl.passProgress - 0.03
-            let labelAlpha = passed ? 1.0 : 0.78
-            let fontName = makeFont(size: passed ? 21 : 18, bold: true)
-            let offsetX = Double(isl.labelSide) * (rx + 14.0)
-            let align: TextAlign = isl.labelSide < 0 ? .right : .left
-            drawText(
-                ctx, isl.name,
-                x: Double(pt.x) + offsetX,
-                y: Double(pt.y) - (isl.sub.isEmpty ? 0 : 8),
-                font: fontName,
-                color: rgba(24, 42, 62, labelAlpha),
-                align: align,
-                strokeColor: rgba(255, 255, 255, 0.92 * labelAlpha),
-                strokeWidth: 4.5
-            )
-            if !isl.sub.isEmpty && passed {
-                let subAlpha = clamp((routeFrac - (isl.passProgress - 0.02)) / 0.05)
-                drawText(
-                    ctx, "東京から\(isl.sub)",
-                    x: Double(pt.x) + offsetX,
-                    y: Double(pt.y) + 14,
-                    font: makeFont(size: 14, bold: true),
-                    color: rgba(45, 95, 138, 0.92 * subAlpha),
-                    align: align,
-                    strokeColor: rgba(255, 255, 255, 0.90 * subAlpha),
-                    strokeWidth: 4.0
-                )
-            }
-        }
-    }
-
-    // 5. Draw Ogasawara Archipelago Islands (Coral Lagoon Halo + Detailed Archipelago Polygons!)
-    // First draw turquoise lagoon halos around each island group so "Bonin Blue" & archipelago cluster stands out!
-    let groupCenters: [(GeoPoint, Double, Double, String, String)] = [
-        (GeoPoint(lat: 27.61, lon: 142.16), 14.0, 26.0, "聟島列島", "（聟島・媒島・嫁島など）"),
-        (GeoPoint(lat: 27.11, lon: 142.20), 18.0, 26.0, "父島列島", "（父島・兄島・弟島など）"),
-        (GeoPoint(lat: 26.63, lon: 142.17), 16.0, 28.0, "母島列島", "（母島・姉島・妹島など）")
-    ]
-
-    for (gp, rxKm, ryKm, _, _) in groupCenters {
-        let c = cam.toScreen(gp)
-        let rx = max(14.0, rxKm * cam.pxPerKm)
-        let ry = max(20.0, ryKm * cam.pxPerKm)
-        ctx.saveGState()
-        ctx.setFillColor(rgba(165, 235, 242, 0.48))
-        ctx.fillEllipse(in: CGRect(x: Double(c.x) - rx, y: Double(c.y) - ry, width: rx * 2, height: ry * 2))
-        ctx.restoreGState()
-    }
-
-    // Draw each detailed archipelago island polygon (plus minimum screen size visibility when zoomed out)
-    for poly in detailedArchipelagoPolys {
-        let pPath = buildGeoPath(poly.points)
-        // Compute centroid for small-scale visibility boost when zoomed out
-        var sumLat = 0.0, sumLon = 0.0
-        for p in poly.points { sumLat += p.0; sumLon += p.1 }
-        let cGP = GeoPoint(lat: sumLat / Double(poly.points.count), lon: sumLon / Double(poly.points.count))
-        let cPt = cam.toScreen(cGP)
-
-        ctx.saveGState()
-        // Shallow reef rim
-        ctx.setStrokeColor(rgba(195, 248, 250, 0.80))
-        ctx.setLineWidth(CGFloat(4.0 + archZoom * 5.0))
-        ctx.setLineJoin(.round)
-        ctx.addPath(pPath)
-        ctx.strokePath()
-
-        // Lush island fill
-        let isMain = (poly.name == "父島" || poly.name == "母島")
-        ctx.setFillColor(isMain ? rgba(182, 224, 152, 1.0) : rgba(198, 230, 174, 1.0))
-        ctx.addPath(pPath)
-        ctx.fillPath()
-
-        ctx.setStrokeColor(isMain ? rgba(32, 105, 58, 1.0) : rgba(48, 118, 68, 0.95))
-        ctx.setLineWidth(isMain ? 2.4 : 1.8)
-        ctx.setLineJoin(.round)
-        ctx.addPath(pPath)
-        ctx.strokePath()
-
-        // When zoomed out before 15.5s, ensure Chichijima, Hahajima, Mukojima, Nishinoshima remain clearly visible
-        if archZoom < 0.5 && (poly.name == "父島" || poly.name == "母島" || poly.name == "聟島" || poly.name == "西之島") {
-            let r = (poly.name == "父島") ? 6.5 : 5.0
-            let fade = 1.0 - archZoom * 2.0
-            ctx.setFillColor(rgba(182, 224, 152, fade))
-            ctx.fillEllipse(in: CGRect(x: Double(cPt.x) - r, y: Double(cPt.y) - r, width: r * 2, height: r * 2))
-            ctx.setStrokeColor(rgba(32, 105, 58, fade))
-            ctx.setLineWidth(1.8)
-            ctx.strokeEllipse(in: CGRect(x: Double(cPt.x) - r, y: Double(cPt.y) - r, width: r * 2, height: r * 2))
-        }
-        ctx.restoreGState()
-    }
-
-    // Also Kita-Iwojima in far south when visible and clear of bottom UI bar
-    let kitaIwo = cam.toScreen(GeoPoint(lat: 25.43, lon: 141.28))
-    if kitaIwo.y < H - 125 {
-        ctx.saveGState()
-        ctx.setFillColor(rgba(198, 230, 174, 1.0))
-        ctx.fillEllipse(in: CGRect(x: Double(kitaIwo.x) - 5, y: Double(kitaIwo.y) - 5, width: 10, height: 10))
-        ctx.setStrokeColor(rgba(48, 118, 68, 0.9))
-        ctx.setLineWidth(1.6)
-        ctx.strokeEllipse(in: CGRect(x: Double(kitaIwo.x) - 5, y: Double(kitaIwo.y) - 5, width: 10, height: 10))
-        ctx.restoreGState()
-        drawText(ctx, "北硫黄島（火山列島）", x: Double(kitaIwo.x) + 12, y: Double(kitaIwo.y), font: makeFont(size: 15, bold: false), color: rgba(45, 75, 95, 0.80), align: .left, strokeColor: rgba(255, 255, 255, 0.85), strokeWidth: 3.5)
-    }
-
-    // 6. Draw Animated Ferry Route Arrow (Tokyo Bay -> Chichijima)
-    if t >= 2.4 {
-        let routeAppear = clamp((t - 2.4) / 0.4)
-        let maxIdx = max(1, routeIdx)
-
-        let routePath = CGMutablePath()
-        for i in 0...maxIdx {
-            let s = ROUTE_SAMPLES[i]
-            let pt = cam.toScreenXY(s.wx, s.wy)
-            if i == 0 { routePath.move(to: pt) }
-            else { routePath.addLine(to: pt) }
-        }
-
-        // White outer casing for crisp legibility over ocean & islands
-        ctx.saveGState()
-        ctx.setStrokeColor(rgba(255, 255, 255, 0.95 * routeAppear))
-        ctx.setLineWidth(13.0)
-        ctx.setLineCap(.round)
-        ctx.setLineJoin(.round)
-        ctx.addPath(routePath)
-        ctx.strokePath()
-
-        // Warm Coral-Vermilion Route Line
-        ctx.setStrokeColor(rgba(228, 78, 52, 0.98 * routeAppear))
-        ctx.setLineWidth(7.5)
-        ctx.setLineCap(.round)
-        ctx.setLineJoin(.round)
-        ctx.addPath(routePath)
-        ctx.strokePath()
-        ctx.restoreGState()
-
-        // Distance milestone ticks along the route (200km, 400km, 600km, 800km) during voyage
-        let milestoneFade = 1.0 - archZoom
-        if milestoneFade > 0.05 {
-            for kmMark in [200.0, 400.0, 600.0, 800.0] {
-                if curSample.distKm >= kmMark + 15.0 {
-                    let (_, mSample) = sampleRoute(at: kmMark / 1000.0)
-                    let mPt = cam.toScreenXY(mSample.wx, mSample.wy)
-                    if mPt.y > 60 && mPt.y < H - 60 {
-                        ctx.saveGState()
-                        ctx.setFillColor(rgba(255, 255, 255, 0.95 * milestoneFade))
-                        ctx.fillEllipse(in: CGRect(x: Double(mPt.x) - 5.5, y: Double(mPt.y) - 5.5, width: 11, height: 11))
-                        ctx.setStrokeColor(rgba(228, 78, 52, 0.95 * milestoneFade))
-                        ctx.setLineWidth(2.2)
-                        ctx.strokeEllipse(in: CGRect(x: Double(mPt.x) - 5.5, y: Double(mPt.y) - 5.5, width: 11, height: 11))
-                        ctx.restoreGState()
-
-                        drawText(
-                            ctx, "\(Int(kmMark))km",
-                            x: Double(mPt.x) + 16,
-                            y: Double(mPt.y),
-                            font: makeFont(size: 16, bold: true),
-                            color: rgba(195, 58, 36, 0.90 * milestoneFade),
-                            align: .left,
-                            strokeColor: rgba(255, 255, 255, 0.92 * milestoneFade),
-                            strokeWidth: 4.0
-                        )
-                    }
+        for latDeg in stride(from: 24, through: 41, by: 1) {
+            let pL = cam.toScreen(GeoPoint(lat: Double(latDeg), lon: 129.0))
+            let pR = cam.toScreen(GeoPoint(lat: Double(latDeg), lon: 147.0))
+            if pL.y > -40 && pL.y < H + 40 {
+                ctx.move(to: CGPoint(x: 0, y: pL.y))
+                ctx.addLine(to: CGPoint(x: W, y: pR.y))
+                ctx.strokePath()
+                if pL.y > 145 && pL.y < H - 105 && (dayAlpha > 0.2 || latDeg % 2 == 0) {
+                    drawText(ctx, "\(latDeg)°N", x: W - 18, y: Double(pL.y) - 12, font: fontGrid,
+                             color: lerpRGBA(45, 95, 130, 0.65, 90, 165, 200, 0.42, darkMode), align: .right)
                 }
             }
         }
-
-        // Leading Arrowhead at current tip!
-        let tipPt = cam.toScreenXY(curSample.wx, curSample.wy)
-        // Compute screen-space tangent angle near tip
-        let prevIdx = max(0, maxIdx - 6)
-        let prevPt = cam.toScreenXY(ROUTE_SAMPLES[prevIdx].wx, ROUTE_SAMPLES[prevIdx].wy)
-        let screenAng = (maxIdx > 2) ? atan2(Double(tipPt.y - prevPt.y), Double(tipPt.x - prevPt.x)) : (Double.pi * 0.5)
-
-        ctx.saveGState()
-        ctx.translateBy(x: tipPt.x, y: tipPt.y)
-        ctx.rotate(by: CGFloat(screenAng))
-
-        let arrowHead = CGMutablePath()
-        arrowHead.move(to: CGPoint(x: 16, y: 0))
-        arrowHead.addLine(to: CGPoint(x: -13, y: -13))
-        arrowHead.addLine(to: CGPoint(x: -7, y: 0))
-        arrowHead.addLine(to: CGPoint(x: -13, y: 13))
-        arrowHead.closeSubpath()
-
-        ctx.setStrokeColor(rgba(255, 255, 255, 0.98 * routeAppear))
-        ctx.setLineWidth(5.5)
-        ctx.setLineJoin(.round)
-        ctx.addPath(arrowHead)
-        ctx.strokePath()
-
-        ctx.setFillColor(rgba(228, 78, 52, 1.0 * routeAppear))
-        ctx.addPath(arrowHead)
-        ctx.fillPath()
-        ctx.restoreGState()
-    }
-
-    // 7. Tokyo Bay Departure Marker & Callout (Scene 1 & early Scene 2)
-    let tokyoPt = cam.toScreen(GeoPoint(lat: 35.65, lon: 139.76))
-    if tokyoPt.y > -80 && tokyoPt.y < H + 80 {
-        let pinPop = easeOutBack(progress(t, 0.4, 1.1))
-        if pinPop > 0.01 {
-            // Pulse ring around Tokyo Bay
-            let pulse = (sin(t * 4.0) * 0.5 + 0.5)
-            let pR = (14.0 + pulse * 10.0) * pinPop
-            ctx.saveGState()
-            ctx.setFillColor(rgba(228, 78, 52, 0.22))
-            ctx.fillEllipse(in: CGRect(x: Double(tokyoPt.x) - pR, y: Double(tokyoPt.y) - pR, width: pR * 2, height: pR * 2))
-
-            let dotR = 8.5 * pinPop
-            ctx.setFillColor(rgba(228, 78, 52, 1.0))
-            ctx.fillEllipse(in: CGRect(x: Double(tokyoPt.x) - dotR, y: Double(tokyoPt.y) - dotR, width: dotR * 2, height: dotR * 2))
-            ctx.setStrokeColor(rgba(255, 255, 255, 1.0))
-            ctx.setLineWidth(3.0)
-            ctx.strokeEllipse(in: CGRect(x: Double(tokyoPt.x) - dotR, y: Double(tokyoPt.y) - dotR, width: dotR * 2, height: dotR * 2))
-            ctx.restoreGState()
-
-            // Callout pill placed cleanly up-left over inland Kanto so Tokyo Bay, Chiba, Boso & Choshi coastlines remain 100% unobstructed!
-            let boxW = 240.0
-            let boxH = 68.0
-            let bx = Double(tokyoPt.x) - boxW - 26.0
-            let by = Double(tokyoPt.y) - boxH - 16.0
-
-            ctx.saveGState()
-            ctx.setStrokeColor(rgba(228, 78, 52, 0.90 * clamp(pinPop)))
-            ctx.setLineWidth(2.4)
-            ctx.move(to: CGPoint(x: bx + boxW - 14, y: by + boxH))
-            ctx.addLine(to: CGPoint(x: Double(tokyoPt.x) - 6, y: Double(tokyoPt.y) - 5))
-            ctx.strokePath()
-            ctx.restoreGState()
-
-            fillRoundedRect(
-                ctx,
-                rect: CGRect(x: bx, y: by, width: boxW, height: boxH),
-                radius: 14,
-                fill: rgba(255, 255, 255, 0.95 * clamp(pinPop)),
-                stroke: rgba(228, 78, 52, 0.85 * clamp(pinPop)),
-                lineWidth: 2.2,
-                shadowAlpha: 0.14 * clamp(pinPop)
-            )
-            drawText(ctx, "出発：東京湾", x: bx + 18, y: by + 24, font: makeHeavyFont(size: 22), color: rgba(205, 58, 35, clamp(pinPop)), align: .left)
-            drawText(ctx, "東京都港区 竹芝ふ頭", x: bx + 18, y: by + 50, font: makeFont(size: 14, bold: true), color: rgba(85, 100, 118, clamp(pinPop)), align: .left)
+        for lonDeg in stride(from: 131, through: 146, by: 1) {
+            let pT = cam.toScreen(GeoPoint(lat: 42.0, lon: Double(lonDeg)))
+            let pB = cam.toScreen(GeoPoint(lat: 23.0, lon: Double(lonDeg)))
+            if pT.x > -40 && pT.x < W + 40 {
+                ctx.move(to: CGPoint(x: pT.x, y: 0))
+                ctx.addLine(to: CGPoint(x: pB.x, y: H))
+                ctx.strokePath()
+                let minLblX = (t < 22.5) ? 460.0 : 80.0
+                if Double(pB.x) > minLblX && Double(pB.x) < W - 260 && (dayAlpha > 0.2 || lonDeg % 2 == 0) {
+                    drawText(ctx, "\(lonDeg)°E", x: Double(pB.x) + 6, y: H - 20, font: fontGrid,
+                             color: lerpRGBA(45, 95, 130, 0.65, 90, 165, 200, 0.42, darkMode), align: .left)
+                }
+            }
         }
-    }
-
-    // 8. Chichijima Arrival Marker & Archipelago Group Annotations (Scene 3 & 4: t >= 13.6s)
-    if t >= 13.6 {
-        let chichiGP = GeoPoint(lat: 27.08, lon: 142.19)
-        let chichiPt = cam.toScreen(chichiGP)
-        let arrPop = easeOutBack(progress(t, 13.6, 14.3))
-
-        // Expanding celebratory arrival rings
-        let ringT = progress(t, 13.6, 15.2)
-        if ringT < 1.0 {
-            let r1 = 12.0 + ringT * 58.0
-            ctx.saveGState()
-            ctx.setStrokeColor(rgba(228, 78, 52, (1.0 - ringT) * 0.85))
-            ctx.setLineWidth(3.0)
-            ctx.strokeEllipse(in: CGRect(x: Double(chichiPt.x) - r1, y: Double(chichiPt.y) - r1, width: r1 * 2, height: r1 * 2))
-            ctx.restoreGState()
-        }
-
-        // Harbor pin on Chichijima (Futami Port)
-        let dotR = 8.0 * clamp(arrPop)
-        ctx.saveGState()
-        ctx.setFillColor(rgba(228, 78, 52, 1.0))
-        ctx.fillEllipse(in: CGRect(x: Double(chichiPt.x) - dotR, y: Double(chichiPt.y) - dotR, width: dotR * 2, height: dotR * 2))
-        ctx.setStrokeColor(rgba(255, 255, 255, 1.0))
-        ctx.setLineWidth(2.8)
-        ctx.strokeEllipse(in: CGRect(x: Double(chichiPt.x) - dotR, y: Double(chichiPt.y) - dotR, width: dotR * 2, height: dotR * 2))
         ctx.restoreGState()
 
-        // Before zoom completes, show crisp "父島" arrival label; as zoom completes, transition smoothly into rich archipelago labels!
-        if archZoom < 0.85 {
-            let preFade = (1.0 - archZoom / 0.85) * clamp(arrPop)
-            drawText(
-                ctx, "到着：父島",
-                x: Double(chichiPt.x) + 20,
-                y: Double(chichiPt.y) - 4,
-                font: makeHeavyFont(size: 26),
-                color: rgba(195, 48, 28, preFade),
-                align: .left,
-                strokeColor: rgba(255, 255, 255, 0.96 * preFade),
-                strokeWidth: 5.0
-            )
-        }
-    }
-
-    // Detailed Archipelago Labels & Dashed Cluster Rings (16.4s -> 24.0s)
-    if t >= 16.2 {
-        let clusterAlpha = easeOutCubic(progress(t, 16.2, 17.8))
-
-        // Soft dashed grouping loops around the 3 island chains (聟島列島, 父島列島, 母島列島) + archipelago big bracket
-        for (gp, rxKm, ryKm, groupTitle, groupSub) in groupCenters {
-            let c = cam.toScreen(gp)
-            let rx = rxKm * cam.pxPerKm * 1.15
-            let ry = ryKm * cam.pxPerKm * 1.08
-
-            ctx.saveGState()
-            ctx.setStrokeColor(rgba(22, 112, 155, 0.55 * clusterAlpha))
-            ctx.setLineWidth(2.0)
-            ctx.setLineDash(phase: 0, lengths: [7, 5])
-            ctx.strokeEllipse(in: CGRect(x: Double(c.x) - rx, y: Double(c.y) - ry, width: rx * 2, height: ry * 2))
-            ctx.restoreGState()
-
-            // Group label to the right of each island chain!
-            let lx = Double(c.x) + rx + 18.0
-            let ly = Double(c.y)
-            drawText(
-                ctx, groupTitle,
-                x: lx, y: ly - 11,
-                font: makeHeavyFont(size: 22),
-                color: rgba(18, 65, 98, clusterAlpha),
-                align: .left,
-                strokeColor: rgba(255, 255, 255, 0.95 * clusterAlpha),
-                strokeWidth: 4.5
-            )
-            drawText(
-                ctx, groupSub,
-                x: lx, y: ly + 14,
-                font: makeFont(size: 15, bold: true),
-                color: rgba(48, 92, 122, clusterAlpha),
-                align: .left,
-                strokeColor: rgba(255, 255, 255, 0.92 * clusterAlpha),
-                strokeWidth: 4.0
-            )
-        }
-
-        // Individual island labels inside 父島列島 & 母島列島 & 西之島!
-        let chichiMainPt = cam.toScreen(GeoPoint(lat: 27.065, lon: 142.21))
-        // Highlight callout badge pointing to 父島 (left side of 父島 so it doesn't collide with right-side 父島列島 label!)
-        let cbW = 248.0
-        let cbH = 72.0
-        let cbx = Double(chichiMainPt.x) - cbW - 38.0
-        let cby = Double(chichiMainPt.y) - cbH * 0.5 + 8.0
-
-        // Leader line from callout to Chichijima
-        ctx.saveGState()
-        ctx.setStrokeColor(rgba(228, 78, 52, 0.9 * clusterAlpha))
-        ctx.setLineWidth(2.5)
-        ctx.move(to: CGPoint(x: cbx + cbW, y: cby + cbH * 0.5))
-        ctx.addLine(to: CGPoint(x: Double(chichiMainPt.x) - 10, y: Double(chichiMainPt.y)))
-        ctx.strokePath()
-        ctx.restoreGState()
-
-        fillRoundedRect(
-            ctx,
-            rect: CGRect(x: cbx, y: cby, width: cbW, height: cbH),
-            radius: 13,
-            fill: rgba(255, 255, 255, 0.96 * clusterAlpha),
-            stroke: rgba(228, 78, 52, 0.90 * clusterAlpha),
-            lineWidth: 2.4,
-            shadowAlpha: 0.15 * clusterAlpha
-        )
-        drawText(ctx, "父島（ちちじま）", x: cbx + 16, y: cby + 24, font: makeHeavyFont(size: 22), color: rgba(202, 52, 32, clusterAlpha), align: .left)
-        drawText(ctx, "定期船の発着港がある中心の島", x: cbx + 16, y: cby + 50, font: makeFont(size: 14.5, bold: true), color: rgba(65, 82, 98, clusterAlpha), align: .left)
-
-        // Sub-islands of Mukojima Retto, Chichijima Retto, Hahajima Retto (placed clear of the route line!)
-        let mukoSubPt = cam.toScreen(GeoPoint(lat: 27.685, lon: 142.14))
-        drawText(ctx, "聟島", x: Double(mukoSubPt.x) + 13, y: Double(mukoSubPt.y) - 2, font: makeFont(size: 14.5, bold: true), color: rgba(30, 68, 52, clusterAlpha), align: .left, strokeColor: rgba(255, 255, 255, 0.92 * clusterAlpha), strokeWidth: 3.5)
-
-        let yomeSubPt = cam.toScreen(GeoPoint(lat: 27.50, lon: 142.21))
-        drawText(ctx, "嫁島", x: Double(yomeSubPt.x) + 11, y: Double(yomeSubPt.y), font: makeFont(size: 14, bold: true), color: rgba(30, 68, 52, clusterAlpha), align: .left, strokeColor: rgba(255, 255, 255, 0.92 * clusterAlpha), strokeWidth: 3.5)
-
-        let ototoPt = cam.toScreen(GeoPoint(lat: 27.175, lon: 142.195))
-        drawText(ctx, "弟島", x: Double(ototoPt.x) + 13, y: Double(ototoPt.y) - 3, font: makeFont(size: 15, bold: true), color: rgba(30, 68, 52, clusterAlpha), align: .left, strokeColor: rgba(255, 255, 255, 0.94 * clusterAlpha), strokeWidth: 3.8)
-
-        let aniPt = cam.toScreen(GeoPoint(lat: 27.128, lon: 142.215))
-        drawText(ctx, "兄島", x: Double(aniPt.x) + 14, y: Double(aniPt.y) - 2, font: makeFont(size: 15, bold: true), color: rgba(30, 68, 52, clusterAlpha), align: .left, strokeColor: rgba(255, 255, 255, 0.94 * clusterAlpha), strokeWidth: 3.8)
-
-        let aneImotoPt = cam.toScreen(GeoPoint(lat: 26.555, lon: 142.21))
-        drawText(ctx, "姉島・妹島", x: Double(aneImotoPt.x) + 12, y: Double(aneImotoPt.y) + 4, font: makeFont(size: 14, bold: true), color: rgba(30, 68, 52, clusterAlpha), align: .left, strokeColor: rgba(255, 255, 255, 0.92 * clusterAlpha), strokeWidth: 3.5)
-
-        // Hahajima callout label (left side of Hahajima)
-        let hahaPt = cam.toScreen(GeoPoint(lat: 26.66, lon: 142.16))
-        drawText(ctx, "母島（ははじま）", x: Double(hahaPt.x) - 22, y: Double(hahaPt.y) - 8, font: makeHeavyFont(size: 20), color: rgba(24, 72, 52, clusterAlpha), align: .right, strokeColor: rgba(255, 255, 255, 0.95 * clusterAlpha), strokeWidth: 4.5)
-        drawText(ctx, "父島からさらに南へ約50km", x: Double(hahaPt.x) - 22, y: Double(hahaPt.y) + 15, font: makeFont(size: 14, bold: true), color: rgba(58, 88, 105, clusterAlpha), align: .right, strokeColor: rgba(255, 255, 255, 0.92 * clusterAlpha), strokeWidth: 3.8)
-
-        // Nishinoshima label ( ~130km west of Chichijima )
-        let nishiPt = cam.toScreen(GeoPoint(lat: 27.25, lon: 140.88))
-        drawText(ctx, "西之島", x: Double(nishiPt.x), y: Double(nishiPt.y) - 22, font: makeHeavyFont(size: 20), color: rgba(28, 58, 78, clusterAlpha), align: .center, strokeColor: rgba(255, 255, 255, 0.95 * clusterAlpha), strokeWidth: 4.5)
-        drawText(ctx, "（父島の西 約130km）", x: Double(nishiPt.x), y: Double(nishiPt.y) + 22, font: makeFont(size: 14, bold: true), color: rgba(58, 88, 105, clusterAlpha), align: .center, strokeColor: rgba(255, 255, 255, 0.92 * clusterAlpha), strokeWidth: 3.8)
-    }
-
-    // =========================================================================
-    // 9. OVERLAY UI PANELS (Pure Educational Geography Infographic Style)
-    // =========================================================================
-
-    // A. Left Tall Overview Map + Live Distance & "船で24時間" Panel
-    // Visible from t = 0.6s onward! Keeps the entire Honshu -> Izu -> Ogasawara 1,000km spatial relationship crystal-clear at ALL times!
-    let leftAppear = easeOutCubic(progress(t, 0.5, 1.4))
-    if leftAppear > 0.01 {
-        let panelX = 44.0 + (1.0 - leftAppear) * (-40.0)
-        let panelY = 42.0
-        let panelW = 396.0
-        let panelH = H - 84.0 // 996px tall
-
-        fillRoundedRect(
-            ctx,
-            rect: CGRect(x: panelX, y: panelY, width: panelW, height: panelH),
-            radius: 22,
-            fill: rgba(255, 255, 255, 0.94 * leftAppear),
-            stroke: rgba(190, 214, 232, 0.95 * leftAppear),
-            lineWidth: 2.0,
-            shadowAlpha: 0.14 * leftAppear,
-            shadowBlur: 22.0
-        )
-
-        // Panel Header
-        drawText(ctx, "日本の本州との位置関係", x: panelX + 26, y: panelY + 34, font: makeFont(size: 15, bold: true), color: rgba(55, 112, 156, leftAppear), align: .left, tracking: 1.0)
-        drawText(ctx, "東京湾から南へ 1,000km", x: panelX + 26, y: panelY + 64, font: makeHeavyFont(size: 24), color: rgba(22, 40, 62, leftAppear), align: .left)
-
-        // Mini Full-Route Overview Map Box inside Left Panel
-        let miniX = panelX + 22.0
-        let miniY = panelY + 92.0
-        let miniW = panelW - 44.0 // 352
-        let miniH = 580.0
-
-        fillRoundedRect(
-            ctx,
-            rect: CGRect(x: miniX, y: miniY, width: miniW, height: miniH),
-            radius: 14,
-            fill: rgba(205, 233, 248, leftAppear),
-            stroke: rgba(170, 204, 226, leftAppear),
-            lineWidth: 1.5
-        )
-
-        ctx.saveGState()
-        ctx.clip(to: CGRect(x: miniX, y: miniY, width: miniW, height: miniH))
-
-        let miniCam = Camera(
-            centerWX: -32.0,
-            centerWY: 345.0,
-            pxPerKm: 0.355,
-            screenCenterX: miniX + miniW * 0.50,
-            screenCenterY: miniY + miniH * 0.50
-        )
-
-        func buildMiniPath(_ coords: [(Double, Double)]) -> CGPath {
-            let p = CGMutablePath()
+        // 3. Landmasses (Honshu, Shikoku, Kyushu, Awaji, Sado & Lakes)
+        func buildGeoPath(_ coords: [(Double, Double)]) -> CGPath {
+            let path = CGMutablePath()
             for (i, c) in coords.enumerated() {
-                let pt = miniCam.toScreen(GeoPoint(lat: c.0, lon: c.1))
-                if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+                let pt = cam.toScreen(GeoPoint(lat: c.0, lon: c.1))
+                if i == 0 { path.move(to: pt) } else { path.addLine(to: pt) }
             }
-            p.closeSubpath()
-            return p
+            path.closeSubpath()
+            return path
         }
 
-        // Honshu, Shikoku, Kyushu, Awaji, Sado & Lakes on mini map
-        for mp in [buildMiniPath(honshuLand), buildMiniPath(shikokuLand), buildMiniPath(kyushuLand), buildMiniPath(awajiLand), buildMiniPath(sadoLand)] {
-            ctx.setFillColor(rgba(242, 238, 222, leftAppear))
-            ctx.addPath(mp)
-            ctx.fillPath()
-            ctx.setStrokeColor(rgba(120, 140, 126, 0.9 * leftAppear))
-            ctx.setLineWidth(1.0)
-            ctx.setLineJoin(.round)
-            ctx.addPath(mp)
-            ctx.strokePath()
-        }
-        for mlp in [buildMiniPath(lakeBiwa), buildMiniPath(lakeKasumigaura), buildMiniPath(lakeKitaura), buildMiniPath(lakeHamana), buildMiniPath(lakeInawashiro)] {
-            ctx.setFillColor(rgba(196, 229, 246, leftAppear))
-            ctx.addPath(mlp)
-            ctx.fillPath()
-        }
-
-        let mHonshuLbl = miniCam.toScreen(GeoPoint(lat: 36.25, lon: 138.35))
-        drawText(ctx, "本州", x: Double(mHonshuLbl.x), y: Double(mHonshuLbl.y), font: makeFont(size: 14, bold: true), color: rgba(92, 104, 98, leftAppear), align: .center)
-
-        // Islands on mini map
-        let miniIslands: [(String, GeoPoint, Bool)] = [
-            ("伊豆大島", GeoPoint(lat: 34.73, lon: 139.40), true),
-            ("八丈島", GeoPoint(lat: 33.11, lon: 139.80), true),
-            ("青ヶ島", GeoPoint(lat: 32.45, lon: 139.76), false),
-            ("鳥島", GeoPoint(lat: 30.48, lon: 140.30), true),
-            ("西之島", GeoPoint(lat: 27.25, lon: 140.88), false),
-            ("聟島", GeoPoint(lat: 27.68, lon: 142.14), false),
-            ("父島", GeoPoint(lat: 27.08, lon: 142.19), true),
-            ("母島", GeoPoint(lat: 26.66, lon: 142.16), false)
+        let landMassPaths = [
+            buildGeoPath(honshuLand), buildGeoPath(shikokuLand), buildGeoPath(kyushuLand),
+            buildGeoPath(awajiLand), buildGeoPath(sadoLand)
         ]
-        for (nm, gp, showLbl) in miniIslands {
-            let p = miniCam.toScreen(gp)
-            let r = (nm == "父島") ? 4.2 : 3.0
-            ctx.setFillColor(rgba(182, 224, 152, leftAppear))
-            ctx.fillEllipse(in: CGRect(x: Double(p.x) - r, y: Double(p.y) - r, width: r * 2, height: r * 2))
-            ctx.setStrokeColor(rgba(40, 110, 62, leftAppear))
-            ctx.setLineWidth(1.2)
-            ctx.strokeEllipse(in: CGRect(x: Double(p.x) - r, y: Double(p.y) - r, width: r * 2, height: r * 2))
-            if showLbl && nm != "父島" {
-                drawText(ctx, nm, x: Double(p.x) - 8, y: Double(p.y), font: makeFont(size: 12.5, bold: true), color: rgba(35, 65, 88, 0.9 * leftAppear), align: .right, strokeColor: rgba(255, 255, 255, 0.85 * leftAppear), strokeWidth: 3.0)
-            }
-        }
+        let lakePaths = [
+            buildGeoPath(lakeBiwa), buildGeoPath(lakeKasumigaura), buildGeoPath(lakeKitaura),
+            buildGeoPath(lakeHamana), buildGeoPath(lakeInawashiro), buildGeoPath(lakeSuwa)
+        ]
 
-        // Animated full route arrow inside mini map!
-        if t >= 2.4 {
-            let mPath = CGMutablePath()
-            let maxI = max(1, routeIdx)
-            for i in 0...maxI {
-                let s = ROUTE_SAMPLES[i]
-                let p = miniCam.toScreenXY(s.wx, s.wy)
-                if i == 0 { mPath.move(to: p) } else { mPath.addLine(to: p) }
-            }
-            ctx.setStrokeColor(rgba(255, 255, 255, 0.95 * leftAppear))
-            ctx.setLineWidth(6.0)
-            ctx.setLineCap(.round)
-            ctx.addPath(mPath)
-            ctx.strokePath()
+        ctx.saveGState()
+        ctx.setStrokeColor(lerpRGBA(225, 246, 252, 0.75, 34, 128, 168, 0.24, darkMode))
+        ctx.setLineWidth(CGFloat(max(6.0, 9.0 * min(1.3, cam.pxPerKm / 2.2))))
+        ctx.setLineJoin(.round)
+        for lp in landMassPaths { ctx.addPath(lp) }
+        ctx.strokePath()
+        ctx.restoreGState()
 
-            ctx.setStrokeColor(rgba(228, 78, 52, 0.98 * leftAppear))
-            ctx.setLineWidth(3.5)
-            ctx.setLineCap(.round)
-            ctx.addPath(mPath)
-            ctx.strokePath()
-
-            let mTip = miniCam.toScreenXY(curSample.wx, curSample.wy)
-            ctx.setFillColor(rgba(228, 78, 52, leftAppear))
-            ctx.fillEllipse(in: CGRect(x: Double(mTip.x) - 5, y: Double(mTip.y) - 5, width: 10, height: 10))
-        }
-
-        // Tokyo Bay & Chichijima labels on mini map
-        let mTokyo = miniCam.toScreen(GeoPoint(lat: 35.65, lon: 139.76))
-        ctx.setFillColor(rgba(228, 78, 52, leftAppear))
-        ctx.fillEllipse(in: CGRect(x: Double(mTokyo.x) - 4.5, y: Double(mTokyo.y) - 4.5, width: 9, height: 9))
-        drawText(ctx, "東京湾", x: Double(mTokyo.x) + 9, y: Double(mTokyo.y) - 2, font: makeFont(size: 13.5, bold: true), color: rgba(195, 48, 28, leftAppear), align: .left, strokeColor: rgba(255, 255, 255, 0.9 * leftAppear), strokeWidth: 3.5)
-
-        if t >= 13.6 {
-            let mChichi = miniCam.toScreen(GeoPoint(lat: 27.08, lon: 142.19))
-            // Highlight box showing zoomed area when zooming into archipelago!
-            if archZoom > 0.05 {
-                let zTL = miniCam.toScreen(GeoPoint(lat: 27.90, lon: 140.70))
-                let zBR = miniCam.toScreen(GeoPoint(lat: 26.35, lon: 142.65))
-                let zRect = CGRect(x: zTL.x, y: zTL.y, width: zBR.x - zTL.x, height: zBR.y - zTL.y)
-                ctx.setFillColor(rgba(228, 78, 52, 0.12 * archZoom))
-                ctx.fill(zRect)
-                ctx.setStrokeColor(rgba(228, 78, 52, 0.85 * archZoom))
-                ctx.setLineWidth(1.8)
-                ctx.stroke(zRect)
-                drawText(ctx, "小笠原諸島", x: Double((zTL.x + zBR.x) * 0.5), y: Double(zBR.y) + 15, font: makeFont(size: 13.5, bold: true), color: rgba(195, 48, 28, leftAppear), align: .center, strokeColor: rgba(255, 255, 255, 0.94 * leftAppear), strokeWidth: 3.5)
-            } else {
-                drawText(ctx, "父島（小笠原）", x: Double(mChichi.x) - 9, y: Double(mChichi.y) + 18, font: makeFont(size: 13, bold: true), color: rgba(195, 48, 28, leftAppear), align: .right, strokeColor: rgba(255, 255, 255, 0.94 * leftAppear), strokeWidth: 3.5)
-            }
-        }
-
-        ctx.restoreGState() // End mini map clip
-
-        // Live Distance Counter Box inside Left Panel
-        let distBoxY = miniY + miniH + 18.0
-        let distBoxH = 122.0
-        fillRoundedRect(
-            ctx,
-            rect: CGRect(x: miniX, y: distBoxY, width: miniW, height: distBoxH),
-            radius: 14,
-            fill: rgba(245, 249, 253, leftAppear),
-            stroke: rgba(208, 224, 238, leftAppear),
-            lineWidth: 1.5
-        )
-        drawText(ctx, "東京湾からの航路距離", x: miniX + 20, y: distBoxY + 28, font: makeFont(size: 15, bold: true), color: rgba(78, 98, 118, leftAppear), align: .left)
-
-        let shownKm = Int((curSample.distKm / 10.0).rounded() * 10.0)
-        let distStr = (t < 2.6) ? "0 km" : (shownKm >= 990 ? "約 1,000 km" : "約 \(shownKm) km")
-        drawText(ctx, distStr, x: miniX + miniW - 20, y: distBoxY + 78, font: makeHeavyFont(size: 40), color: rgba(208, 58, 36, leftAppear), align: .right)
-
-        // Progress bar inside distance box
-        let barX = miniX + 20.0
-        let barY = distBoxY + 104.0
-        let barW = miniW - 40.0
-        fillRoundedRect(ctx, rect: CGRect(x: barX, y: barY, width: barW, height: 7), radius: 3.5, fill: rgba(215, 228, 238, leftAppear))
-        if routeFrac > 0.005 {
-            fillRoundedRect(ctx, rect: CGRect(x: barX, y: barY, width: max(8.0, barW * routeFrac), height: 7), radius: 3.5, fill: rgba(228, 78, 52, leftAppear))
-        }
-
-        // Prominent "船で24時間" Info Badge inside Left Panel (pops in smoothly at t = 5.0s!)
-        let shipPop = easeOutBack(progress(t, 5.0, 5.9))
-        if shipPop > 0.01 {
-            let shipBoxY = distBoxY + distBoxH + 16.0
-            let shipBoxH = 138.0
-            let sAlpha = clamp(shipPop)
-            fillRoundedRect(
-                ctx,
-                rect: CGRect(x: miniX, y: shipBoxY, width: miniW, height: shipBoxH),
-                radius: 14,
-                fill: rgba(24, 98, 152, sAlpha),
-                stroke: rgba(18, 78, 126, sAlpha),
-                lineWidth: 1.5,
-                shadowAlpha: 0.14 * sAlpha
-            )
-
-            // Clean minimalist ferry icon (vector drawing, no emoji dependency)
-            let icX = miniX + 38.0
-            let icY = shipBoxY + 46.0
+        let landFill = lerpRGBA(244, 240, 224, 1.0, 14, 32, 48, 0.96, darkMode)
+        let landStroke = lerpRGBA(115, 138, 122, 0.95, 64, 168, 206, 0.78, darkMode)
+        for landPath in landMassPaths {
             ctx.saveGState()
-            ctx.setFillColor(rgba(255, 255, 255, 0.20 * sAlpha))
-            ctx.fillEllipse(in: CGRect(x: icX - 22, y: icY - 22, width: 44, height: 44))
-            // Cabin
-            ctx.setFillColor(rgba(255, 255, 255, sAlpha))
-            ctx.fill(CGRect(x: icX - 10, y: icY - 11, width: 16, height: 8))
-            ctx.fill(CGRect(x: icX - 5, y: icY - 16, width: 6, height: 5))
-            // Hull
-            let hull = CGMutablePath()
-            hull.move(to: CGPoint(x: icX - 15, y: icY - 2))
-            hull.addLine(to: CGPoint(x: icX + 16, y: icY - 2))
-            hull.addLine(to: CGPoint(x: icX + 11, y: icY + 8))
-            hull.addLine(to: CGPoint(x: icX - 12, y: icY + 8))
-            hull.closeSubpath()
-            ctx.addPath(hull)
+            ctx.setFillColor(landFill)
+            ctx.addPath(landPath)
             ctx.fillPath()
-            // Gentle wave line under ship
-            ctx.setStrokeColor(rgba(165, 228, 255, sAlpha))
-            ctx.setLineWidth(2.2)
-            ctx.move(to: CGPoint(x: icX - 15, y: icY + 13))
-            ctx.addLine(to: CGPoint(x: icX + 15, y: icY + 13))
+            ctx.setStrokeColor(landStroke)
+            ctx.setLineWidth(1.8)
+            ctx.setLineJoin(.round)
+            ctx.addPath(landPath)
             ctx.strokePath()
             ctx.restoreGState()
-
-            drawText(ctx, "船で 24時間", x: miniX + 74, y: shipBoxY + 44, font: makeHeavyFont(size: 34), color: rgba(255, 255, 255, sAlpha), align: .left)
-            drawText(ctx, "空港はなく、東京湾（竹芝）から", x: miniX + 22, y: shipBoxY + 90, font: makeFont(size: 15, bold: true), color: rgba(224, 242, 254, sAlpha), align: .left)
-            drawText(ctx, "定期船で丸1日かけて渡る海洋島", x: miniX + 22, y: shipBoxY + 114, font: makeFont(size: 15, bold: true), color: rgba(224, 242, 254, sAlpha), align: .left)
         }
-    }
 
-    // B. Top-Right Compass & Dynamic Scale Bar (Pure Cartographic Finish)
-    let cx = W - 78.0
-    let cy = 84.0
-    ctx.saveGState()
-    ctx.setFillColor(rgba(255, 255, 255, 0.90))
-    ctx.fillEllipse(in: CGRect(x: cx - 34, y: cy - 34, width: 68, height: 68))
-    ctx.setStrokeColor(rgba(160, 192, 214, 0.95))
-    ctx.setLineWidth(1.6)
-    ctx.strokeEllipse(in: CGRect(x: cx - 34, y: cy - 34, width: 68, height: 68))
+        let lakeFill = lerpRGBA(196, 229, 246, 1.0, 7, 20, 34, 0.95, darkMode)
+        let lakeStroke = lerpRGBA(118, 152, 168, 0.75, 48, 130, 165, 0.55, darkMode)
+        for lkPath in lakePaths {
+            ctx.saveGState()
+            ctx.setFillColor(lakeFill)
+            ctx.addPath(lkPath)
+            ctx.fillPath()
+            ctx.setStrokeColor(lakeStroke)
+            ctx.setLineWidth(1.1)
+            ctx.addPath(lkPath)
+            ctx.strokePath()
+            ctx.restoreGState()
+        }
 
-    let northTri = CGMutablePath()
-    northTri.move(to: CGPoint(x: cx, y: cy - 24))
-    northTri.addLine(to: CGPoint(x: cx - 7, y: cy + 2))
-    northTri.addLine(to: CGPoint(x: cx + 7, y: cy + 2))
-    northTri.closeSubpath()
-    ctx.setFillColor(rgba(228, 78, 52, 0.95))
-    ctx.addPath(northTri)
-    ctx.fillPath()
+        // Geographic labels on Honshu during Act 1
+        let honshuPos = cam.toScreen(GeoPoint(lat: 36.32, lon: 137.98))
+        if honshuPos.y > -200 && honshuPos.y < H + 100 && dayAlpha > 0.05 {
+            drawText(ctx, "本 州", x: Double(honshuPos.x), y: Double(honshuPos.y), font: makeFont(size: 26, bold: true), color: rgba(90, 102, 95, 0.75 * dayAlpha), align: .center, tracking: 8.0)
 
-    let southTri = CGMutablePath()
-    southTri.move(to: CGPoint(x: cx, y: cy + 24))
-    southTri.addLine(to: CGPoint(x: cx - 7, y: cy + 2))
-    southTri.addLine(to: CGPoint(x: cx + 7, y: cy + 2))
-    southTri.closeSubpath()
-    ctx.setFillColor(rgba(145, 168, 188, 0.85))
-    ctx.addPath(southTri)
-    ctx.fillPath()
-    ctx.restoreGState()
-    drawText(ctx, "N", x: cx, y: cy - 46, font: makeHeavyFont(size: 15), color: rgba(35, 65, 92, 0.92), align: .center)
+            let fujiPt = cam.toScreen(GeoPoint(lat: 35.36, lon: 138.73))
+            ctx.saveGState()
+            let fPath = CGMutablePath()
+            fPath.move(to: CGPoint(x: fujiPt.x - 11, y: fujiPt.y + 8))
+            fPath.addLine(to: CGPoint(x: fujiPt.x, y: fujiPt.y - 10))
+            fPath.addLine(to: CGPoint(x: fujiPt.x + 11, y: fujiPt.y + 8))
+            fPath.closeSubpath()
+            ctx.setFillColor(rgba(120, 150, 185, 0.85 * dayAlpha))
+            ctx.addPath(fPath)
+            ctx.fillPath()
+            ctx.restoreGState()
+            drawText(ctx, "富士山", x: Double(fujiPt.x), y: Double(fujiPt.y) + 21, font: makeFont(size: 16, bold: true), color: rgba(75, 90, 105, 0.85 * dayAlpha), align: .center)
 
-    // Dynamic Scale Bar at bottom-right
-    let refKm = (cam.pxPerKm > 3.2) ? 50.0 : 100.0
-    let barPx = refKm * cam.pxPerKm
-    let sbRight = W - 54.0
-    let sbLeft = sbRight - barPx
-    let sbY = H - 48.0
-    fillRoundedRect(
-        ctx,
-        rect: CGRect(x: sbLeft - 18, y: sbY - 28, width: barPx + 36, height: 46),
-        radius: 10,
-        fill: rgba(255, 255, 255, 0.86),
-        stroke: rgba(175, 204, 224, 0.90),
-        lineWidth: 1.4
-    )
-    ctx.saveGState()
-    ctx.setStrokeColor(rgba(32, 58, 82, 0.92))
-    ctx.setLineWidth(2.4)
-    ctx.move(to: CGPoint(x: sbLeft, y: sbY + 4))
-    ctx.addLine(to: CGPoint(x: sbRight, y: sbY + 4))
-    ctx.move(to: CGPoint(x: sbLeft, y: sbY - 3))
-    ctx.addLine(to: CGPoint(x: sbLeft, y: sbY + 9))
-    ctx.move(to: CGPoint(x: sbRight, y: sbY - 3))
-    ctx.addLine(to: CGPoint(x: sbRight, y: sbY + 9))
-    ctx.strokePath()
-    ctx.restoreGState()
-    drawText(ctx, "\(Int(refKm)) km", x: (sbLeft + sbRight) * 0.5, y: sbY - 12, font: makeFont(size: 14, bold: true), color: rgba(32, 58, 82, 0.92), align: .center)
+            let izuPenPt = cam.toScreen(GeoPoint(lat: 34.97, lon: 138.93))
+            drawText(ctx, "伊豆半島", x: Double(izuPenPt.x), y: Double(izuPenPt.y), font: makeFont(size: 13.0, bold: true), color: rgba(85, 100, 95, 0.82 * dayAlpha), align: .center, strokeColor: rgba(244, 240, 224, 0.85 * dayAlpha), strokeWidth: 3.0)
 
-    // C. Narrative Subtitle Bar during Scenes 1-3 (0.8s -> 17.6s) so first-time viewers follow effortlessly
-    if t >= 0.8 && t < 18.2 {
+            let bosoPt = cam.toScreen(GeoPoint(lat: 35.24, lon: 140.16))
+            drawText(ctx, "房総半島", x: Double(bosoPt.x), y: Double(bosoPt.y), font: makeFont(size: 13.5, bold: true), color: rgba(85, 100, 95, 0.82 * dayAlpha), align: .center, strokeColor: rgba(244, 240, 224, 0.85 * dayAlpha), strokeWidth: 3.0)
+        }
+
+        // 4. Transit Islands (Izu Islands -> Nanpo Islands)
+        for isl in transitIslands {
+            let pt = cam.toScreen(isl.gp)
+            guard pt.y > -80 && pt.y < H + 80 && pt.x > -80 && pt.x < W + 80 else { continue }
+
+            let rx = max(3.6, isl.rxKm * cam.pxPerKm * 0.95)
+            let ry = max(3.6, isl.ryKm * cam.pxPerKm * 0.95)
+
+            let haloRect = CGRect(x: Double(pt.x) - rx - 5, y: Double(pt.y) - ry - 5, width: (rx + 5) * 2, height: (ry + 5) * 2)
+            ctx.saveGState()
+            ctx.setFillColor(lerpRGBA(210, 245, 248, 0.65, 38, 128, 168, 0.22, darkMode))
+            ctx.fillEllipse(in: haloRect)
+
+            if dayAlpha > 0.1 && isl.showInTransit && routeFrac >= isl.passProgress {
+                let sincePass = progress(routeFrac, isl.passProgress, min(1.0, isl.passProgress + 0.14))
+                if sincePass < 1.0 {
+                    let ringR = max(rx, ry) + 8.0 + sincePass * 36.0
+                    ctx.setStrokeColor(rgba(230, 95, 60, (1.0 - sincePass) * 0.75 * dayAlpha))
+                    ctx.setLineWidth(2.5)
+                    ctx.strokeEllipse(in: CGRect(x: Double(pt.x) - ringR, y: Double(pt.y) - ringR, width: ringR * 2, height: ringR * 2))
+                }
+            }
+
+            let bodyRect = CGRect(x: Double(pt.x) - rx, y: Double(pt.y) - ry, width: rx * 2, height: ry * 2)
+            ctx.setFillColor(lerpRGBA(205, 232, 185, 1.0, 20, 48, 66, 0.96, darkMode))
+            ctx.fillEllipse(in: bodyRect)
+            ctx.setStrokeColor(lerpRGBA(52, 118, 72, 0.95, 78, 188, 224, 0.85, darkMode))
+            ctx.setLineWidth(1.8)
+            ctx.strokeEllipse(in: bodyRect)
+            ctx.restoreGState()
+
+            if dayAlpha > 0.05 && isl.showInTransit && !(Double(pt.y) > H - 118.0 && t < 18.2) {
+                let passed = routeFrac >= isl.passProgress - 0.03
+                let labelAlpha = (passed ? 1.0 : 0.78) * dayAlpha
+                let fontName = makeFont(size: passed ? 21 : 18, bold: true)
+                let offsetX = Double(isl.labelSide) * (rx + 14.0)
+                let align: TextAlign = isl.labelSide < 0 ? .right : .left
+                drawText(ctx, isl.name, x: Double(pt.x) + offsetX, y: Double(pt.y) - (isl.sub.isEmpty ? 0 : 8),
+                         font: fontName, color: rgba(24, 42, 62, labelAlpha), align: align,
+                         strokeColor: rgba(255, 255, 255, 0.92 * labelAlpha), strokeWidth: 4.5)
+                if !isl.sub.isEmpty && passed {
+                    let subAlpha = clamp((routeFrac - (isl.passProgress - 0.02)) / 0.05) * dayAlpha
+                    drawText(ctx, "東京から\(isl.sub)", x: Double(pt.x) + offsetX, y: Double(pt.y) + 14,
+                             font: makeFont(size: 14, bold: true), color: rgba(45, 95, 138, 0.92 * subAlpha), align: align,
+                             strokeColor: rgba(255, 255, 255, 0.90 * subAlpha), strokeWidth: 4.0)
+                }
+            } else if darkMode > 0.6 && t >= 36.2 && (isl.name == "伊豆大島" || isl.name == "八丈島" || isl.name == "鳥島") {
+                let subLblA = easeOutCubic(progress(t, 36.2, 37.5)) * 0.62
+                drawText(ctx, isl.name, x: Double(pt.x) - rx - 10, y: Double(pt.y),
+                         font: makeFont(size: 13.5, bold: true), color: rgba(135, 192, 218, subLblA), align: .right)
+            }
+        }
+
+        // 5. Ogasawara Archipelago Islands
+        let groupCenters: [(GeoPoint, Double, Double, String, String)] = [
+            (GeoPoint(lat: 27.61, lon: 142.16), 14.0, 26.0, "聟島列島", "（聟島・媒島・嫁島など）"),
+            (GeoPoint(lat: 27.11, lon: 142.20), 18.0, 26.0, "父島列島", "（父島・兄島・弟島など）"),
+            (GeoPoint(lat: 26.63, lon: 142.17), 16.0, 28.0, "母島列島", "（母島・姉島・妹島など）")
+        ]
+
+        for (gp, rxKm, ryKm, _, _) in groupCenters {
+            let c = cam.toScreen(gp)
+            let rx = max(10.0, rxKm * cam.pxPerKm)
+            let ry = max(14.0, ryKm * cam.pxPerKm)
+            ctx.saveGState()
+            ctx.setFillColor(lerpRGBA(165, 235, 242, 0.48, 24, 92, 128, 0.24, darkMode))
+            ctx.fillEllipse(in: CGRect(x: Double(c.x) - rx, y: Double(c.y) - ry, width: rx * 2, height: ry * 2))
+            ctx.restoreGState()
+        }
+
+        for poly in detailedArchipelagoPolys {
+            let pPath = buildGeoPath(poly.points)
+            var sumLat = 0.0, sumLon = 0.0
+            for p in poly.points { sumLat += p.0; sumLon += p.1 }
+            let cGP = GeoPoint(lat: sumLat / Double(poly.points.count), lon: sumLon / Double(poly.points.count))
+            let cPt = cam.toScreen(cGP)
+
+            ctx.saveGState()
+            ctx.setStrokeColor(lerpRGBA(195, 248, 250, 0.80, 45, 148, 188, 0.34, darkMode))
+            ctx.setLineWidth(CGFloat(3.5 + min(1.0, cam.pxPerKm / 4.0) * 4.5))
+            ctx.setLineJoin(.round)
+            ctx.addPath(pPath)
+            ctx.strokePath()
+
+            let isMain = (poly.name == "父島" || poly.name == "母島")
+            ctx.setFillColor(isMain
+                ? lerpRGBA(182, 224, 152, 1.0, 24, 62, 82, 0.98, darkMode)
+                : lerpRGBA(198, 230, 174, 1.0, 20, 50, 68, 0.95, darkMode))
+            ctx.addPath(pPath)
+            ctx.fillPath()
+
+            ctx.setStrokeColor(isMain
+                ? lerpRGBA(32, 105, 58, 1.0, 96, 212, 248, 0.95, darkMode)
+                : lerpRGBA(48, 118, 68, 0.95, 72, 178, 214, 0.85, darkMode))
+            ctx.setLineWidth(isMain ? 2.2 : 1.6)
+            ctx.setLineJoin(.round)
+            ctx.addPath(pPath)
+            ctx.strokePath()
+
+            if cam.pxPerKm < 2.2 && (poly.name == "父島" || poly.name == "母島" || poly.name == "聟島" || poly.name == "西之島") {
+                let r = (poly.name == "父島") ? 6.0 : 4.5
+                let fade = clamp((2.2 - cam.pxPerKm) / 1.2)
+                ctx.setFillColor(lerpRGBA(182, 224, 152, fade, 56, 189, 248, fade, darkMode))
+                ctx.fillEllipse(in: CGRect(x: Double(cPt.x) - r, y: Double(cPt.y) - r, width: r * 2, height: r * 2))
+            }
+            ctx.restoreGState()
+        }
+
+        // =====================================================================
+        // ACT 1 SPECIFIC OVERLAYS (0.0s .. 22.4s): Route, Archipelago, Left Panel
+        // =====================================================================
+        let act1Vis = 1.0 - easeInOutCubic(progress(t, 21.4, 22.5))
+        if act1Vis > 0.01 {
+            // Ferry Route Arrow
+            if t >= 2.4 {
+                let routeAppear = clamp((t - 2.4) / 0.4) * act1Vis
+                let maxIdx = max(1, routeIdx)
+                let routePath = CGMutablePath()
+                for i in 0...maxIdx {
+                    let s = ROUTE_SAMPLES[i]
+                    let pt = cam.toScreenXY(s.wx, s.wy)
+                    if i == 0 { routePath.move(to: pt) } else { routePath.addLine(to: pt) }
+                }
+
+                ctx.saveGState()
+                ctx.setStrokeColor(rgba(255, 255, 255, 0.95 * routeAppear))
+                ctx.setLineWidth(13.0)
+                ctx.setLineCap(.round)
+                ctx.setLineJoin(.round)
+                ctx.addPath(routePath)
+                ctx.strokePath()
+
+                ctx.setStrokeColor(rgba(228, 78, 52, 0.98 * routeAppear))
+                ctx.setLineWidth(7.5)
+                ctx.setLineCap(.round)
+                ctx.setLineJoin(.round)
+                ctx.addPath(routePath)
+                ctx.strokePath()
+                ctx.restoreGState()
+
+                let milestoneFade = (1.0 - archZoom) * act1Vis
+                if milestoneFade > 0.05 {
+                    for kmMark in [200.0, 400.0, 600.0, 800.0] {
+                        if curSample.distKm >= kmMark + 15.0 {
+                            let (_, mSample) = sampleRoute(at: kmMark / 1000.0)
+                            let mPt = cam.toScreenXY(mSample.wx, mSample.wy)
+                            if mPt.y > 60 && mPt.y < H - 60 {
+                                ctx.saveGState()
+                                ctx.setFillColor(rgba(255, 255, 255, 0.95 * milestoneFade))
+                                ctx.fillEllipse(in: CGRect(x: Double(mPt.x) - 5.5, y: Double(mPt.y) - 5.5, width: 11, height: 11))
+                                ctx.setStrokeColor(rgba(228, 78, 52, 0.95 * milestoneFade))
+                                ctx.setLineWidth(2.2)
+                                ctx.strokeEllipse(in: CGRect(x: Double(mPt.x) - 5.5, y: Double(mPt.y) - 5.5, width: 11, height: 11))
+                                ctx.restoreGState()
+                                drawText(ctx, "\(Int(kmMark))km", x: Double(mPt.x) + 16, y: Double(mPt.y),
+                                         font: makeFont(size: 16, bold: true), color: rgba(195, 58, 36, 0.90 * milestoneFade), align: .left,
+                                         strokeColor: rgba(255, 255, 255, 0.92 * milestoneFade), strokeWidth: 4.0)
+                            }
+                        }
+                    }
+                }
+
+                let tipPt = cam.toScreenXY(curSample.wx, curSample.wy)
+                let prevIdx = max(0, maxIdx - 6)
+                let prevPt = cam.toScreenXY(ROUTE_SAMPLES[prevIdx].wx, ROUTE_SAMPLES[prevIdx].wy)
+                let screenAng = (maxIdx > 2) ? atan2(Double(tipPt.y - prevPt.y), Double(tipPt.x - prevPt.x)) : (Double.pi * 0.5)
+
+                ctx.saveGState()
+                ctx.translateBy(x: tipPt.x, y: tipPt.y)
+                ctx.rotate(by: CGFloat(screenAng))
+                let arrowHead = CGMutablePath()
+                arrowHead.move(to: CGPoint(x: 16, y: 0))
+                arrowHead.addLine(to: CGPoint(x: -13, y: -13))
+                arrowHead.addLine(to: CGPoint(x: -7, y: 0))
+                arrowHead.addLine(to: CGPoint(x: -13, y: 13))
+                arrowHead.closeSubpath()
+                ctx.setStrokeColor(rgba(255, 255, 255, 0.98 * routeAppear))
+                ctx.setLineWidth(5.5)
+                ctx.setLineJoin(.round)
+                ctx.addPath(arrowHead)
+                ctx.strokePath()
+                ctx.setFillColor(rgba(228, 78, 52, 1.0 * routeAppear))
+                ctx.addPath(arrowHead)
+                ctx.fillPath()
+                ctx.restoreGState()
+            }
+
+            // Tokyo Bay Departure Marker
+            let tokyoPt = cam.toScreen(GeoPoint(lat: 35.65, lon: 139.76))
+            if tokyoPt.y > -80 && tokyoPt.y < H + 80 {
+                let pinPop = easeOutBack(progress(t, 0.4, 1.1)) * act1Vis
+                if pinPop > 0.01 {
+                    let pulse = (sin(t * 4.0) * 0.5 + 0.5)
+                    let pR = (14.0 + pulse * 10.0) * pinPop
+                    ctx.saveGState()
+                    ctx.setFillColor(rgba(228, 78, 52, 0.22 * act1Vis))
+                    ctx.fillEllipse(in: CGRect(x: Double(tokyoPt.x) - pR, y: Double(tokyoPt.y) - pR, width: pR * 2, height: pR * 2))
+                    let dotR = 8.5 * pinPop
+                    ctx.setFillColor(rgba(228, 78, 52, act1Vis))
+                    ctx.fillEllipse(in: CGRect(x: Double(tokyoPt.x) - dotR, y: Double(tokyoPt.y) - dotR, width: dotR * 2, height: dotR * 2))
+                    ctx.setStrokeColor(rgba(255, 255, 255, act1Vis))
+                    ctx.setLineWidth(3.0)
+                    ctx.strokeEllipse(in: CGRect(x: Double(tokyoPt.x) - dotR, y: Double(tokyoPt.y) - dotR, width: dotR * 2, height: dotR * 2))
+                    ctx.restoreGState()
+
+                    let boxW = 240.0, boxH = 68.0
+                    let bx = Double(tokyoPt.x) - boxW - 26.0
+                    let by = Double(tokyoPt.y) - boxH - 16.0
+                    ctx.saveGState()
+                    ctx.setStrokeColor(rgba(228, 78, 52, 0.90 * clamp(pinPop)))
+                    ctx.setLineWidth(2.4)
+                    ctx.move(to: CGPoint(x: bx + boxW - 14, y: by + boxH))
+                    ctx.addLine(to: CGPoint(x: Double(tokyoPt.x) - 6, y: Double(tokyoPt.y) - 5))
+                    ctx.strokePath()
+                    ctx.restoreGState()
+
+                    fillRoundedRect(ctx, rect: CGRect(x: bx, y: by, width: boxW, height: boxH), radius: 14,
+                                    fill: rgba(255, 255, 255, 0.95 * clamp(pinPop)),
+                                    stroke: rgba(228, 78, 52, 0.85 * clamp(pinPop)), lineWidth: 2.2, shadowAlpha: 0.14 * clamp(pinPop))
+                    drawText(ctx, "出発：東京湾", x: bx + 18, y: by + 24, font: makeHeavyFont(size: 22), color: rgba(205, 58, 35, clamp(pinPop)), align: .left)
+                    drawText(ctx, "東京都港区 竹芝ふ頭", x: bx + 18, y: by + 50, font: makeFont(size: 14, bold: true), color: rgba(85, 100, 118, clamp(pinPop)), align: .left)
+                }
+            }
+
+            // Chichijima Arrival & Archipelago Cluster Annotations (13.6s -> 22.0s)
+            if t >= 13.6 {
+                let chichiPt = cam.toScreen(GeoPoint(lat: 27.08, lon: 142.19))
+                let arrPop = easeOutBack(progress(t, 13.6, 14.3)) * act1Vis
+                let ringT = progress(t, 13.6, 15.2)
+                if ringT < 1.0 {
+                    let r1 = 12.0 + ringT * 58.0
+                    ctx.saveGState()
+                    ctx.setStrokeColor(rgba(228, 78, 52, (1.0 - ringT) * 0.85 * act1Vis))
+                    ctx.setLineWidth(3.0)
+                    ctx.strokeEllipse(in: CGRect(x: Double(chichiPt.x) - r1, y: Double(chichiPt.y) - r1, width: r1 * 2, height: r1 * 2))
+                    ctx.restoreGState()
+                }
+                let dotR = 8.0 * clamp(arrPop)
+                ctx.saveGState()
+                ctx.setFillColor(rgba(228, 78, 52, act1Vis))
+                ctx.fillEllipse(in: CGRect(x: Double(chichiPt.x) - dotR, y: Double(chichiPt.y) - dotR, width: dotR * 2, height: dotR * 2))
+                ctx.setStrokeColor(rgba(255, 255, 255, act1Vis))
+                ctx.setLineWidth(2.8)
+                ctx.strokeEllipse(in: CGRect(x: Double(chichiPt.x) - dotR, y: Double(chichiPt.y) - dotR, width: dotR * 2, height: dotR * 2))
+                ctx.restoreGState()
+
+                if archZoom < 0.85 {
+                    let preFade = (1.0 - archZoom / 0.85) * clamp(arrPop)
+                    drawText(ctx, "到着：父島", x: Double(chichiPt.x) + 20, y: Double(chichiPt.y) - 4,
+                             font: makeHeavyFont(size: 26), color: rgba(195, 48, 28, preFade), align: .left,
+                             strokeColor: rgba(255, 255, 255, 0.96 * preFade), strokeWidth: 5.0)
+                }
+            }
+
+            if t >= 16.0 {
+                let clusterAlpha = easeOutCubic(progress(t, 16.0, 17.5)) * act1Vis
+                for (gp, rxKm, ryKm, groupTitle, groupSub) in groupCenters {
+                    let c = cam.toScreen(gp)
+                    let rx = rxKm * cam.pxPerKm * 1.15
+                    let ry = ryKm * cam.pxPerKm * 1.08
+                    ctx.saveGState()
+                    ctx.setStrokeColor(rgba(22, 112, 155, 0.55 * clusterAlpha))
+                    ctx.setLineWidth(2.0)
+                    ctx.setLineDash(phase: 0, lengths: [7, 5])
+                    ctx.strokeEllipse(in: CGRect(x: Double(c.x) - rx, y: Double(c.y) - ry, width: rx * 2, height: ry * 2))
+                    ctx.restoreGState()
+
+                    let lx = Double(c.x) + rx + 18.0
+                    let ly = Double(c.y)
+                    drawText(ctx, groupTitle, x: lx, y: ly - 11, font: makeHeavyFont(size: 22), color: rgba(18, 65, 98, clusterAlpha), align: .left, strokeColor: rgba(255, 255, 255, 0.95 * clusterAlpha), strokeWidth: 4.5)
+                    drawText(ctx, groupSub, x: lx, y: ly + 14, font: makeFont(size: 15, bold: true), color: rgba(48, 92, 122, clusterAlpha), align: .left, strokeColor: rgba(255, 255, 255, 0.92 * clusterAlpha), strokeWidth: 4.0)
+                }
+
+                let chichiMainPt = cam.toScreen(GeoPoint(lat: 27.065, lon: 142.21))
+                let cbW = 248.0, cbH = 72.0
+                let cbx = Double(chichiMainPt.x) - cbW - 38.0
+                let cby = Double(chichiMainPt.y) - cbH * 0.5 + 8.0
+                ctx.saveGState()
+                ctx.setStrokeColor(rgba(228, 78, 52, 0.9 * clusterAlpha))
+                ctx.setLineWidth(2.5)
+                ctx.move(to: CGPoint(x: cbx + cbW, y: cby + cbH * 0.5))
+                ctx.addLine(to: CGPoint(x: Double(chichiMainPt.x) - 10, y: Double(chichiMainPt.y)))
+                ctx.strokePath()
+                ctx.restoreGState()
+
+                fillRoundedRect(ctx, rect: CGRect(x: cbx, y: cby, width: cbW, height: cbH), radius: 13,
+                                fill: rgba(255, 255, 255, 0.96 * clusterAlpha), stroke: rgba(228, 78, 52, 0.90 * clusterAlpha), lineWidth: 2.4, shadowAlpha: 0.15 * clusterAlpha)
+                drawText(ctx, "父島（ちちじま）", x: cbx + 16, y: cby + 24, font: makeHeavyFont(size: 22), color: rgba(202, 52, 32, clusterAlpha), align: .left)
+                drawText(ctx, "定期船の発着港がある中心の島", x: cbx + 16, y: cby + 50, font: makeFont(size: 14.5, bold: true), color: rgba(65, 82, 98, clusterAlpha), align: .left)
+
+                let hahaPt = cam.toScreen(GeoPoint(lat: 26.66, lon: 142.16))
+                drawText(ctx, "母島（ははじま）", x: Double(hahaPt.x) - 22, y: Double(hahaPt.y) - 8, font: makeHeavyFont(size: 20), color: rgba(24, 72, 52, clusterAlpha), align: .right, strokeColor: rgba(255, 255, 255, 0.95 * clusterAlpha), strokeWidth: 4.5)
+
+                let nishiPt = cam.toScreen(GeoPoint(lat: 27.25, lon: 140.88))
+                drawText(ctx, "西之島", x: Double(nishiPt.x), y: Double(nishiPt.y) - 22, font: makeHeavyFont(size: 20), color: rgba(28, 58, 78, clusterAlpha), align: .center, strokeColor: rgba(255, 255, 255, 0.95 * clusterAlpha), strokeWidth: 4.5)
+                drawText(ctx, "（火山噴火で成長した新島）", x: Double(nishiPt.x), y: Double(nishiPt.y) + 22, font: makeFont(size: 14, bold: true), color: rgba(58, 88, 105, clusterAlpha), align: .center, strokeColor: rgba(255, 255, 255, 0.92 * clusterAlpha), strokeWidth: 3.8)
+            }
+
+            // Left Overview Panel (slides in at 0.5s, slides cleanly out at 21.4s..22.5s)
+            let leftAppear = easeOutCubic(progress(t, 0.5, 1.4)) * act1Vis
+            if leftAppear > 0.01 {
+                let panelX = 44.0 + (1.0 - leftAppear) * (-48.0)
+                let panelY = 42.0
+                let panelW = 396.0
+                let panelH = H - 84.0
+
+                fillRoundedRect(ctx, rect: CGRect(x: panelX, y: panelY, width: panelW, height: panelH), radius: 22,
+                                fill: rgba(255, 255, 255, 0.94 * leftAppear), stroke: rgba(190, 214, 232, 0.95 * leftAppear),
+                                lineWidth: 2.0, shadowAlpha: 0.14 * leftAppear, shadowBlur: 22.0)
+
+                drawText(ctx, "日本の本州との位置関係", x: panelX + 26, y: panelY + 34, font: makeFont(size: 15, bold: true), color: rgba(55, 112, 156, leftAppear), align: .left, tracking: 1.0)
+                drawText(ctx, "東京湾から南へ 1,000km", x: panelX + 26, y: panelY + 64, font: makeHeavyFont(size: 24), color: rgba(22, 40, 62, leftAppear), align: .left)
+
+                let miniX = panelX + 22.0, miniY = panelY + 92.0, miniW = panelW - 44.0, miniH = 580.0
+                fillRoundedRect(ctx, rect: CGRect(x: miniX, y: miniY, width: miniW, height: miniH), radius: 14,
+                                fill: rgba(205, 233, 248, leftAppear), stroke: rgba(170, 204, 226, leftAppear), lineWidth: 1.5)
+
+                ctx.saveGState()
+                ctx.clip(to: CGRect(x: miniX, y: miniY, width: miniW, height: miniH))
+                let miniCam = Camera(centerWX: -32.0, centerWY: 345.0, pxPerKm: 0.355, screenCenterX: miniX + miniW * 0.50, screenCenterY: miniY + miniH * 0.50)
+                func buildMiniPath(_ coords: [(Double, Double)]) -> CGPath {
+                    let p = CGMutablePath()
+                    for (i, c) in coords.enumerated() {
+                        let pt = miniCam.toScreen(GeoPoint(lat: c.0, lon: c.1))
+                        if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+                    }
+                    p.closeSubpath()
+                    return p
+                }
+                for mp in [buildMiniPath(honshuLand), buildMiniPath(shikokuLand), buildMiniPath(kyushuLand), buildMiniPath(awajiLand), buildMiniPath(sadoLand)] {
+                    ctx.setFillColor(rgba(242, 238, 222, leftAppear))
+                    ctx.addPath(mp); ctx.fillPath()
+                    ctx.setStrokeColor(rgba(120, 140, 126, 0.9 * leftAppear))
+                    ctx.setLineWidth(1.0); ctx.addPath(mp); ctx.strokePath()
+                }
+                let mHonshuLbl = miniCam.toScreen(GeoPoint(lat: 36.25, lon: 138.35))
+                drawText(ctx, "本州", x: Double(mHonshuLbl.x), y: Double(mHonshuLbl.y), font: makeFont(size: 14, bold: true), color: rgba(92, 104, 98, leftAppear), align: .center)
+
+                let miniIslands: [(String, GeoPoint, Bool)] = [
+                    ("伊豆大島", GeoPoint(lat: 34.73, lon: 139.40), true),
+                    ("八丈島", GeoPoint(lat: 33.11, lon: 139.80), true),
+                    ("鳥島", GeoPoint(lat: 30.48, lon: 140.30), true),
+                    ("西之島", GeoPoint(lat: 27.25, lon: 140.88), false),
+                    ("父島", GeoPoint(lat: 27.08, lon: 142.19), true)
+                ]
+                for (nm, gp, showLbl) in miniIslands {
+                    let p = miniCam.toScreen(gp)
+                    let r = (nm == "父島") ? 4.2 : 3.0
+                    ctx.setFillColor(rgba(182, 224, 152, leftAppear))
+                    ctx.fillEllipse(in: CGRect(x: Double(p.x) - r, y: Double(p.y) - r, width: r * 2, height: r * 2))
+                    ctx.setStrokeColor(rgba(40, 110, 62, leftAppear))
+                    ctx.setLineWidth(1.2)
+                    ctx.strokeEllipse(in: CGRect(x: Double(p.x) - r, y: Double(p.y) - r, width: r * 2, height: r * 2))
+                    if showLbl && nm != "父島" {
+                        drawText(ctx, nm, x: Double(p.x) - 8, y: Double(p.y), font: makeFont(size: 12.5, bold: true), color: rgba(35, 65, 88, 0.9 * leftAppear), align: .right, strokeColor: rgba(255, 255, 255, 0.85 * leftAppear), strokeWidth: 3.0)
+                    }
+                }
+                if t >= 2.4 {
+                    let mPath = CGMutablePath()
+                    let maxI = max(1, routeIdx)
+                    for i in 0...maxI {
+                        let s = ROUTE_SAMPLES[i]
+                        let p = miniCam.toScreenXY(s.wx, s.wy)
+                        if i == 0 { mPath.move(to: p) } else { mPath.addLine(to: p) }
+                    }
+                    ctx.setStrokeColor(rgba(255, 255, 255, 0.95 * leftAppear)); ctx.setLineWidth(6.0); ctx.setLineCap(.round); ctx.addPath(mPath); ctx.strokePath()
+                    ctx.setStrokeColor(rgba(228, 78, 52, 0.98 * leftAppear)); ctx.setLineWidth(3.5); ctx.setLineCap(.round); ctx.addPath(mPath); ctx.strokePath()
+                    let mTip = miniCam.toScreenXY(curSample.wx, curSample.wy)
+                    ctx.setFillColor(rgba(228, 78, 52, leftAppear))
+                    ctx.fillEllipse(in: CGRect(x: Double(mTip.x) - 5, y: Double(mTip.y) - 5, width: 10, height: 10))
+                }
+                let mTokyo = miniCam.toScreen(GeoPoint(lat: 35.65, lon: 139.76))
+                ctx.setFillColor(rgba(228, 78, 52, leftAppear))
+                ctx.fillEllipse(in: CGRect(x: Double(mTokyo.x) - 4.5, y: Double(mTokyo.y) - 4.5, width: 9, height: 9))
+                drawText(ctx, "東京湾", x: Double(mTokyo.x) + 9, y: Double(mTokyo.y) - 2, font: makeFont(size: 13.5, bold: true), color: rgba(195, 48, 28, leftAppear), align: .left, strokeColor: rgba(255, 255, 255, 0.9 * leftAppear), strokeWidth: 3.5)
+
+                if t >= 13.6 {
+                    let mChichi = miniCam.toScreen(GeoPoint(lat: 27.08, lon: 142.19))
+                    drawText(ctx, "小笠原諸島", x: Double(mChichi.x) - 10, y: Double(mChichi.y) + 16, font: makeFont(size: 13, bold: true), color: rgba(195, 48, 28, leftAppear), align: .right, strokeColor: rgba(255, 255, 255, 0.94 * leftAppear), strokeWidth: 3.5)
+                }
+                ctx.restoreGState()
+
+                // Distance Counter
+                let distBoxY = miniY + miniH + 18.0, distBoxH = 122.0
+                fillRoundedRect(ctx, rect: CGRect(x: miniX, y: distBoxY, width: miniW, height: distBoxH), radius: 14,
+                                fill: rgba(245, 249, 253, leftAppear), stroke: rgba(208, 224, 238, leftAppear), lineWidth: 1.5)
+                drawText(ctx, "東京湾からの航路距離", x: miniX + 20, y: distBoxY + 28, font: makeFont(size: 15, bold: true), color: rgba(78, 98, 118, leftAppear), align: .left)
+                let shownKm = Int((curSample.distKm / 10.0).rounded() * 10.0)
+                let distStr = (t < 2.6) ? "0 km" : (shownKm >= 990 ? "約 1,000 km" : "約 \(shownKm) km")
+                drawText(ctx, distStr, x: miniX + miniW - 20, y: distBoxY + 78, font: makeHeavyFont(size: 40), color: rgba(208, 58, 36, leftAppear), align: .right)
+
+                let barX = miniX + 20.0, barY = distBoxY + 104.0, barW = miniW - 40.0
+                fillRoundedRect(ctx, rect: CGRect(x: barX, y: barY, width: barW, height: 7), radius: 3.5, fill: rgba(215, 228, 238, leftAppear))
+                if routeFrac > 0.005 {
+                    fillRoundedRect(ctx, rect: CGRect(x: barX, y: barY, width: max(8.0, barW * routeFrac), height: 7), radius: 3.5, fill: rgba(228, 78, 52, leftAppear))
+                }
+
+                let shipPop = easeOutBack(progress(t, 5.0, 5.9)) * leftAppear
+                if shipPop > 0.01 {
+                    let shipBoxY = distBoxY + distBoxH + 16.0, shipBoxH = 138.0
+                    let sAlpha = clamp(shipPop)
+                    fillRoundedRect(ctx, rect: CGRect(x: miniX, y: shipBoxY, width: miniW, height: shipBoxH), radius: 14,
+                                    fill: rgba(24, 98, 152, sAlpha), stroke: rgba(18, 78, 126, sAlpha), lineWidth: 1.5, shadowAlpha: 0.14 * sAlpha)
+                    drawText(ctx, "船で 24時間", x: miniX + 30, y: shipBoxY + 44, font: makeHeavyFont(size: 34), color: rgba(255, 255, 255, sAlpha), align: .left)
+                    drawText(ctx, "空港はなく、東京湾（竹芝）から", x: miniX + 24, y: shipBoxY + 90, font: makeFont(size: 15, bold: true), color: rgba(224, 242, 254, sAlpha), align: .left)
+                    drawText(ctx, "定期船で丸1日かけて渡る海洋島", x: miniX + 24, y: shipBoxY + 114, font: makeFont(size: 15, bold: true), color: rgba(224, 242, 254, sAlpha), align: .left)
+                }
+            }
+
+            // Act 1 Summary Card: 小笠原諸島 (17.5s -> 22.0s)
+            if t >= 17.5 {
+                let titlePop = easeOutCubic(progress(t, 17.5, 18.4)) * act1Vis
+                let cardX = 480.0, cardY = 44.0 + (1.0 - titlePop) * (-16.0)
+                let cardW = 656.0, cardH = 212.0
+                fillRoundedRect(ctx, rect: CGRect(x: cardX, y: cardY, width: cardW, height: cardH), radius: 20,
+                                fill: rgba(255, 255, 255, 0.96 * titlePop), stroke: rgba(24, 98, 152, 0.85 * titlePop),
+                                lineWidth: 2.5, shadowAlpha: 0.18 * titlePop, shadowBlur: 24.0)
+                fillRoundedRect(ctx, rect: CGRect(x: cardX + 24, y: cardY + 26, width: 8, height: cardH - 52), radius: 4, fill: rgba(228, 78, 52, titlePop))
+                drawText(ctx, "東京都 小笠原村  |  OGASAWARA ISLANDS", x: cardX + 50, y: cardY + 38, font: makeFont(size: 15.5, bold: true), color: rgba(32, 98, 148, titlePop), align: .left, tracking: 1.5)
+                drawText(ctx, "小笠原諸島", x: cardX + 48, y: cardY + 92, font: makeHeavyFont(size: 54), color: rgba(18, 36, 56, titlePop), align: .left, tracking: 4.0)
+                drawText(ctx, "・同じ東京都でありながら 南へ約1,000km（船で片道24時間）", x: cardX + 50, y: cardY + 148, font: makeFont(size: 18, bold: true), color: rgba(45, 65, 86, titlePop), align: .left)
+                drawText(ctx, "・父島や母島、火山島の西之島などからなる世界自然遺産の群島", x: cardX + 50, y: cardY + 180, font: makeFont(size: 18, bold: true), color: rgba(45, 65, 86, titlePop), align: .left)
+            }
+        }
+
+        // =====================================================================
+        // ACT 2 OVERLAYS (23.2s .. 35.2s): SOS Distress Call & Sudden Blackout
+        // =====================================================================
+        if t >= 23.2 && t < 35.8 {
+            let act2Fade = min(easeOutCubic(progress(t, 23.2, 24.4)), 1.0 - easeInOutCubic(progress(t, 34.0, 35.4)))
+            let chichiPt = cam.toScreen(GeoPoint(lat: 27.08, lon: 142.19))
+            drawText(ctx, "父島", x: Double(chichiPt.x) + 32, y: Double(chichiPt.y) - 4,
+                     font: makeHeavyFont(size: 20), color: rgba(186, 230, 253, 0.90 * act2Fade), align: .left,
+                     strokeColor: rgba(5, 15, 28, 0.92 * act2Fade), strokeWidth: 4.0)
+
+            let hahaPt = cam.toScreen(GeoPoint(lat: 26.66, lon: 142.16))
+            drawText(ctx, "母島", x: Double(hahaPt.x) + 18, y: Double(hahaPt.y),
+                     font: makeFont(size: 17, bold: true), color: rgba(148, 205, 232, 0.78 * act2Fade), align: .left,
+                     strokeColor: rgba(5, 15, 28, 0.90 * act2Fade), strokeWidth: 3.5)
+
+            // Civilian Vessel Position: Southwest of Chichijima (26.89°N, 141.91°E)
+            let shipGP = GeoPoint(lat: 26.89, lon: 141.91)
+            let shipPt = cam.toScreen(shipGP)
+            let sx = Double(shipPt.x), sy = Double(shipPt.y)
+
+            if t < BLACKOUT_TIME {
+                // Active SOS Transmission!
+                let sosOn = isSOSBeepOn(at: t)
+                // Expanding distress radar rings every 0.85s during 24.8s .. 29.82s
+                if t >= 24.6 {
+                    for off in [0.0, 0.42] {
+                        let ph = ((t - 24.6 + off).truncatingRemainder(dividingBy: 0.85)) / 0.85
+                        let r = 12.0 + ph * 96.0
+                        ctx.saveGState()
+                        ctx.setStrokeColor(rgba(248, 82, 82, (1.0 - ph) * 0.82 * act2Fade))
+                        ctx.setLineWidth(2.6)
+                        ctx.strokeEllipse(in: CGRect(x: sx - r, y: sy - r, width: r * 2, height: r * 2))
+                        ctx.restoreGState()
+                    }
+                }
+
+                // Glowing red/amber vessel beacon pulsing tightly with Morse SOS!
+                let glowR = sosOn ? 28.0 : 14.0
+                ctx.saveGState()
+                ctx.setFillColor(rgba(239, 68, 68, (sosOn ? 0.48 : 0.18) * act2Fade))
+                ctx.fillEllipse(in: CGRect(x: sx - glowR, y: sy - glowR, width: glowR * 2, height: glowR * 2))
+
+                let coreR = sosOn ? 8.5 : 6.0
+                ctx.setFillColor(sosOn ? rgba(254, 226, 226, act2Fade) : rgba(248, 113, 113, act2Fade))
+                ctx.fillEllipse(in: CGRect(x: sx - coreR, y: sy - coreR, width: coreR * 2, height: coreR * 2))
+                ctx.setStrokeColor(rgba(239, 68, 68, act2Fade))
+                ctx.setLineWidth(2.4)
+                ctx.strokeEllipse(in: CGRect(x: sx - 12, y: sy - 12, width: 24, height: 24))
+                ctx.restoreGState()
+
+                if t >= 24.7 {
+                    let bAlpha = easeOutCubic(progress(t, 24.7, 25.3)) * act2Fade
+                    let bx = sx - 320.0, by = sy - 42.0
+                    fillRoundedRect(ctx, rect: CGRect(x: bx, y: by, width: 288, height: 78), radius: 12,
+                                    fill: rgba(48, 12, 18, 0.92 * bAlpha), stroke: rgba(248, 113, 113, 0.90 * bAlpha), lineWidth: 1.8)
+                    drawText(ctx, "▲ 救難信号（SOS）受信", x: bx + 18, y: by + 26, font: makeHeavyFont(size: 19), color: rgba(254, 202, 202, bAlpha), align: .left)
+                    drawText(ctx, "小笠原・父島南西沖 航行中の民間船", x: bx + 18, y: by + 54, font: makeFont(size: 14, bold: true), color: rgba(252, 165, 165, bAlpha), align: .left)
+                }
+            } else {
+                // t >= BLACKOUT_TIME (29.82s): Sudden Electrical Glitch -> Signal Lost!
+                let sinceCut = t - BLACKOUT_TIME
+                if sinceCut < 0.22 {
+                    // Brief electrical horizontal snap flash as power dies
+                    let flash = 1.0 - sinceCut / 0.22
+                    ctx.saveGState()
+                    ctx.setStrokeColor(rgba(255, 255, 255, 0.90 * flash))
+                    ctx.setLineWidth(3.0)
+                    ctx.move(to: CGPoint(x: sx - 48 * flash, y: sy))
+                    ctx.addLine(to: CGPoint(x: sx + 48 * flash, y: sy))
+                    ctx.strokePath()
+                    ctx.restoreGState()
+                }
+
+                // Dead dashed last-known-position ring & greyed X
+                ctx.saveGState()
+                ctx.setStrokeColor(rgba(148, 163, 184, 0.72 * act2Fade))
+                ctx.setLineWidth(1.8)
+                ctx.setLineDash(phase: 0, lengths: [5, 5])
+                ctx.strokeEllipse(in: CGRect(x: sx - 16, y: sy - 16, width: 32, height: 32))
+                ctx.restoreGState()
+
+                ctx.saveGState()
+                ctx.setStrokeColor(rgba(248, 113, 113, 0.85 * act2Fade))
+                ctx.setLineWidth(2.4)
+                ctx.move(to: CGPoint(x: sx - 6, y: sy - 6)); ctx.addLine(to: CGPoint(x: sx + 6, y: sy + 6))
+                ctx.move(to: CGPoint(x: sx + 6, y: sy - 6)); ctx.addLine(to: CGPoint(x: sx - 6, y: sy + 6))
+                ctx.strokePath()
+                ctx.restoreGState()
+
+                let lostAlpha = easeOutCubic(progress(t, BLACKOUT_TIME + 0.08, BLACKOUT_TIME + 0.55)) * act2Fade
+                let bx = sx - 336.0, by = sy - 42.0
+                fillRoundedRect(ctx, rect: CGRect(x: bx, y: by, width: 304, height: 78), radius: 12,
+                                fill: rgba(15, 23, 38, 0.94 * lostAlpha), stroke: rgba(148, 163, 184, 0.80 * lostAlpha), lineWidth: 1.8)
+                drawText(ctx, "✕ SIGNAL LOST — 通信途絶", x: bx + 18, y: by + 26, font: makeHeavyFont(size: 18.5), color: rgba(226, 232, 240, lostAlpha), align: .left)
+                drawText(ctx, "全電源喪失・船舶識別信号 ロスト", x: bx + 18, y: by + 54, font: makeFont(size: 14, bold: true), color: rgba(248, 113, 113, lostAlpha), align: .left)
+            }
+        }
+
+        // =====================================================================
+        // ACT 3 OVERLAYS (35.6s .. 46.5s): 1,000km Soundwave Connecting Ogasawara & Tokyo HQ!
+        // =====================================================================
+        if t >= 35.6 {
+            let act3Alpha = easeOutCubic(progress(t, 35.6, 36.6))
+            let tokyoGP = GeoPoint(lat: 35.67, lon: 139.75) // Kasumigaseki HQ
+            let chichiGP = GeoPoint(lat: 27.08, lon: 142.19) // Chichijima Branch
+            let pNorth = cam.toScreen(tokyoGP)
+            let pSouth = cam.toScreen(chichiGP)
+
+            // 1. Acoustic Soundwave Link (launches from Ogasawara at 36.8s -> reaches Tokyo HQ at 38.8s!)
+            if t >= 36.8 {
+                let linkProg = easeInOutCubic(progress(t, 36.8, 38.8))
+                let dx = Double(pNorth.x - pSouth.x)
+                let dy = Double(pNorth.y - pSouth.y)
+                let len = max(1.0, hypot(dx, dy))
+                let nx = -dy / len
+                let ny = dx / len
+
+                // Subtle straight baseline axis
+                let endX = Double(pSouth.x) + dx * linkProg
+                let endY = Double(pSouth.y) + dy * linkProg
+                ctx.saveGState()
+                ctx.setStrokeColor(rgba(56, 189, 248, 0.30 * act3Alpha))
+                ctx.setLineWidth(2.0)
+                ctx.setLineDash(phase: 0, lengths: [6, 6])
+                ctx.move(to: pSouth)
+                ctx.addLine(to: CGPoint(x: endX, y: endY))
+                ctx.strokePath()
+                ctx.restoreGState()
+
+                // Live Oscillating Multi-Harmonic Soundwave bridging the 1,000km ocean!
+                let steps = 220
+                let wavePath = CGMutablePath()
+                for i in 0...steps {
+                    let s = Double(i) / Double(steps)
+                    let u = s * linkProg
+                    let bx = Double(pSouth.x) + dx * u
+                    let by = Double(pSouth.y) + dy * u
+
+                    // Taper cleanly to 0 at both endpoints so the waveform anchors right into both command centers!
+                    let endTaper = sin(clamp(u / max(0.001, linkProg)) * Double.pi)
+                    let packet = 0.38 + 0.62 * (0.5 + 0.5 * sin(u * 14.0 - t * 6.5))
+                    let rawWave = sin(u * 76.0 - t * 24.0) * 0.62 + sin(u * 128.0 + t * 17.0) * 0.38
+                    let amp = 26.0 * endTaper * packet
+                    let wxPt = bx + nx * rawWave * amp
+                    let wyPt = by + ny * rawWave * amp
+                    if i == 0 { wavePath.move(to: CGPoint(x: wxPt, y: wyPt)) }
+                    else { wavePath.addLine(to: CGPoint(x: wxPt, y: wyPt)) }
+                }
+
+                // Outer cyan acoustic glow
+                ctx.saveGState()
+                ctx.setStrokeColor(rgba(56, 189, 248, 0.38 * act3Alpha))
+                ctx.setLineWidth(9.0)
+                ctx.setLineCap(.round)
+                ctx.setLineJoin(.round)
+                ctx.addPath(wavePath)
+                ctx.strokePath()
+
+                // Mid sky-cyan body
+                ctx.setStrokeColor(rgba(125, 211, 252, 0.85 * act3Alpha))
+                ctx.setLineWidth(3.6)
+                ctx.addPath(wavePath)
+                ctx.strokePath()
+
+                // Crisp white-cyan core
+                ctx.setStrokeColor(rgba(240, 249, 255, 0.96 * act3Alpha))
+                ctx.setLineWidth(1.6)
+                ctx.addPath(wavePath)
+                ctx.strokePath()
+                ctx.restoreGState()
+            }
+
+            // 2. Ogasawara Field Branch Node & Callout Card
+            let southPulse = 0.5 + 0.5 * sin(t * 4.5)
+            ctx.saveGState()
+            ctx.setFillColor(rgba(52, 211, 153, 0.28 * act3Alpha))
+            let sr = 16.0 + southPulse * 10.0
+            ctx.fillEllipse(in: CGRect(x: Double(pSouth.x) - sr, y: Double(pSouth.y) - sr, width: sr * 2, height: sr * 2))
+            ctx.setFillColor(rgba(110, 231, 183, act3Alpha))
+            ctx.fillEllipse(in: CGRect(x: Double(pSouth.x) - 7.5, y: Double(pSouth.y) - 7.5, width: 15, height: 15))
+            ctx.setStrokeColor(rgba(255, 255, 255, act3Alpha))
+            ctx.setLineWidth(2.5)
+            ctx.strokeEllipse(in: CGRect(x: Double(pSouth.x) - 7.5, y: Double(pSouth.y) - 7.5, width: 15, height: 15))
+            ctx.restoreGState()
+
+            let sCardX = Double(pSouth.x) + 34.0, sCardY = Double(pSouth.y) - 38.0
+            fillRoundedRect(ctx, rect: CGRect(x: sCardX, y: sCardY, width: 324, height: 76), radius: 13,
+                            fill: rgba(8, 28, 42, 0.94 * act3Alpha), stroke: rgba(52, 211, 153, 0.88 * act3Alpha), lineWidth: 1.8)
+            drawText(ctx, "小笠原・父島 支部会議室", x: sCardX + 18, y: sCardY + 25, font: makeHeavyFont(size: 19), color: rgba(167, 243, 208, act3Alpha), align: .left)
+            drawText(ctx, "海上保安庁 小笠原現地チーム", x: sCardX + 18, y: sCardY + 52, font: makeFont(size: 14, bold: true), color: rgba(209, 250, 229, 0.90 * act3Alpha), align: .left)
+
+            // 3. Tokyo Kasumigaseki HQ Node & Callout Card
+            let northLock = easeOutCubic(progress(t, 36.1, 37.0))
+            if northLock > 0.01 {
+                let northPulse = 0.5 + 0.5 * sin(t * 4.5 + 1.2)
+                ctx.saveGState()
+                ctx.setFillColor(rgba(56, 189, 248, 0.30 * northLock))
+                let nr = 16.0 + northPulse * 10.0
+                ctx.fillEllipse(in: CGRect(x: Double(pNorth.x) - nr, y: Double(pNorth.y) - nr, width: nr * 2, height: nr * 2))
+                ctx.setFillColor(rgba(125, 211, 252, northLock))
+                ctx.fillEllipse(in: CGRect(x: Double(pNorth.x) - 7.5, y: Double(pNorth.y) - 7.5, width: 15, height: 15))
+                ctx.setStrokeColor(rgba(255, 255, 255, northLock))
+                ctx.setLineWidth(2.5)
+                ctx.strokeEllipse(in: CGRect(x: Double(pNorth.x) - 7.5, y: Double(pNorth.y) - 7.5, width: 15, height: 15))
+                ctx.restoreGState()
+
+                let nCardX = Double(pNorth.x) + 64.0, nCardY = Double(pNorth.y) - 42.0
+                ctx.saveGState()
+                ctx.setStrokeColor(rgba(56, 189, 248, 0.85 * northLock))
+                ctx.setLineWidth(2.0)
+                ctx.move(to: CGPoint(x: Double(pNorth.x) + 10, y: Double(pNorth.y) - 2))
+                ctx.addLine(to: CGPoint(x: nCardX, y: nCardY + 38))
+                ctx.strokePath()
+                ctx.restoreGState()
+
+                fillRoundedRect(ctx, rect: CGRect(x: nCardX, y: nCardY, width: 324, height: 76), radius: 13,
+                                fill: rgba(8, 24, 42, 0.94 * northLock), stroke: rgba(56, 189, 248, 0.88 * northLock), lineWidth: 1.8)
+                drawText(ctx, "東京・霞が関 本部会議室", x: nCardX + 18, y: nCardY + 25, font: makeHeavyFont(size: 19), color: rgba(186, 230, 253, northLock), align: .left)
+                drawText(ctx, "海上保安庁 東京本部チーム", x: nCardX + 18, y: nCardY + 52, font: makeFont(size: 14, bold: true), color: rgba(224, 242, 254, 0.90 * northLock), align: .left)
+            }
+
+            // 4. Mid-Ocean "緊急合同対策本部 開設" Link Status Card (38.6s .. 45.8s)
+            if t >= 38.5 {
+                let badgeA = easeOutCubic(progress(t, 38.5, 39.4))
+                let midX = Double(pNorth.x + pSouth.x) * 0.5 + 68.0
+                let midY = Double(pNorth.y + pSouth.y) * 0.5 - 42.0
+                fillRoundedRect(ctx, rect: CGRect(x: midX, y: midY, width: 416, height: 84), radius: 14,
+                                fill: rgba(6, 20, 36, 0.94 * badgeA), stroke: rgba(103, 232, 249, 0.85 * badgeA),
+                                lineWidth: 2.0, shadowAlpha: 0.25 * badgeA)
+                drawText(ctx, "緊急合同対策本部 開設", x: midX + 22, y: midY + 28, font: makeHeavyFont(size: 21), color: rgba(240, 249, 255, badgeA), align: .left, tracking: 1.0)
+                drawText(ctx, "約1,000km 常時通信接続（東京本部 ⇔ 小笠原現地）", x: midX + 22, y: midY + 58, font: makeFont(size: 14.5, bold: true), color: rgba(125, 211, 252, badgeA), align: .left)
+            }
+        }
+
+        // Compass & Scale Bar (fades gracefully during Act 2 -> Act 3 transition as needed)
+        if dayAlpha > 0.05 {
+            let cx = W - 78.0, cy = 84.0
+            ctx.saveGState()
+            ctx.setFillColor(rgba(255, 255, 255, 0.90 * dayAlpha))
+            ctx.fillEllipse(in: CGRect(x: cx - 34, y: cy - 34, width: 68, height: 68))
+            ctx.setStrokeColor(rgba(160, 192, 214, 0.95 * dayAlpha))
+            ctx.setLineWidth(1.6)
+            ctx.strokeEllipse(in: CGRect(x: cx - 34, y: cy - 34, width: 68, height: 68))
+            let northTri = CGMutablePath()
+            northTri.move(to: CGPoint(x: cx, y: cy - 24))
+            northTri.addLine(to: CGPoint(x: cx - 7, y: cy + 2))
+            northTri.addLine(to: CGPoint(x: cx + 7, y: cy + 2))
+            northTri.closeSubpath()
+            ctx.setFillColor(rgba(228, 78, 52, 0.95 * dayAlpha))
+            ctx.addPath(northTri); ctx.fillPath()
+            let southTri = CGMutablePath()
+            southTri.move(to: CGPoint(x: cx, y: cy + 24))
+            southTri.addLine(to: CGPoint(x: cx - 7, y: cy + 2))
+            southTri.addLine(to: CGPoint(x: cx + 7, y: cy + 2))
+            southTri.closeSubpath()
+            ctx.setFillColor(rgba(145, 168, 188, 0.85 * dayAlpha))
+            ctx.addPath(southTri); ctx.fillPath()
+            ctx.restoreGState()
+            drawText(ctx, "N", x: cx, y: cy - 46, font: makeHeavyFont(size: 15), color: rgba(35, 65, 92, 0.92 * dayAlpha), align: .center)
+        }
+
+        // Narrative Subtitle Captions Across Acts 1–3 (0.8s .. 45.2s)
         var caption = ""
         var capAlpha = 0.0
-        if t < 4.6 {
+        var cxCenter = W * 0.5
+        if t >= 0.8 && t < 4.6 {
             caption = "東京湾（竹芝）を出発し、太平洋をまっすぐ南へ——"
             capAlpha = min(progress(t, 0.8, 1.4), 1.0 - progress(t, 4.1, 4.6))
-        } else if t < 9.8 {
+            cxCenter = 440.0 + (W - 440.0) * 0.5
+        } else if t >= 4.7 && t < 9.8 {
             caption = "伊豆大島・三宅島・八丈島・青ヶ島……いくつもの島々を通り過ぎます"
             capAlpha = min(progress(t, 4.7, 5.3), 1.0 - progress(t, 9.3, 9.8))
-        } else if t < 13.7 {
+            cxCenter = 440.0 + (W - 440.0) * 0.5
+        } else if t >= 9.9 && t < 13.7 {
             caption = "鳥島を越えてさらに大海原へ——東京から約1,000km・船で24時間の航海"
             capAlpha = min(progress(t, 9.9, 10.4), 1.0 - progress(t, 13.2, 13.7))
-        } else {
-            caption = "父島へ到着。その周辺にはいくつもの島々が連なる「群島」が広がっています"
-            capAlpha = min(progress(t, 13.8, 14.3), 1.0 - progress(t, 17.6, 18.2))
+            cxCenter = 440.0 + (W - 440.0) * 0.5
+        } else if t >= 13.8 && t < 17.6 {
+            caption = "父島へ到着。同じ東京都でありながら、遥か絶海に浮かぶ小笠原諸島"
+            capAlpha = min(progress(t, 13.8, 14.3), 1.0 - progress(t, 17.0, 17.6))
+            cxCenter = 440.0 + (W - 440.0) * 0.5
+        } else if t >= 23.6 && t < 29.6 {
+            caption = "その小笠原・父島の南西沖にて、航行中の民間船から突如 救難信号を受信——"
+            capAlpha = min(progress(t, 23.6, 24.3), 1.0 - progress(t, 29.1, 29.6))
+        } else if t >= 30.1 && t < 34.2 {
+            caption = "直後に船は全電源を喪失し、洋上で完全に通信が途絶した"
+            capAlpha = min(progress(t, 30.1, 30.6), 1.0 - progress(t, 33.6, 34.2))
+        } else if t >= 36.2 && t < 45.2 {
+            caption = "救難信号を受け、小笠原現地と1,000km離れた東京本部を緊急通信の『声』が繋ぐ"
+            capAlpha = min(progress(t, 36.2, 37.0), 1.0 - progress(t, 44.4, 45.2))
         }
 
         if capAlpha > 0.01 {
-            let capFont = makeFont(size: 22, bold: true)
+            let capFont = makeFont(size: 21, bold: true)
             let measured = measureText(caption, font: capFont)
             let cw = Double(measured.width) + 56.0
             let ch = 56.0
-            let cxCenter = 440.0 + (W - 440.0) * 0.5
-            fillRoundedRect(
-                ctx,
-                rect: CGRect(x: cxCenter - cw * 0.5, y: H - 96.0, width: cw, height: ch),
-                radius: 28,
-                fill: rgba(22, 42, 64, 0.86 * capAlpha),
-                stroke: rgba(255, 255, 255, 0.35 * capAlpha),
-                lineWidth: 1.5,
-                shadowAlpha: 0.16 * capAlpha
-            )
-            drawText(ctx, caption, x: cxCenter, y: H - 68.0, font: capFont, color: rgba(255, 255, 255, capAlpha), align: .center)
+            fillRoundedRect(ctx, rect: CGRect(x: cxCenter - cw * 0.5, y: H - 92.0, width: cw, height: ch), radius: 28,
+                            fill: rgba(10, 24, 40, 0.88 * capAlpha), stroke: rgba(125, 211, 252, 0.40 * capAlpha),
+                            lineWidth: 1.5, shadowAlpha: 0.18 * capAlpha)
+            drawText(ctx, caption, x: cxCenter, y: H - 64.0, font: capFont, color: rgba(248, 252, 255, capAlpha), align: .center)
         }
     }
 
-    // D. Grand Finale Title Card: 「小笠原諸島」(18.0s -> 24.0s)
-    // Positioned cleanly to the LEFT of the route line so zero overlap occurs!
-    if t >= 18.0 {
-        let titlePop = easeOutCubic(progress(t, 18.0, 19.0))
-        let cardX = 480.0
-        let cardY = 44.0 + (1.0 - titlePop) * (-18.0)
-        let cardW = 640.0
-        let cardH = 212.0
+    // =========================================================================
+    // ACT 4: DEEP-SEA ABYSS & PULSING CRIMSON DOT (45.6s .. 56.5s, ZERO TEXT!)
+    // =========================================================================
+    if t >= 45.6 && t < 57.2 {
+        let abyssIn = easeInOutCubic(progress(t, 45.6, 47.4))
+        ctx.saveGState()
+        let abGrad = CGGradient(
+            colorsSpace: colorSpace,
+            colors: [
+                rgba(4, 10, 20, abyssIn),
+                rgba(2, 6, 13, abyssIn),
+                rgba(1, 3, 8, abyssIn)
+            ] as CFArray,
+            locations: [0.0, 0.55, 1.0]
+        )!
+        ctx.drawLinearGradient(abGrad, start: CGPoint(x: W * 0.5, y: 0), end: CGPoint(x: W * 0.5, y: H), options: [])
+        ctx.restoreGState()
 
-        fillRoundedRect(
-            ctx,
-            rect: CGRect(x: cardX, y: cardY, width: cardW, height: cardH),
-            radius: 20,
-            fill: rgba(255, 255, 255, 0.96 * titlePop),
-            stroke: rgba(24, 98, 152, 0.85 * titlePop),
-            lineWidth: 2.5,
-            shadowAlpha: 0.18 * titlePop,
-            shadowBlur: 24.0
-        )
+        // Nameless Crimson Point deep beneath the ocean (center X = 960, Y = 615 matching KV horizon!)
+        let px = W * 0.5
+        let py = 615.0
 
-        // Accent bar on left inside title card
-        fillRoundedRect(
-            ctx,
-            rect: CGRect(x: cardX + 24, y: cardY + 26, width: 8, height: cardH - 52),
-            radius: 4,
-            fill: rgba(228, 78, 52, titlePop)
-        )
+        // Sum contribution of the 3 ominous deep-sea pulses (47.8s, 50.6s, 53.4s)
+        var coreEnergy = 0.0
+        if t >= 47.4 {
+            let baseBreath = 0.14 * clamp((t - 47.4) / 0.6)
+            coreEnergy = baseBreath
+            for ptTime in ABYSS_PULSE_TIMES {
+                if t >= ptTime {
+                    let dt = t - ptTime
+                    // Fast visceral flare (0.18s) + heavy lingering abyssal decay (2.3s)
+                    let env = (dt < 0.18) ? easeOutCubic(dt / 0.18) : exp(-(dt - 0.18) * 1.35)
+                    coreEnergy = max(coreEnergy, env)
 
-        drawText(
-            ctx, "東京都 小笠原村  |  OGASAWARA ISLANDS",
-            x: cardX + 50,
-            y: cardY + 38,
-            font: makeFont(size: 15.5, bold: true),
-            color: rgba(32, 98, 148, titlePop),
-            align: .left,
-            tracking: 1.5
-        )
+                    // Slow, heavy underwater crimson shockwave ring!
+                    let ringProg = progress(dt, 0.0, 2.5)
+                    if ringProg < 1.0 {
+                        let ringR = 10.0 + easeOutCubic(ringProg) * 260.0
+                        let ringA = pow(1.0 - ringProg, 1.5) * 0.52 * abyssIn
+                        ctx.saveGState()
+                        ctx.setStrokeColor(rgba(225, 38, 62, ringA))
+                        ctx.setLineWidth(2.6)
+                        ctx.strokeEllipse(in: CGRect(x: px - ringR, y: py - ringR * 0.68, width: ringR * 2, height: ringR * 1.36))
+                        ctx.restoreGState()
+                    }
+                }
+            }
 
-        drawText(
-            ctx, "小笠原諸島",
-            x: cardX + 48,
-            y: cardY + 92,
-            font: makeHeavyFont(size: 56),
-            color: rgba(18, 36, 56, titlePop),
-            align: .left,
-            tracking: 4.0
-        )
+            // Deep crimson radial glow in the pitch-black water
+            let haloR = 36.0 + coreEnergy * 155.0
+            ctx.saveGState()
+            let redGlow = CGGradient(
+                colorsSpace: colorSpace,
+                colors: [
+                    rgba(255, 62, 82, 0.88 * coreEnergy * abyssIn),
+                    rgba(215, 28, 52, 0.42 * coreEnergy * abyssIn),
+                    rgba(120, 10, 24, 0.0)
+                ] as CFArray,
+                locations: [0.0, 0.36, 1.0]
+            )!
+            ctx.drawRadialGradient(redGlow, startCenter: CGPoint(x: px, y: py), startRadius: 0,
+                                   endCenter: CGPoint(x: px, y: py), endRadius: CGFloat(haloR), options: [])
 
-        // Two crisp, well-padded summary lines inside the finale card
-        drawText(
-            ctx, "・東京湾から南へ 約1,000km（定期船で片道24時間）",
-            x: cardX + 50,
-            y: cardY + 148,
-            font: makeFont(size: 18.5, bold: true),
-            color: rgba(45, 65, 86, titlePop),
-            align: .left
-        )
-        drawText(
-            ctx, "・父島や母島など 大小30余りの島々からなる群島",
-            x: cardX + 50,
-            y: cardY + 180,
-            font: makeFont(size: 18.5, bold: true),
-            color: rgba(45, 65, 86, titlePop),
-            align: .left
-        )
+            // On Pulse 3 (t >= 53.4s), spread a wide crimson horizon glow that melts directly into the Key Visual's burning sea!
+            if t >= 53.4 {
+                let horizSpread = easeInOutCubic(progress(t, 53.4, 55.4))
+                ctx.saveGState()
+                ctx.translateBy(x: CGFloat(px), y: CGFloat(py))
+                ctx.scaleBy(x: 4.5, y: 0.85)
+                let hGrad = CGGradient(
+                    colorsSpace: colorSpace,
+                    colors: [
+                        rgba(245, 78, 66, 0.50 * horizSpread),
+                        rgba(190, 42, 68, 0.22 * horizSpread),
+                        rgba(60, 12, 32, 0.0)
+                    ] as CFArray,
+                    locations: [0.0, 0.45, 1.0]
+                )!
+                ctx.drawRadialGradient(hGrad, startCenter: .zero, startRadius: 0, endCenter: .zero, endRadius: 210, options: [])
+                ctx.restoreGState()
+            }
+
+            // Crimson core dot
+            let dotR = 4.5 + coreEnergy * 8.5
+            ctx.setFillColor(rgba(255, 195, 202, (0.35 + 0.65 * coreEnergy) * abyssIn))
+            ctx.fillEllipse(in: CGRect(x: px - dotR * 0.55, y: py - dotR * 0.55, width: dotR * 1.1, height: dotR * 1.1))
+            ctx.setStrokeColor(rgba(244, 63, 94, (0.45 + 0.55 * coreEnergy) * abyssIn))
+            ctx.setLineWidth(2.2)
+            ctx.strokeEllipse(in: CGRect(x: px - dotR, y: py - dotR, width: dotR * 2, height: dotR * 2))
+            ctx.restoreGState()
+        }
     }
 
-    // Gentle initial fade-in (0.0 -> 0.5s)
-    if t < 0.5 {
-        let fade = 1.0 - (t / 0.5)
+    // =========================================================================
+    // ACT 5: KEY VISUAL EMERGENCE, SOUNDWAVE & EXTRACTED TITLE LOGO (54.8s .. 68.0s)
+    // =========================================================================
+    if t >= 54.8 {
+        let kvFadeIn = easeInOutCubic(progress(t, 54.8, 57.0))
+
+        // Vertical camera tilt-up from dark churning sunset waves (cropY = 980) up to rocky horizon & twilight sky (cropY = 420)
+        let tiltProgress = easeInOutCubic(progress(t, 54.8, 60.8))
+        let gentleBreath = progress(t, 60.8, 68.0) * 16.0
+        let cropY = lerp(980.0, 424.0, tiltProgress) - gentleBreath
+
+        let bgFullH = Double(KV_BG_IMAGE.height) // 2738 at 1920w
+        drawImageTopDown(
+            ctx,
+            KV_BG_IMAGE,
+            rect: CGRect(x: 0, y: -cropY, width: W, height: bgFullH),
+            alpha: kvFadeIn
+        )
+
+        // Animated White Acoustic Waveform across the twilight sky (59.3s .. 68.0s)
+        if t >= 59.3 {
+            let waveSweep = easeInOutCubic(progress(t, 59.3, 61.8))
+            let waveAlpha = clamp((t - 59.3) / 0.5) * kvFadeIn
+            let xLeft = 110.0
+            let xRight = W - 110.0
+            let baseLineY = 334.0
+
+            let totalSteps = 320
+            let maxStep = max(1, Int(Double(totalSteps) * waveSweep))
+            let wPath = CGMutablePath()
+            var tipX = xLeft, tipY = baseLineY
+
+            for i in 0...maxStep {
+                let u = Double(i) / Double(totalSteps)
+                let xx = lerp(xLeft, xRight, u)
+                // Gentle living shimmer right after sweep, settling into the iconic KV still waveform
+                let liveBreath = (1.0 - progress(t, 61.5, 63.8)) * sin(u * 42.0 - t * 14.0) * 6.0
+                let yy = baseLineY + kvWaveformOffsetY(normU: u) + liveBreath * sin(u * Double.pi)
+                if i == 0 { wPath.move(to: CGPoint(x: xx, y: yy)) }
+                else { wPath.addLine(to: CGPoint(x: xx, y: yy)) }
+                tipX = xx; tipY = yy
+            }
+
+            ctx.saveGState()
+            // Soft outer atmospheric wave glow
+            ctx.setStrokeColor(rgba(255, 240, 252, 0.16 * waveAlpha))
+            ctx.setLineWidth(7.5)
+            ctx.setLineCap(.round)
+            ctx.setLineJoin(.round)
+            ctx.addPath(wPath)
+            ctx.strokePath()
+
+            // Translucent white KV waveform line
+            ctx.setStrokeColor(rgba(255, 250, 255, 0.36 * waveAlpha))
+            ctx.setLineWidth(2.6)
+            ctx.addPath(wPath)
+            ctx.strokePath()
+
+            // Leading spark while sweeping across sky
+            if waveSweep < 0.99 {
+                ctx.setFillColor(rgba(255, 255, 255, 0.85 * waveAlpha))
+                ctx.fillEllipse(in: CGRect(x: tipX - 4.5, y: tipY - 4.5, width: 9, height: 9))
+            }
+            ctx.restoreGState()
+        }
+
+        // Extracted Custom Calligraphy Title Reveal: 『燃える海を渡る声』 (60.8s .. 68.0s)
+        if t >= 60.8 {
+            let logoProgress = easeOutCubic(progress(t, 60.8, 63.5))
+            let riseOffset = (1.0 - logoProgress) * 18.0
+
+            let scaleLogo = 0.80
+            let logoW = Double(KV_LOGO_IMAGE.width) * scaleLogo   // 1119.2
+            let logoH = Double(KV_LOGO_IMAGE.height) * scaleLogo  // 532.8
+            let logoX = (W - logoW) * 0.5
+            let logoY = 64.0 + riseOffset
+            let logoRect = CGRect(x: logoX, y: logoY, width: logoW, height: logoH)
+
+            // Ethereal luminous bloom peaking gently as the title materializes
+            let bloomBell = sin(progress(t, 60.8, 64.8) * Double.pi)
+            let bloomAlpha = (0.28 + 0.42 * bloomBell) * logoProgress
+            drawImageTopDown(
+                ctx,
+                KV_LOGO_IMAGE,
+                rect: logoRect,
+                alpha: logoProgress * 0.98,
+                shadowColor: rgba(255, 215, 235, bloomAlpha),
+                shadowBlur: 28.0,
+                shadowOffsetY: 0.0
+            )
+
+            // Crisp pure-white foreground pass with subtle KV dark drop shadow for razor legibility
+            drawImageTopDown(
+                ctx,
+                KV_LOGO_IMAGE,
+                rect: logoRect,
+                alpha: logoProgress,
+                shadowColor: rgba(22, 10, 34, 0.46 * logoProgress),
+                shadowBlur: 9.0,
+                shadowOffsetY: 4.0
+            )
+        }
+    }
+
+    // Smooth Fade-In (0.0 -> 0.6s) & Final Fade-Out to Black (66.6s -> 68.0s)
+    if t < 0.6 {
+        let fade = 1.0 - (t / 0.6)
         ctx.saveGState()
         ctx.setFillColor(rgba(235, 246, 252, fade))
+        ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        ctx.restoreGState()
+    } else if t > 66.6 {
+        let outFade = easeInOutCubic(progress(t, 66.6, DURATION))
+        ctx.saveGState()
+        ctx.setFillColor(rgba(2, 3, 8, outFade))
         ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
         ctx.restoreGState()
     }
 }
 
-// MARK: - PNG Preview Export & MP4 Video Encoding
+// MARK: - Procedural Stereo Soundscape & SFX Synthesizer (48kHz Stereo Float32)
+
+struct AudioRNG {
+    var state: UInt64 = 0x9E3779B97F4A7C15
+    mutating func nextWhite() -> Double {
+        state = state &* 6364136223846793005 &+ 1442695040888963407
+        let u = Double(state >> 11) / Double(1 << 53)
+        return u * 2.0 - 1.0
+    }
+}
+
+func synthesizeStereoAudio() -> [Float] {
+    var stereo = [Float](repeating: 0.0, count: TOTAL_AUDIO_FRAMES * 2)
+    var rngL = AudioRNG(state: 10001)
+    var rngR = AudioRNG(state: 20002)
+
+    // Precompute island pass chime timestamps & pentatonic-oceanic frequencies (Hz)
+    let islandChimes: [(Double, Double, Double)] = [
+        (0.55, 523.25, -0.15),                                       // Departure Tokyo Bay: C5
+        (timeForRouteProgress(0.115), 587.33, -0.10),                // Izu Oshima: D5
+        (timeForRouteProgress(0.185), 659.25, -0.05),                // Miyakejima: E5
+        (timeForRouteProgress(0.295), 783.99,  0.00),                // Hachijojima: G5
+        (timeForRouteProgress(0.368), 880.00, +0.06),                // Aogashima: A5
+        (timeForRouteProgress(0.585), 1046.50, +0.12),               // Torishima: C6
+        (13.62, 523.25, +0.15),                                      // Chichijima Arrival Root: C5
+        (13.68, 783.99, +0.18),                                      // Chichijima Arrival Fifth: G5
+        (13.75, 1174.66, +0.12),                                     // Chichijima Arrival Ninth: D6
+        (17.55, 659.25,  0.00),                                      // Archipelago Card Shimmer: E5
+        (17.63, 987.77, +0.08)                                       // Archipelago Card Shimmer: B5
+    ]
+
+    // State variables for smooth ocean surf low-pass filters
+    var lpSurfL1 = 0.0, lpSurfL2 = 0.0
+    var lpSurfR1 = 0.0, lpSurfR2 = 0.0
+    var lpRumbleL = 0.0, lpRumbleR = 0.0
+
+    // Phase accumulators for continuous sweeps
+    var linkCarrierPhase = 0.0
+    var blackoutSweepPhase = 0.0
+
+    for i in 0..<TOTAL_AUDIO_FRAMES {
+        let t = Double(i) / SAMPLE_RATE
+        let wL = rngL.nextWhite()
+        let wR = rngR.nextWhite()
+
+        var outL = 0.0
+        var outR = 0.0
+
+        // 1. OCEAN WAVES & ATMOSPHERIC WIND BED
+        // Smoothly morphs: Gentle Pacific surf (0..22s) -> Stormy dark wind/waves (22..34s) -> Quiet HQ/Ocean bed (34..45.6s) -> Silence in Abyss (46.5..55s) -> Twilight surf (55..68s)
+        let surfCutoff: Double
+        if t < 22.0 {
+            let swell = 0.5 + 0.5 * sin(t * 0.85)
+            surfCutoff = 0.018 + 0.022 * swell
+        } else if t < 35.0 {
+            let stormSwell = 0.5 + 0.5 * sin(t * 1.35 + 0.7)
+            surfCutoff = 0.012 + 0.018 * stormSwell
+        } else {
+            let duskSwell = 0.5 + 0.5 * sin(t * 0.72)
+            surfCutoff = 0.014 + 0.018 * duskSwell
+        }
+
+        lpSurfL1 += surfCutoff * (wL - lpSurfL1)
+        lpSurfL2 += surfCutoff * (lpSurfL1 - lpSurfL2)
+        lpSurfR1 += surfCutoff * (wR - lpSurfR1)
+        lpSurfR2 += surfCutoff * (lpSurfR1 - lpSurfR2)
+
+        var oceanGain = 0.0
+        if t < 22.0 {
+            oceanGain = 0.095 * clamp(t / 1.2) * (0.72 + 0.28 * sin(t * 0.85))
+        } else if t < 34.5 {
+            // Darker, slightly tenser wind-swell before blackout, eerie quiet right after blackout
+            let preCut = (t < BLACKOUT_TIME) ? 0.115 : lerp(0.055, 0.080, progress(t, BLACKOUT_TIME + 0.4, 34.0))
+            oceanGain = preCut * (0.75 + 0.25 * sin(t * 1.35))
+        } else if t < 46.5 {
+            oceanGain = 0.045 * (1.0 - progress(t, 45.2, 46.5))
+        } else if t >= 54.8 {
+            let duskIn = easeInOutCubic(progress(t, 54.8, 58.0))
+            let duskOut = 1.0 - easeInOutCubic(progress(t, 66.2, DURATION))
+            oceanGain = 0.085 * duskIn * duskOut * (0.68 + 0.32 * sin(t * 0.72))
+        }
+        outL += lpSurfL2 * oceanGain
+        outR += lpSurfR2 * oceanGain
+
+        // 2. ACT 1 CRYSTALLINE ISLAND TRANSIT CHIMES
+        if t < 21.5 {
+            for (cTime, freq, pan) in islandChimes {
+                let dt = t - cTime
+                if dt >= 0.0 && dt < 1.8 {
+                    let attack = clamp(dt / 0.012)
+                    let decay = exp(-dt * 3.4)
+                    let tone = sin(2.0 * Double.pi * freq * dt) * 0.75
+                             + sin(2.0 * Double.pi * freq * 2.0 * dt) * 0.25 * exp(-dt * 6.0)
+                    let amp = 0.11 * attack * decay
+                    outL += tone * amp * (0.5 - 0.35 * pan)
+                    outR += tone * amp * (0.5 + 0.35 * pan)
+                }
+            }
+        }
+
+        // 3. ACT 2 MARITIME SOS DISTRESS RADIO & SUDDEN POWER BLACKOUT (24.80s .. 30.35s)
+        if t >= 24.75 && t < BLACKOUT_TIME {
+            // Subtle VHF marine radio carrier hiss
+            let hiss = (lpSurfL1 - lpSurfL2) * 0.025
+            outL += hiss; outR += hiss
+
+            for (a, b) in SOS_INTERVALS {
+                if t >= a && t <= b {
+                    let envIn = clamp((t - a) / 0.006)
+                    // Note: last interval (29.42..29.82) does NOT fade out smoothly—it snaps off abruptly at BLACKOUT_TIME!
+                    let envOut = (b >= BLACKOUT_TIME - 0.001) ? 1.0 : clamp((b - t) / 0.008)
+                    let dt = t - a
+                    // Urgent 880Hz + 1760Hz marine distress beacon tone
+                    let beep = sin(2.0 * Double.pi * 880.0 * dt) * 0.82
+                             + sin(2.0 * Double.pi * 1760.0 * dt) * 0.18
+                    let sig = beep * 0.165 * envIn * envOut
+                    outL += sig * 0.92
+                    outR += sig * 1.00
+                }
+            }
+        }
+        if t >= BLACKOUT_TIME && t < BLACKOUT_TIME + 0.55 {
+            let dt = t - BLACKOUT_TIME
+            // Crisp electrical power-down pitch drop (420Hz -> 48Hz in 0.18s) + brief radio static cut ("プツッ…ザーッ")
+            if dt < 0.18 {
+                let dropFreq = lerp(420.0, 48.0, easeOutCubic(dt / 0.18))
+                blackoutSweepPhase += 2.0 * Double.pi * dropFreq / SAMPLE_RATE
+                let pop = sin(blackoutSweepPhase) * (1.0 - dt / 0.18) * 0.24
+                outL += pop; outR += pop
+            }
+            let staticEnv = (dt < 0.05) ? 0.22 : (0.12 * exp(-(dt - 0.05) * 8.5))
+            outL += wL * staticEnv
+            outR += wR * staticEnv
+        }
+
+        // 4. ACT 3: 1,000km SOUNDWAVE CONNECTION (Ogasawara Field <-> Tokyo HQ, 35.8s .. 45.6s)
+        if t >= 35.8 && t < 45.8 {
+            // Node lock telemetry pings (Ogasawara at 35.8s, Tokyo at 36.25s)
+            for (pTime, pFreq, pan) in [(35.80, 659.25, +0.25), (36.25, 880.0, -0.25), (38.75, 1046.50, 0.0)] {
+                let dt = t - pTime
+                if dt >= 0 && dt < 0.9 {
+                    let ping = sin(2.0 * Double.pi * pFreq * dt) * clamp(dt / 0.008) * exp(-dt * 5.5) * 0.11
+                    outL += ping * (0.5 - 0.35 * pan)
+                    outR += ping * (0.5 + 0.35 * pan)
+                }
+            }
+
+            // Rising harmonic soundwave sweep shooting 1,000km from Ogasawara -> Tokyo (36.8s .. 38.8s)
+            if t >= 36.8 && t <= 39.2 {
+                let u = progress(t, 36.8, 38.8)
+                let env = sin(progress(t, 36.8, 39.2) * Double.pi)
+                let sweepFreq = lerp(293.66, 587.33, easeInOutCubic(u))
+                linkCarrierPhase += 2.0 * Double.pi * sweepFreq / SAMPLE_RATE
+                let shimmer = sin(linkCarrierPhase) * 0.65 + sin(linkCarrierPhase * 1.5) * 0.35
+                let pan = lerp(0.30, -0.20, u)
+                outL += shimmer * env * 0.085 * (0.5 - 0.4 * pan)
+                outR += shimmer * env * 0.085 * (0.5 + 0.4 * pan)
+            }
+
+            // Steady warm tactical link resonance while 1,000km waveform vibrates (38.5s .. 45.5s)
+            if t >= 38.5 {
+                let holdEnv = min(progress(t, 38.5, 39.3), 1.0 - progress(t, 44.5, 45.6))
+                let hum = (sin(2.0 * Double.pi * 146.83 * t) * 0.45
+                         + sin(2.0 * Double.pi * 220.00 * t) * 0.35
+                         + sin(2.0 * Double.pi * 293.66 * t) * (0.20 + 0.10 * sin(t * 6.5))) * 0.055 * holdEnv
+                outL += hum; outR += hum
+            }
+        }
+
+        // 5. ACT 4: NAMELESS DEEP-SEA RED DOT & CHEST-RATTLING SUB-BASS THROBS (47.4s .. 56.2s)
+        if t >= 47.2 && t < 56.8 {
+            // Low-pass filtered underwater pressure rumble
+            lpRumbleL += 0.0045 * (wL - lpRumbleL)
+            lpRumbleR += 0.0045 * (wR - lpRumbleR)
+
+            var subTotal = 0.0
+            var rumbleEnv = 0.0
+            for (idx, ptTime) in ABYSS_PULSE_TIMES.enumerated() {
+                let dt = t - ptTime
+                if dt >= 0.0 && dt < 2.75 {
+                    let attack = clamp(dt / 0.045)
+                    let decay = exp(-dt * 1.45)
+                    let env = attack * decay * (1.0 + Double(idx) * 0.12) // Each pulse slightly deeper & weightier!
+
+                    // Slight downward pitch bend on impact (46Hz -> 36Hz) for authentic underwater seismic weight,
+                    // paired with 72Hz & 108Hz warm harmonics so laptop/phone speakers reproduce the heavy throb clearly!
+                    let f0 = 36.0 + 10.0 * exp(-dt * 7.0)
+                    let subWave = sin(2.0 * Double.pi * f0 * dt) * 0.56
+                                + sin(2.0 * Double.pi * (f0 * 1.5) * dt) * 0.22
+                                + sin(2.0 * Double.pi * (f0 * 2.0) * dt) * 0.26
+                                + sin(2.0 * Double.pi * (f0 * 3.0) * dt) * 0.10 * exp(-dt * 2.5)
+                    subTotal += tanh(subWave * 1.45) * env * 0.38
+                    rumbleEnv = max(rumbleEnv, env)
+                }
+            }
+            outL += subTotal + lpRumbleL * rumbleEnv * 0.28
+            outR += subTotal + lpRumbleR * rumbleEnv * 0.28
+        }
+
+        // 6. ACT 5: KEY VISUAL SOUNDWAVE SWEEP & CINEMATIC TITLE CHORD (58.8s .. 68.0s)
+        if t >= 58.8 {
+            // Crystalline acoustic trace as the white waveform sweeps across the twilight sky (59.3s .. 61.9s)
+            if t >= 59.3 && t <= 62.4 {
+                let wEnv = sin(progress(t, 59.3, 62.4) * Double.pi)
+                let pan = lerp(-0.45, +0.45, progress(t, 59.3, 61.8))
+                let bell = (sin(2.0 * Double.pi * 1174.66 * t) * 0.55 + sin(2.0 * Double.pi * 1760.0 * t) * 0.45) * 0.042 * wEnv
+                outL += bell * (0.5 - 0.5 * pan)
+                outR += bell * (0.5 + 0.5 * pan)
+            }
+
+            // Hauntingly beautiful D-minor-add9 resonant ocean-choir pad as 『燃える海を渡る声』 floats up!
+            if t >= 60.4 {
+                let padIn = easeInOutCubic(progress(t, 60.4, 63.2))
+                let padOut = 1.0 - easeInOutCubic(progress(t, 65.8, DURATION))
+                let padEnv = padIn * padOut
+                // D2 (73.42), A2 (110.0), D3 (146.83), E3 (164.81), F3 (174.61), A3 (220.0), D4 (293.66)
+                let slowChorus = sin(t * 1.4) * 0.0018
+                let cL = sin(2.0 * Double.pi * 73.42 * t) * 0.28
+                       + sin(2.0 * Double.pi * 110.00 * (1.0 + slowChorus) * t) * 0.22
+                       + sin(2.0 * Double.pi * 146.83 * t) * 0.18
+                       + sin(2.0 * Double.pi * 164.81 * (1.0 - slowChorus) * t) * 0.14
+                       + sin(2.0 * Double.pi * 174.61 * t) * 0.15
+                       + sin(2.0 * Double.pi * 220.00 * (1.0 + slowChorus) * t) * 0.14
+                       + sin(2.0 * Double.pi * 293.66 * t) * 0.09
+                let cR = sin(2.0 * Double.pi * 73.42 * t) * 0.28
+                       + sin(2.0 * Double.pi * 110.00 * (1.0 - slowChorus) * t) * 0.22
+                       + sin(2.0 * Double.pi * 146.83 * t) * 0.18
+                       + sin(2.0 * Double.pi * 164.81 * (1.0 + slowChorus) * t) * 0.14
+                       + sin(2.0 * Double.pi * 174.61 * t) * 0.15
+                       + sin(2.0 * Double.pi * 220.00 * (1.0 - slowChorus) * t) * 0.14
+                       + sin(2.0 * Double.pi * 293.66 * (1.0 + slowChorus * 0.8) * t) * 0.09
+
+                outL += cL * 0.175 * padEnv
+                outR += cR * 0.175 * padEnv
+            }
+        }
+
+        // Soft master limiter so zero clipping ever occurs
+        stereo[i * 2]     = Float(tanh(outL * 1.15) * 0.92)
+        stereo[i * 2 + 1] = Float(tanh(outR * 1.15) * 0.92)
+    }
+    return stereo
+}
+
+// MARK: - PNG Preview Export & Interleaved Audio+Video MP4 Encoder
 
 func createBitmapContext() -> (CGContext, UnsafeMutableRawPointer, Int) {
     let width = Int(W)
@@ -1562,21 +2043,71 @@ func createBitmapContext() -> (CGContext, UnsafeMutableRawPointer, Int) {
         space: colorSpace,
         bitmapInfo: bitmapInfo
     )!
-    // Flip to top-left origin (+X right, +Y down)
     ctx.translateBy(x: 0, y: CGFloat(height))
     ctx.scaleBy(x: 1.0, y: -1.0)
     return (ctx, rawData, bytesPerRow)
 }
 
 func savePNG(_ ctx: CGContext, to url: URL) throws {
-    guard let image = ctx.makeImage() else { throw NSError(domain: "VideoGen", code: 1) }
-    guard let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else {
-        throw NSError(domain: "VideoGen", code: 2)
+    guard let image = ctx.makeImage(),
+          let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else {
+        throw NSError(domain: "VideoGen", code: 1)
     }
     CGImageDestinationAddImage(dest, image, nil)
     if !CGImageDestinationFinalize(dest) {
-        throw NSError(domain: "VideoGen", code: 3)
+        throw NSError(domain: "VideoGen", code: 2)
     }
+}
+
+func makeAudioSampleBuffer(from interleavedStereo: [Float], startFrame: Int, frameCount: Int, formatDesc: CMAudioFormatDescription) throws -> CMSampleBuffer {
+    let byteCount = frameCount * 2 * MemoryLayout<Float>.size
+    var blockBufferOut: CMBlockBuffer?
+    let status1 = CMBlockBufferCreateWithMemoryBlock(
+        allocator: kCFAllocatorDefault,
+        memoryBlock: nil,
+        blockLength: byteCount,
+        blockAllocator: kCFAllocatorDefault,
+        customBlockSource: nil,
+        offsetToData: 0,
+        dataLength: byteCount,
+        flags: kCMBlockBufferAssureMemoryNowFlag,
+        blockBufferOut: &blockBufferOut
+    )
+    guard status1 == kCMBlockBufferNoErr, let blockBuffer = blockBufferOut else {
+        throw NSError(domain: "AudioGen", code: Int(status1))
+    }
+
+    try interleavedStereo.withUnsafeBufferPointer { ptr in
+        guard let base = ptr.baseAddress else { throw NSError(domain: "AudioGen", code: 2) }
+        let srcPtr = UnsafeRawPointer(base.advanced(by: startFrame * 2))
+        let st = CMBlockBufferReplaceDataBytes(with: srcPtr, blockBuffer: blockBuffer, offsetIntoDestination: 0, dataLength: byteCount)
+        if st != kCMBlockBufferNoErr { throw NSError(domain: "AudioGen", code: Int(st)) }
+    }
+
+    var timing = CMSampleTimingInfo(
+        duration: CMTime(value: 1, timescale: Int32(SAMPLE_RATE)),
+        presentationTimeStamp: CMTime(value: CMTimeValue(startFrame), timescale: Int32(SAMPLE_RATE)),
+        decodeTimeStamp: .invalid
+    )
+    var sampleBufferOut: CMSampleBuffer?
+    let status2 = CMSampleBufferCreate(
+        allocator: kCFAllocatorDefault,
+        dataBuffer: blockBuffer,
+        dataReady: true,
+        makeDataReadyCallback: nil,
+        refcon: nil,
+        formatDescription: formatDesc,
+        sampleCount: frameCount,
+        sampleTimingEntryCount: 1,
+        sampleTimingArray: &timing,
+        sampleSizeEntryCount: 0,
+        sampleSizeArray: nil,
+        sampleBufferOut: &sampleBufferOut
+    )
+    guard status2 == noErr, let sbuf = sampleBufferOut else {
+        throw NSError(domain: "AudioGen", code: Int(status2))
+    }
+    return sbuf
 }
 
 func encodeMP4(to outputURL: URL) throws {
@@ -1586,19 +2117,20 @@ func encodeMP4(to outputURL: URL) throws {
     try FileManager.default.createDirectory(at: outputURL.deletingLastPathComponent(), withIntermediateDirectories: true)
 
     let writer = try AVAssetWriter(outputURL: outputURL, fileType: .mp4)
+
+    // 1. Video Input (1920x1080 30fps H.264 High Profile)
     let videoSettings: [String: Any] = [
         AVVideoCodecKey: AVVideoCodecType.h264,
         AVVideoWidthKey: Int(W),
         AVVideoHeightKey: Int(H),
         AVVideoCompressionPropertiesKey: [
-            AVVideoAverageBitRateKey: 2_000_000,
+            AVVideoAverageBitRateKey: 1_080_000,
             AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
             AVVideoMaxKeyFrameIntervalKey: 60
         ]
     ]
-
-    let writerInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
-    writerInput.expectsMediaDataInRealTime = false
+    let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
+    videoInput.expectsMediaDataInRealTime = false
 
     let sourceBufferAttrs: [String: Any] = [
         kCVPixelBufferPixelFormatTypeKey as String: Int(kCVPixelFormatType_32BGRA),
@@ -1606,14 +2138,56 @@ func encodeMP4(to outputURL: URL) throws {
         kCVPixelBufferHeightKey as String: Int(H)
     ]
     let adaptor = AVAssetWriterInputPixelBufferAdaptor(
-        assetWriterInput: writerInput,
+        assetWriterInput: videoInput,
         sourcePixelBufferAttributes: sourceBufferAttrs
     )
 
-    guard writer.canAdd(writerInput) else {
-        throw NSError(domain: "VideoGen", code: 10, userInfo: [NSLocalizedDescriptionKey: "Cannot add video input"])
+    // 2. Stereo Audio Input (48kHz Stereo AAC 128kbps)
+    let audioSettings: [String: Any] = [
+        AVFormatIDKey: kAudioFormatMPEG4AAC,
+        AVSampleRateKey: SAMPLE_RATE,
+        AVNumberOfChannelsKey: 2,
+        AVEncoderBitRateKey: 128_000
+    ]
+    let audioInput = AVAssetWriterInput(mediaType: .audio, outputSettings: audioSettings)
+    audioInput.expectsMediaDataInRealTime = false
+
+    var asbd = AudioStreamBasicDescription(
+        mSampleRate: SAMPLE_RATE,
+        mFormatID: kAudioFormatLinearPCM,
+        mFormatFlags: kAudioFormatFlagIsFloat | kAudioFormatFlagIsPacked,
+        mBytesPerPacket: 8,
+        mFramesPerPacket: 1,
+        mBytesPerFrame: 8,
+        mChannelsPerFrame: 2,
+        mBitsPerChannel: 32,
+        mReserved: 0
+    )
+    var audioFormatDescOut: CMAudioFormatDescription?
+    guard CMAudioFormatDescriptionCreate(
+        allocator: kCFAllocatorDefault,
+        asbd: &asbd,
+        layoutSize: 0,
+        layout: nil,
+        magicCookieSize: 0,
+        magicCookie: nil,
+        extensions: nil,
+        formatDescriptionOut: &audioFormatDescOut
+    ) == noErr, let audioFormatDesc = audioFormatDescOut else {
+        throw NSError(domain: "AudioGen", code: 99)
     }
-    writer.add(writerInput)
+
+    guard writer.canAdd(videoInput), writer.canAdd(audioInput) else {
+        throw NSError(domain: "VideoGen", code: 10)
+    }
+    writer.add(videoInput)
+    writer.add(audioInput)
+
+    print("Synthesizing 68s stereo soundscape & sound effects ...")
+    fflush(stdout)
+    let stereoSamples = synthesizeStereoAudio()
+    print("Audio synthesized (\(TOTAL_AUDIO_FRAMES) frames). Starting MP4 muxing ...")
+    fflush(stdout)
 
     guard writer.startWriting() else {
         throw writer.error ?? NSError(domain: "VideoGen", code: 11)
@@ -1623,53 +2197,114 @@ func encodeMP4(to outputURL: URL) throws {
     let (ctx, rawData, srcBytesPerRow) = createBitmapContext()
     defer { rawData.deallocate() }
 
-    for frame in 0..<TOTAL_FRAMES {
-        while !writerInput.isReadyForMoreMediaData {
-            Thread.sleep(forTimeInterval: 0.002)
-        }
-        let t = Double(frame) / Double(FPS)
-        ctx.saveGState()
-        renderFrame(ctx, time: t)
-        ctx.restoreGState()
+    var vFrame = 0
+    var aFrame = 0
+    let audioChunkFrames = 4800 // 0.1s chunks
+    var videoMarkedDone = false
+    var audioMarkedDone = false
+    var idleCycles = 0
+    let maxIdleCycles = 12_000 // 60s at 5ms per cycle
 
-        guard let pool = adaptor.pixelBufferPool else {
-            throw NSError(domain: "VideoGen", code: 12)
-        }
-        var pixelBufferOut: CVPixelBuffer?
-        let status = CVPixelBufferPoolCreatePixelBuffer(nil, pool, &pixelBufferOut)
-        guard status == kCVReturnSuccess, let pixelBuffer = pixelBufferOut else {
-            throw NSError(domain: "VideoGen", code: 13)
+    while !videoMarkedDone || !audioMarkedDone {
+        if writer.status == .failed || writer.status == .cancelled {
+            throw writer.error ?? NSError(
+                domain: "VideoGen",
+                code: 17,
+                userInfo: [NSLocalizedDescriptionKey: "AVAssetWriter stopped unexpectedly (status=\(writer.status.rawValue))"]
+            )
         }
 
-        CVPixelBufferLockBaseAddress(pixelBuffer, [])
-        if let dstBase = CVPixelBufferGetBaseAddress(pixelBuffer) {
-            let dstBytesPerRow = CVPixelBufferGetBytesPerRow(pixelBuffer)
-            let height = Int(H)
-            if dstBytesPerRow == srcBytesPerRow {
-                memcpy(dstBase, rawData, srcBytesPerRow * height)
-            } else {
-                for row in 0..<height {
-                    memcpy(dstBase.advanced(by: row * dstBytesPerRow), rawData.advanced(by: row * srcBytesPerRow), srcBytesPerRow)
+        let vReady = !videoMarkedDone && videoInput.isReadyForMoreMediaData
+        let aReady = !audioMarkedDone && audioInput.isReadyForMoreMediaData
+
+        if !vReady && !aReady {
+            idleCycles += 1
+            if idleCycles >= maxIdleCycles {
+                throw NSError(
+                    domain: "VideoGen",
+                    code: 18,
+                    userInfo: [NSLocalizedDescriptionKey: "Encoder stalled at vFrame=\(vFrame)/\(TOTAL_FRAMES), aFrame=\(aFrame)/\(TOTAL_AUDIO_FRAMES), writerStatus=\(writer.status.rawValue), error=\(String(describing: writer.error))"]
+                )
+            }
+            Thread.sleep(forTimeInterval: 0.005)
+            continue
+        }
+        idleCycles = 0
+
+        let vTime = videoMarkedDone ? Double.greatestFiniteMagnitude : (Double(vFrame) / Double(FPS))
+        let aTime = audioMarkedDone ? Double.greatestFiniteMagnitude : (Double(aFrame) / SAMPLE_RATE)
+
+        let feedVideo: Bool
+        if vReady && aReady {
+            feedVideo = (vTime <= aTime)
+        } else {
+            feedVideo = vReady
+        }
+
+        if feedVideo {
+            try autoreleasepool {
+                ctx.saveGState()
+                renderFrame(ctx, time: vTime)
+                ctx.restoreGState()
+
+                guard let pool = adaptor.pixelBufferPool else { throw NSError(domain: "VideoGen", code: 12) }
+                var pixelBufferOut: CVPixelBuffer?
+                guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &pixelBufferOut) == kCVReturnSuccess,
+                      let pixelBuffer = pixelBufferOut else {
+                    throw NSError(domain: "VideoGen", code: 13)
+                }
+
+                CVPixelBufferLockBaseAddress(pixelBuffer, [])
+                if let dstBase = CVPixelBufferGetBaseAddress(pixelBuffer) {
+                    let dstBytesPerRow = CVPixelBufferGetBytesPerRow(pixelBuffer)
+                    let height = Int(H)
+                    if dstBytesPerRow == srcBytesPerRow {
+                        memcpy(dstBase, rawData, srcBytesPerRow * height)
+                    } else {
+                        for row in 0..<height {
+                            memcpy(dstBase.advanced(by: row * dstBytesPerRow), rawData.advanced(by: row * srcBytesPerRow), srcBytesPerRow)
+                        }
+                    }
+                }
+                CVPixelBufferUnlockBaseAddress(pixelBuffer, [])
+
+                let pts = CMTime(value: CMTimeValue(vFrame), timescale: FPS)
+                if !adaptor.append(pixelBuffer, withPresentationTime: pts) {
+                    throw writer.error ?? NSError(domain: "VideoGen", code: 14)
                 }
             }
-        }
-        CVPixelBufferUnlockBaseAddress(pixelBuffer, [])
-
-        let presentationTime = CMTime(value: CMTimeValue(frame), timescale: FPS)
-        if !adaptor.append(pixelBuffer, withPresentationTime: presentationTime) {
-            throw writer.error ?? NSError(domain: "VideoGen", code: 14)
+            vFrame += 1
+            if vFrame % 120 == 0 || vFrame == TOTAL_FRAMES {
+                let pct = Int(Double(vFrame) * 100.0 / Double(TOTAL_FRAMES))
+                print(String(format: "Progress: %3d%% (video %d/%d, audio %.1f/%.1fs)", pct, vFrame, TOTAL_FRAMES, Double(aFrame) / SAMPLE_RATE, DURATION))
+                fflush(stdout)
+            }
+            if vFrame >= TOTAL_FRAMES {
+                videoInput.markAsFinished()
+                videoMarkedDone = true
+            }
+        } else {
+            try autoreleasepool {
+                let count = min(audioChunkFrames, TOTAL_AUDIO_FRAMES - aFrame)
+                let sbuf = try makeAudioSampleBuffer(from: stereoSamples, startFrame: aFrame, frameCount: count, formatDesc: audioFormatDesc)
+                if !audioInput.append(sbuf) {
+                    throw writer.error ?? NSError(domain: "AudioGen", code: 15)
+                }
+                aFrame += count
+            }
+            if aFrame >= TOTAL_AUDIO_FRAMES {
+                audioInput.markAsFinished()
+                audioMarkedDone = true
+            }
         }
     }
 
-    writerInput.markAsFinished()
     let sema = DispatchSemaphore(value: 0)
-    writer.finishWriting {
-        sema.signal()
-    }
+    writer.finishWriting { sema.signal() }
     sema.wait()
 
     if writer.status != .completed {
-        throw writer.error ?? NSError(domain: "VideoGen", code: 15)
+        throw writer.error ?? NSError(domain: "VideoGen", code: 16)
     }
 }
 
@@ -1682,12 +2317,12 @@ if let idx = args.firstIndex(of: "--preview-frames"), idx + 1 < args.count {
     let (ctx, rawData, _) = createBitmapContext()
     defer { rawData.deallocate() }
 
-    let sampleTimes: [Double] = [1.8, 5.8, 8.8, 12.0, 14.3, 17.5, 21.0]
+    let sampleTimes: [Double] = [8.5, 19.5, 27.5, 31.5, 41.0, 50.8, 57.5, 64.5]
     for (i, t) in sampleTimes.enumerated() {
         ctx.saveGState()
         renderFrame(ctx, time: t)
         ctx.restoreGState()
-        let out = dirURL.appendingPathComponent(String(format: "frame_%02d_t%.1fs.png", i + 1, t))
+        let out = dirURL.appendingPathComponent(String(format: "opening_%02d_t%.1fs.png", i + 1, t))
         try savePNG(ctx, to: out)
         print("Saved preview: \(out.path)")
     }
@@ -1698,7 +2333,7 @@ if let idx = args.firstIndex(of: "--preview-frames"), idx + 1 < args.count {
     } else {
         outPath = "assets/scenarios/project-deep-sea/releases/videos/ogasawara_geography_intro.mp4"
     }
-    print("Encoding 1920x1080 30fps MP4 to \(outPath) ...")
+    print("Encoding 1920x1080 30fps MP4 (with 48kHz stereo audio) to \(outPath) ...")
     try encodeMP4(to: URL(fileURLWithPath: outPath))
     print("Done: \(outPath)")
 }
