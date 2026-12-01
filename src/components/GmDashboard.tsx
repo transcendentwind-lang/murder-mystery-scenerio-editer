@@ -339,6 +339,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
   const [day1ViewMode, setDay1ViewMode] = useState<"investigation" | "tactical">("tactical");
   const [isFlowchartModalOpen, setIsFlowchartModalOpen] = useState(false);
   const [isGeoIntroVideoOpen, setIsGeoIntroVideoOpen] = useState(false);
+  const [isSnsTeaserVideoOpen, setIsSnsTeaserVideoOpen] = useState(false);
   const [isDay7SonarVideoOpen, setIsDay7SonarVideoOpen] = useState(false);
   // Day 1 漂流予測の失敗回数（0: 1発成功［証言2個］, 1: 1回失敗➔2回目成功［証言1個・1個Day2以降へ］, 2: 2回失敗➔自動成功［証言0個・2個ともDay2以降へ］）
   const [day1FailureCount, setDay1FailureCount] = useProjectProgress<0 | 1 | 2>(project.id, "gm.day1FailureCount", 0);
@@ -354,6 +355,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
         setIsDay1ModalOpen(false);
         setIsFlowchartModalOpen(false);
         setIsGeoIntroVideoOpen(false);
+        setIsSnsTeaserVideoOpen(false);
         setIsDay7SonarVideoOpen(false);
       }
     };
@@ -790,6 +792,15 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
 
         {/* テキストエクスポート＆分岐フローチャートボタン群 */}
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setIsSnsTeaserVideoOpen(true)}
+            className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-500 transition shadow"
+            title="SNS告知・募集投稿用のネタバレなしティザー動画（音声付き）を表示します"
+          >
+            <Play className="h-3.5 w-3.5" />
+            SNS用ティザー動画
+          </button>
+
           <button
             onClick={() => setIsGeoIntroVideoOpen(true)}
             className="flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-sky-500 transition shadow"
@@ -3830,6 +3841,63 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                 preload="auto"
                 aria-label="【Day 7】駿河湾口 統合ソナー監視映像（クジラ群集結・深海潜航）"
                 src={scenarioAssetUrl("releases/videos/day7_suruga_sonar_convergence.mp4")}
+                className="w-full rounded-xl border border-slate-800 bg-slate-900 shadow-lg"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SNS告知・募集用ティザー動画モーダル */}
+      {isSnsTeaserVideoOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          onClick={() => setIsSnsTeaserVideoOpen(false)}
+        >
+          <div
+            className="relative max-w-5xl w-full rounded-2xl border border-slate-700 bg-slate-950 p-6 shadow-2xl overflow-hidden flex flex-col max-h-[94vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-950 border border-indigo-700 text-indigo-300">
+                  <Play className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-white">
+                    SNS告知用ティザー動画：『燃える海を渡る声』（体験型クトゥルフ × 海難救助LARP）
+                  </h3>
+                  <p className="text-[11px] text-slate-300">
+                    ネタバレなしで作品の世界観・1,000kmの距離感・音声通信の緊迫感を伝えるSNS投稿用ティザー映像（効果音・環境音付き）です。
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={scenarioAssetUrl("releases/videos/burning_sea_sns_teaser.mp4")}
+                  download="burning_sea_sns_teaser.mp4"
+                  className="flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 text-xs font-bold text-white shadow transition"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  MP4保存
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsSnsTeaserVideoOpen(false)}
+                  className="flex items-center gap-1 rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition border border-slate-700"
+                >
+                  <X className="h-4 w-4" /> 閉じる
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-4 flex-1 overflow-y-auto">
+              <video
+                controls
+                autoPlay
+                preload="auto"
+                aria-label="SNS告知用ティザー動画：『燃える海を渡る声』"
+                src={scenarioAssetUrl("releases/videos/burning_sea_sns_teaser.mp4")}
                 className="w-full rounded-xl border border-slate-800 bg-slate-900 shadow-lg"
               />
             </div>

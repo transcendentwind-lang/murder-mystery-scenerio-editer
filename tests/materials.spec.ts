@@ -107,6 +107,13 @@ test('GM進行画面からオープニング地理紹介動画と駿河湾ソナ
   await page.goto('/');
   await page.getByRole('button', { name: 'このシナリオで作業開始' }).click();
   await page.getByRole('button', { name: /③ GM進行/ }).click();
+  await page.getByRole('button', { name: 'SNS用ティザー動画' }).click();
+  const teaserVideo = page.locator('video[aria-label="SNS告知用ティザー動画：『燃える海を渡る声』"]');
+  await expect(teaserVideo).toBeVisible();
+  await expect(teaserVideo).toHaveAttribute('src', scenarioAssetUrl('releases/videos/burning_sea_sns_teaser.mp4'));
+  await page.keyboard.press('Escape');
+  await expect(teaserVideo).toHaveCount(0);
+
   await page.getByRole('button', { name: 'オープニング地理紹介動画' }).click();
   const introVideo = page.locator('video[aria-label="オープニング地理紹介動画：小笠原諸島の位置と距離"]');
   await expect(introVideo).toBeVisible();

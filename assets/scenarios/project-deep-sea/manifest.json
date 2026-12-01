@@ -9,8 +9,8 @@
       "format": "md",
       "participantApp": false,
       "legacyUrl": null,
-      "bytes": 1733,
-      "sha256": "04196ee44dacab8dff2d932feada64f5c3f5eb7ac193d6adec145247fdcd411b"
+      "bytes": 1900,
+      "sha256": "bc9fd216dee2b3d23f381094268cbef71843311584715a30c2c7915de43062eb"
     },
     {
       "id": "material-02",
@@ -442,6 +442,17 @@
       "sha256": "4980dbfa22847aec77757b51310869a785d23708598106860a2c0072c0cecef9"
     },
     {
+      "id": "material-54",
+      "path": "releases/videos/burning_sea_sns_teaser.mp4",
+      "title": "SNS告知用ティザー動画：『燃える海を渡る声』（体験型クトゥルフ × 海難救助LARP）",
+      "kind": "release",
+      "format": "mp4",
+      "participantApp": false,
+      "legacyUrl": null,
+      "bytes": 8505472,
+      "sha256": "fd44f4e4f959893bde4bf0c6178c613a07210c1cb6ad1cc6b5abde70494afbd8"
+    },
+    {
       "id": "material-35",
       "path": "releases/videos/ogasawara_geography_intro.mp4",
       "title": "オープニング地理紹介動画：小笠原諸島の位置と距離",
@@ -495,6 +506,17 @@
       "legacyUrl": null,
       "bytes": 103686,
       "sha256": "b2f779a1543768716188bb95d65ca82ab16da0605560daaafb5d5421c660c183"
+    },
+    {
+      "id": "material-53",
+      "path": "sources/aerial_stormy_reef_bg.mp4",
+      "title": "SNSティザー動画用 荒天暗礁空撮背景原本",
+      "kind": "source",
+      "format": "mp4",
+      "participantApp": false,
+      "legacyUrl": null,
+      "bytes": 6600887,
+      "sha256": "1ea31fb8b4178b58cead00e0e5fb3484369f8c7f3bf48d8f16113a5549ffafae"
     },
     {
       "id": "material-index",
