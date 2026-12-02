@@ -13,8 +13,8 @@ import UniformTypeIdentifiers
 let W: Double = 1920.0
 let H: Double = 1080.0
 let FPS: Int32 = 30
-let DURATION: Double = 40.0
-let TOTAL_FRAMES: Int = Int(DURATION * Double(FPS)) // 1,200 frames
+let DURATION: Double = 46.0
+let TOTAL_FRAMES: Int = Int(DURATION * Double(FPS)) // 1,380 frames
 let SAMPLE_RATE: Double = 48_000.0
 let TOTAL_AUDIO_FRAMES: Int = Int(DURATION * SAMPLE_RATE)
 
@@ -60,8 +60,11 @@ let SOS_INTERVALS: [(Double, Double)] = [
     (4.58, 4.94), (5.07, 5.43), (5.56, 5.85)  // — — [CUT!]
 ]
 let BLACKOUT_TIME: Double = 5.85
-let GLITCH_TIME: Double = 24.85
-let ABYSS_PULSES: [Double] = [25.55, 27.05]
+let MORPH_START_TIME: Double = 24.30
+let MORPH_END_TIME: Double = 26.90
+let ENTITY_RISE_START: Double = 26.80
+let ABYSS_PULSES: [Double] = [28.45, 30.65, 32.85]
+let KV_START_TIME: Double = 34.40
 
 func isSOSOn(at t: Double) -> Bool {
     for (a, b) in SOS_INTERVALS {
@@ -565,7 +568,16 @@ func kvWaveformOffsetY(normU: Double) -> Double {
     return (w1 + w2 + w3) * window * 92.0 + (spike1 + spike2 + spike3) * 108.0
 }
 
-// MARK: - Main Frame Renderer (40.0s SNS Teaser)
+// Rolling ocean surface wave height at horizontal pixel x and time t
+func seaSurfaceWaveOffsetY(x: Double, t: Double) -> Double {
+    let swell1 = sin(x * 0.0062 - t * 1.55) * 18.5
+    let swell2 = sin(x * 0.0138 + t * 1.08) * 9.2
+    let chop   = sin(x * 0.0285 - t * 2.25) * 3.8
+    let longW  = cos(x * 0.0031 + t * 0.78) * 9.5
+    return swell1 + swell2 + chop + longW
+}
+
+// MARK: - Main Frame Renderer (46.0s SNS Teaser)
 
 func renderFrame(_ ctx: CGContext, time t: Double) {
     let colorSpace = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -575,17 +587,15 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
     ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
 
     // =========================================================================
-    // ACT 1 (0.0s .. 9.2s): SCROLL-STOPPING SOS ALERT -> SUDDEN BLACKOUT!
+    // ACT 1 (0.0s .. 9.2s): SCROLL-STOPPING SOS ALERT -> CLEAN SIGNAL LOST!
     // =========================================================================
     if t < 9.3 {
         if t < BLACKOUT_TIME {
-            // Angle 1: Wide aerial approach over dark swells & reef (frames 0..115 at ~0.65x slow-mo)
             let fPos = t * 19.5
             let zoom = 1.02 + t * 0.008
             drawAerialBackground(ctx, exactFramePos: fPos, zoom: zoom, darkOverlay: 0.42)
             drawSurveillanceHUD(ctx, time: t, alpha: 1.0, alertMode: true)
 
-            // Center SOS Target Reticle & Pulsing Crimson Rings
             let cx = W * 0.5, cy = H * 0.44
             let sosOn = isSOSOn(at: t)
             for off in [0.0, 0.45] {
@@ -607,7 +617,6 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             ctx.fillEllipse(in: CGRect(x: cx - coreR, y: cy - coreR, width: coreR * 2, height: coreR * 2))
             ctx.restoreGState()
 
-            // Urgent Alert Banner below reticle
             let cardIn = easeOutCubic(progress(t, 0.08, 0.45))
             let bw = 880.0, bh = 166.0
             let bx = (W - bw) * 0.5, by = H * 0.62 + (1.0 - cardIn) * 14.0
@@ -639,7 +648,7 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
                 align: .center
             )
         } else {
-            // t >= BLACKOUT_TIME (5.85s .. 9.2s): Cut on Glitch to Angle 2 (crashing white reef foam) + SIGNAL LOST!
+            // t >= BLACKOUT_TIME (5.85s .. 9.2s): Clean cut without harsh static/glitch, showing ONLY "SIGNAL LOST" + "船舶信号ロスト"!
             let dtCut = t - BLACKOUT_TIME
             let fPos2 = 165.0 + dtCut * 18.0
             let zoom2 = 1.12 + dtCut * 0.010
@@ -647,21 +656,8 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             drawAerialBackground(ctx, exactFramePos: fPos2, zoom: zoom2, darkOverlay: 0.56)
             drawSurveillanceHUD(ctx, time: t, alpha: outFade, alertMode: false)
 
-            // Sharp electrical glitch bars during first 0.24s after blackout!
-            if dtCut < 0.24 {
-                let gAmp = 1.0 - dtCut / 0.24
-                ctx.saveGState()
-                for k in 0..<7 {
-                    let gy = fmod(Double(k * 157) + dtCut * 1900.0, H)
-                    let gh = 6.0 + Double(k % 3) * 12.0
-                    ctx.setFillColor(k % 2 == 0 ? rgba(255, 255, 255, 0.55 * gAmp) : rgba(248, 82, 82, 0.45 * gAmp))
-                    ctx.fill(CGRect(x: 0, y: gy, width: W, height: gh))
-                }
-                ctx.restoreGState()
-            }
-
             // Dead dashed reticle at center
-            let cx = W * 0.5, cy = H * 0.44
+            let cx = W * 0.5, cy = H * 0.43
             ctx.saveGState()
             ctx.setStrokeColor(rgba(148, 163, 184, 0.78 * outFade))
             ctx.setLineWidth(2.2)
@@ -677,35 +673,29 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             ctx.strokePath()
             ctx.restoreGState()
 
-            let lostIn = easeOutCubic(progress(dtCut, 0.05, 0.35)) * outFade
-            let bw = 880.0, bh = 166.0
-            let bx = (W - bw) * 0.5, by = H * 0.62
+            // Minimalist 2-line SIGNAL LOST box (ONLY red "SIGNAL LOST" on top + "船舶信号ロスト" below!)
+            let lostIn = easeOutCubic(progress(dtCut, 0.02, 0.32)) * outFade
+            let bw = 540.0, bh = 132.0
+            let bx = (W - bw) * 0.5, by = H * 0.61
             fillRoundedRect(
                 ctx, rect: CGRect(x: bx, y: by, width: bw, height: bh), radius: 16,
                 fill: rgba(9, 17, 29, 0.92 * lostIn),
-                stroke: rgba(148, 163, 184, 0.85 * lostIn),
+                stroke: rgba(148, 163, 184, 0.82 * lostIn),
                 lineWidth: 2.2, shadowAlpha: 0.50 * lostIn
             )
             drawText(
-                ctx, "✕  SIGNAL LOST  //  通信完全途絶",
-                x: W * 0.5, y: by + 38,
-                font: makeHeavyFont(size: 19),
+                ctx, "SIGNAL LOST",
+                x: W * 0.5, y: by + 40,
+                font: makeMonoFont(size: 22, bold: true),
                 color: rgba(248, 113, 113, lostIn),
-                align: .center, tracking: 2.2
+                align: .center, tracking: 3.5
             )
             drawText(
-                ctx, "直後に全電源を喪失 —— 船舶信号ロスト",
+                ctx, "船舶信号ロスト",
                 x: W * 0.5, y: by + 90,
-                font: makeHeavyFont(size: 36),
-                color: rgba(241, 245, 249, lostIn),
-                align: .center, tracking: 1.0
-            )
-            drawText(
-                ctx, "漂流予測海域には危険な暗礁群 —— 一刻を争う海難捜索へ",
-                x: W * 0.5, y: by + 136,
-                font: makeFont(size: 18, bold: true),
-                color: rgba(186, 212, 232, 0.92 * lostIn),
-                align: .center
+                font: makeHeavyFont(size: 38),
+                color: rgba(248, 250, 252, lostIn),
+                align: .center, tracking: 2.5
             )
         }
     }
@@ -718,12 +708,10 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
         let act2Out = 1.0 - easeInOutCubic(progress(t, 17.7, 18.4))
         let vis = act2In * act2Out
 
-        // Slow-motion aerial reef surf in deep midnight grade
         let fPos = 225.0 + (t - 9.0) * 13.0
         drawAerialBackground(ctx, exactFramePos: fPos, zoom: 1.05, darkOverlay: 0.74)
         drawSurveillanceHUD(ctx, time: t, alpha: vis * 0.85, alertMode: false)
 
-        // Left Side (x: 110 .. 700): Sleek Translucent Tactical 1,000km Map Box
         let mapBox = CGRect(x: 118, y: 146, width: 540, height: 788)
         fillRoundedRect(
             ctx, rect: mapBox, radius: 18,
@@ -735,14 +723,12 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
         ctx.saveGState()
         ctx.clip(to: mapBox)
 
-        // Map projection inside mapBox: lat 25.5..41.0, lon 131..144.5
         func toMapPt(_ lat: Double, _ lon: Double) -> CGPoint {
             let x = Double(mapBox.minX) + 282.0 + (lon - 139.76) * 33.0
             let y = Double(mapBox.minY) + 210.0 + (35.65 - lat) * 51.5
             return CGPoint(x: x, y: y)
         }
 
-        // Subtle grid inside mapBox
         ctx.setStrokeColor(rgba(56, 189, 248, 0.14 * vis))
         ctx.setLineWidth(1.0)
         for lat in stride(from: 26.0, through: 40.0, by: 2.0) {
@@ -752,7 +738,6 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
         }
         ctx.strokePath()
 
-        // Draw Honshu, Shikoku, Kyushu silhouettes
         for poly in [honshuSilhouette, shikokuSilhouette, kyushuSilhouette] {
             let p = CGMutablePath()
             for (i, c) in poly.enumerated() {
@@ -767,7 +752,6 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             ctx.addPath(p); ctx.strokePath()
         }
 
-        // Draw Izu -> Ogasawara island chain
         for (nm, lat, lon, showLbl) in izuOgasawaraChain {
             let pt = toMapPt(lat, lon)
             let isOga = nm.contains("父島")
@@ -786,7 +770,6 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             }
         }
 
-        // Animated 1,000km arc from Tokyo Bay (35.65, 139.76) -> Chichijima (27.08, 142.19)
         let pTokyo = toMapPt(35.65, 139.76)
         let pChichi = toMapPt(27.08, 142.19)
         let arcProg = easeInOutCubic(progress(t, 9.5, 12.0))
@@ -814,19 +797,17 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             ctx.addPath(arcPath); ctx.strokePath()
         }
 
-        // Tokyo marker
         ctx.setFillColor(rgba(56, 189, 248, vis))
         ctx.fillEllipse(in: CGRect(x: Double(pTokyo.x) - 5.5, y: Double(pTokyo.y) - 5.5, width: 11, height: 11))
         drawText(ctx, "東京湾（竹芝）", x: Double(pTokyo.x) + 12, y: Double(pTokyo.y) - 4, font: makeFont(size: 15, bold: true), color: rgba(224, 242, 254, vis), align: .left)
 
-        // 1,000km callout inside map
         if t >= 10.6 {
             let kmA = easeOutCubic(progress(t, 10.6, 11.5)) * vis
             drawText(ctx, "約 1,000 km", x: Double(pTokyo.x) + 42, y: Double(pTokyo.y + pChichi.y) * 0.5, font: makeHeavyFont(size: 23), color: rgba(103, 232, 249, kmA), align: .left)
         }
         ctx.restoreGState()
 
-        // Right Side (x: 730 .. 1800): Crisp Movie-Trailer Typography!
+        // Right Side Copy ("東京都でありながら、" — friendly to players outside Tokyo too!)
         let tx = 736.0
         let t1 = easeOutCubic(progress(t, 9.4, 10.2)) * vis
         drawText(
@@ -837,7 +818,7 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             align: .left, tracking: 2.2
         )
         drawText(
-            ctx, "同じ東京都でありながら、",
+            ctx, "東京都でありながら、",
             x: tx, y: 345,
             font: makeMinchoFont(size: 38, bold: true),
             color: rgba(241, 245, 249, t1),
@@ -853,7 +834,6 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             shadowColor: rgba(0, 0, 0, 0.80 * t1), shadowBlur: 14, shadowOffsetY: 3
         )
 
-        // Divider line
         let lineW = 880.0 * easeOutCubic(progress(t, 10.5, 11.6))
         if lineW > 2 {
             ctx.saveGState()
@@ -894,19 +874,31 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
     }
 
     // =========================================================================
-    // ACT 3 (18.1s .. 28.6s): VOICE WAVEFORM LINK -> GLITCH & ABYSSAL RED PULSE!
+    // ACT 3 (18.1s .. 35.4s):
+    //   3A (18.1s..24.3s): Voice Waveform Connecting Tokyo HQ <-> Ogasawara Branch
+    //   3B (24.3s..27.0s): Boxes Fade Out -> White Voice Wave Morphs into Ocean Surface Wave!
+    //   3C (26.8s..35.0s): Deep-Sea Crimson Point Rises from Below & Pulses 3 Times with Sub-Bass!
     // =========================================================================
-    if t >= 18.1 && t < 28.8 {
-        if t < GLITCH_TIME + 0.35 {
-            let linkIn = easeInOutCubic(progress(t, 18.1, 18.9))
-            // Faint dark moving water shimmer behind the acoustic link monitor
+    if t >= 18.1 && t < 35.6 {
+        let act3In = easeInOutCubic(progress(t, 18.1, 18.9))
+        let act3Out = 1.0 - easeInOutCubic(progress(t, KV_START_TIME, KV_START_TIME + 1.1))
+        let morph = easeInOutCubic(progress(t, MORPH_START_TIME, MORPH_END_TIME)) // 0 = Voice Wave, 1 = Ocean Surface Wave!
+
+        // Faint aerial water texture during 3A, fading smoothly into pure underwater cross-section as morph -> 1
+        if morph < 0.99 {
             let fPos = fmod(t * 10.0, Double(max(1, AERIAL_FRAMES_JPEG.count - 1)))
-            let glitchFrac = progress(t, GLITCH_TIME, GLITCH_TIME + 0.35)
-            drawAerialBackground(ctx, exactFramePos: fPos, zoom: 1.08, darkOverlay: lerp(0.86, 0.97, glitchFrac))
+            drawAerialBackground(ctx, exactFramePos: fPos, zoom: 1.08, darkOverlay: lerp(0.86, 0.99, morph))
+        }
 
-            let uiAlpha = linkIn * (1.0 - glitchFrac)
+        // 1. Tokyo HQ & Ogasawara Branch UI (fades out cleanly at 23.6s .. 24.6s so ONLY the white wave remains!)
+        let uiFadeOut = 1.0 - easeInOutCubic(progress(t, 23.6, 24.6))
+        let uiAlpha = act3In * uiFadeOut
 
-            // Top system label
+        let boxW = 390.0, boxH = 128.0, boxY = 396.0
+        let leftBoxX = 96.0
+        let rightBoxX = W - 96.0 - boxW
+
+        if uiAlpha > 0.01 {
             drawText(
                 ctx, "EMERGENCY JOINT TASK FORCE  //  緊急合同対策本部 音声回線",
                 x: W * 0.5, y: 155,
@@ -914,11 +906,6 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
                 color: rgba(103, 232, 249, 0.85 * uiAlpha),
                 align: .center, tracking: 2.0
             )
-
-            // Left HQ Box & Right Ogasawara Branch Box
-            let boxW = 390.0, boxH = 128.0, boxY = 396.0
-            let leftBoxX = 96.0
-            let rightBoxX = W - 96.0 - boxW
 
             fillRoundedRect(
                 ctx, rect: CGRect(x: leftBoxX, y: boxY, width: boxW, height: boxH), radius: 16,
@@ -938,51 +925,14 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             drawText(ctx, "海上保安庁 小笠原支部", x: rightBoxX + boxW * 0.5, y: boxY + 46, font: makeHeavyFont(size: 26), color: rgba(209, 250, 229, uiAlpha), align: .center)
             drawText(ctx, "小笠原・父島 支部会議室", x: rightBoxX + boxW * 0.5, y: boxY + 90, font: makeFont(size: 16, bold: true), color: rgba(110, 231, 183, 0.90 * uiAlpha), align: .center)
 
-            // Center 1,000km Live Acoustic Soundwave Monitor (x: 496 .. 1424)
-            let wStart = leftBoxX + boxW + 10.0
-            let wEnd = rightBoxX - 10.0
-            let midY = boxY + boxH * 0.5
-            let connectProg = easeInOutCubic(progress(t, 18.5, 19.8))
-            let isGlitching = (t >= GLITCH_TIME - 0.28)
-
-            let steps = 240
-            let maxStep = max(1, Int(Double(steps) * connectProg))
-            let wavePath = CGMutablePath()
-            for i in 0...maxStep {
-                let u = Double(i) / Double(steps)
-                let xx = lerp(wStart, wEnd, u)
-                let env = sin(clamp(u / max(0.001, connectProg)) * Double.pi)
-                let normalOsc = sin(u * 58.0 - t * 22.0) * 0.55
-                              + sin(u * 104.0 + t * 16.0) * 0.30
-                              + cos(u * 27.0 - t * 9.0) * 0.25
-                let spikeMult = isGlitching ? 2.4 : 1.0
-                let packet = 0.42 + 0.58 * (0.5 + 0.5 * sin(u * 10.0 - t * 5.5))
-                let yy = midY + normalOsc * 56.0 * env * packet * spikeMult
-                if i == 0 { wavePath.move(to: CGPoint(x: xx, y: yy)) }
-                else { wavePath.addLine(to: CGPoint(x: xx, y: yy)) }
-            }
-
-            ctx.saveGState()
-            ctx.setStrokeColor(isGlitching ? rgba(244, 63, 94, 0.55) : rgba(56, 189, 248, 0.36 * uiAlpha))
-            ctx.setLineWidth(11.0)
-            ctx.setLineCap(.round)
-            ctx.setLineJoin(.round)
-            ctx.addPath(wavePath); ctx.strokePath()
-
-            ctx.setStrokeColor(isGlitching ? rgba(254, 202, 202, 0.95) : rgba(240, 249, 255, 0.96 * uiAlpha))
-            ctx.setLineWidth(2.8)
-            ctx.addPath(wavePath); ctx.strokePath()
-            ctx.restoreGState()
-
             drawText(
                 ctx, "◀  1,000km AUDIO LINK CONNECTED  ▶",
                 x: W * 0.5, y: boxY - 26,
                 font: makeMonoFont(size: 14, bold: true),
-                color: isGlitching ? rgba(248, 113, 113, 0.92) : rgba(125, 211, 252, 0.80 * uiAlpha),
+                color: rgba(125, 211, 252, 0.80 * uiAlpha),
                 align: .center, tracking: 2.0
             )
 
-            // Poetic Thematic Copy below the waveform
             let copyIn = easeOutCubic(progress(t, 19.3, 20.3)) * uiAlpha
             if copyIn > 0.01 {
                 drawText(
@@ -1003,60 +953,223 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             }
         }
 
-        // Deep-Sea Pitch-Black Abyss & Ominous Nameless Crimson Pulses (25.1s .. 28.8s)
-        if t >= GLITCH_TIME + 0.15 {
-            let abyssIn = clamp((t - (GLITCH_TIME + 0.15)) / 0.30)
-            ctx.saveGState()
-            ctx.setFillColor(rgba(2, 4, 10, abyssIn))
-            ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
-            ctx.restoreGState()
+        // 2. THE MORPHING WAVE: White Voice Waveform (center) -> Rolling Ocean Surface Wave (full width, upper sea surface!)
+        let connectProg = easeInOutCubic(progress(t, 18.5, 19.8))
+        let widthExpand = easeInOutCubic(progress(t, MORPH_START_TIME, MORPH_START_TIME + 1.35))
+        let wStart = lerp(leftBoxX + boxW + 10.0, 0.0, widthExpand)
+        let wEnd   = lerp(rightBoxX - 10.0, W, widthExpand)
+        // Rise smoothly from center (y=460) to upper ocean surface (y=212) so the lower 80% of the screen becomes the DEEP SEA!
+        let waveBaseY = lerp(boxY + boxH * 0.5, 212.0, morph)
 
-            let px = W * 0.5, py = 612.0
-            var coreE = 0.08 * abyssIn
+        // Subtle surface micro-vibration when deep-sea sub-bass shockwaves hit from below!
+        var surfaceTremor = 0.0
+        for ptTime in ABYSS_PULSES {
+            let dt = t - ptTime
+            if dt >= 0.35 && dt < 1.8 {
+                surfaceTremor += sin((dt - 0.35) / 1.45 * Double.pi) * 0.55
+            }
+        }
+
+        let steps = 320
+        let maxStep = max(1, Int(Double(steps) * connectProg))
+        var wavePts: [CGPoint] = []
+        wavePts.reserveCapacity(maxStep + 1)
+
+        for i in 0...maxStep {
+            let u = Double(i) / Double(steps)
+            let xx = lerp(wStart, wEnd, u)
+
+            // Voice oscillation (pure white, smooth, never turns red)
+            let voiceEnv = sin(clamp(u / max(0.001, connectProg)) * Double.pi)
+            let voiceOsc = (sin(u * 58.0 - t * 20.0) * 0.55
+                          + sin(u * 104.0 + t * 15.0) * 0.30
+                          + cos(u * 27.0 - t * 8.5) * 0.25)
+                         * 54.0 * voiceEnv * (0.42 + 0.58 * (0.5 + 0.5 * sin(u * 10.0 - t * 5.2)))
+
+            // Ocean surface swell + subtle tremor when deep-sea soundwaves hit the surface
+            let seaOsc = seaSurfaceWaveOffsetY(x: xx, t: t)
+                       + sin(xx * 0.09 - t * 18.0) * 3.2 * surfaceTremor
+
+            let yy = waveBaseY + lerp(voiceOsc, seaOsc, morph)
+            wavePts.append(CGPoint(x: xx, y: yy))
+        }
+
+        // 2A. Underwater Cross-Section Shading & Light Rays BELOW the Ocean Surface Wave (fades in smoothly as wave spans full width)
+        let seaFade = easeInOutCubic(progress(morph, 0.42, 1.0))
+        if seaFade > 0.005 && wavePts.count >= 2 {
+            let seaAlpha = seaFade * act3Out
+
+            // Build full-width closed underwater polygon below the undulating wave line (never clipped on left/right)
+            let waterPoly = CGMutablePath()
+            if wavePts[0].x > 0.5 {
+                waterPoly.move(to: CGPoint(x: 0.0, y: wavePts[0].y))
+                waterPoly.addLine(to: wavePts[0])
+            } else {
+                waterPoly.move(to: wavePts[0])
+            }
+            for pt in wavePts.dropFirst() { waterPoly.addLine(to: pt) }
+            if wavePts.last!.x < W - 0.5 {
+                waterPoly.addLine(to: CGPoint(x: W, y: wavePts.last!.y))
+            }
+            waterPoly.addLine(to: CGPoint(x: W, y: H))
+            waterPoly.addLine(to: CGPoint(x: 0.0, y: H))
+            waterPoly.closeSubpath()
+
+            ctx.saveGState()
+            ctx.addPath(waterPoly)
+            ctx.clip()
+
+            // Deep underwater gradient: moonlit turquoise-blue just under the waves -> pitch-black abyss at bottom!
+            let uwGrad = CGGradient(
+                colorsSpace: colorSpace,
+                colors: [
+                    rgba(22, 82, 126, 0.56 * seaAlpha), // Just beneath the ocean surface waves
+                    rgba(9, 34, 62, 0.80 * seaAlpha),   // Mesopelagic twilight zone
+                    rgba(3, 11, 24, 0.95 * seaAlpha),   // Deep sea
+                    rgba(1, 3, 9, 0.99 * seaAlpha)      // Pitch-black seabed abyss
+                ] as CFArray,
+                locations: [0.0, 0.22, 0.55, 1.0]
+            )!
+            ctx.drawLinearGradient(uwGrad, start: CGPoint(x: W * 0.5, y: waveBaseY - 70), end: CGPoint(x: W * 0.5, y: H), options: [])
+
+            // Soft diagonal underwater light shafts filtering down from the wave surface
+            for k in 0..<5 {
+                let rayTopX = 280.0 + Double(k) * 335.0 + sin(t * 0.55 + Double(k)) * 28.0
+                let rayW = 90.0 + Double(k % 2) * 35.0
+                let rayPath = CGMutablePath()
+                rayPath.move(to: CGPoint(x: rayTopX - rayW * 0.4, y: waveBaseY - 70))
+                rayPath.addLine(to: CGPoint(x: rayTopX + rayW * 0.4, y: waveBaseY - 70))
+                rayPath.addLine(to: CGPoint(x: rayTopX + rayW * 1.35 + 45.0, y: waveBaseY + 340))
+                rayPath.addLine(to: CGPoint(x: rayTopX - rayW * 1.35 + 45.0, y: waveBaseY + 340))
+                rayPath.closeSubpath()
+
+                ctx.saveGState()
+                ctx.addPath(rayPath)
+                ctx.clip()
+                let rGrad = CGGradient(
+                    colorsSpace: colorSpace,
+                    colors: [
+                        rgba(125, 211, 252, 0.085 * seaAlpha),
+                        rgba(56, 189, 248, 0.0)
+                    ] as CFArray,
+                    locations: [0.0, 1.0]
+                )!
+                ctx.drawLinearGradient(rGrad, start: CGPoint(x: rayTopX, y: waveBaseY - 70), end: CGPoint(x: rayTopX + 45, y: waveBaseY + 340), options: [])
+                ctx.restoreGState()
+            }
+
+            // Secondary & tertiary depth wave ripples right beneath the main sea surface line (gives unmistakable 3D ocean surface feel!)
+            for (depthOff, phShift, op) in [(16.0, 1.1, 0.30), (34.0, 2.3, 0.16)] {
+                let subWave = CGMutablePath()
+                for s in stride(from: 0.0, through: W, by: 8.0) {
+                    let sy = waveBaseY + depthOff + seaSurfaceWaveOffsetY(x: s + phShift * 65.0, t: t * 0.92 + phShift) * 0.78
+                    if s == 0.0 { subWave.move(to: CGPoint(x: s, y: sy)) }
+                    else { subWave.addLine(to: CGPoint(x: s, y: sy)) }
+                }
+                ctx.setStrokeColor(rgba(165, 228, 255, op * seaAlpha))
+                ctx.setLineWidth(1.6)
+                ctx.addPath(subWave)
+                ctx.strokePath()
+            }
+
+            // Subtle drifting deep-sea marine snow specks (rising slightly as camera feels deep underwater)
+            for pIdx in 0..<28 {
+                let seedX = fmod(Double(pIdx * 173 + 41), W)
+                let baseDepth = 270.0 + fmod(Double(pIdx * 97), 720.0)
+                let pySnow = waveBaseY + 50.0 + fmod(baseDepth - t * (6.0 + Double(pIdx % 4) * 2.0) + 1400.0, 760.0)
+                let pxSnow = seedX + sin(t * 0.8 + Double(pIdx)) * 12.0
+                let rSnow = 1.2 + Double(pIdx % 3) * 0.6
+                ctx.setFillColor(rgba(186, 230, 253, 0.16 * seaAlpha))
+                ctx.fillEllipse(in: CGRect(x: pxSnow - rSnow, y: pySnow - rSnow, width: rSnow * 2, height: rSnow * 2))
+            }
+
+            ctx.restoreGState() // end underwater clip
+        }
+
+        // 2B. Draw the Main White Wave Line itself (pure white/cyan glow — never turns red!)
+        if wavePts.count >= 2 {
+            let mainWavePath = CGMutablePath()
+            mainWavePath.move(to: wavePts[0])
+            for pt in wavePts.dropFirst() { mainWavePath.addLine(to: pt) }
+
+            ctx.saveGState()
+            ctx.setStrokeColor(rgba(125, 211, 252, 0.34 * act3In * act3Out))
+            ctx.setLineWidth(CGFloat(lerp(11.0, 8.5, morph)))
+            ctx.setLineCap(.round)
+            ctx.setLineJoin(.round)
+            ctx.addPath(mainWavePath); ctx.strokePath()
+
+            ctx.setStrokeColor(rgba(245, 252, 255, 0.95 * act3In * act3Out))
+            ctx.setLineWidth(CGFloat(lerp(2.8, 3.2, morph)))
+            ctx.addPath(mainWavePath); ctx.strokePath()
+            ctx.restoreGState()
+        }
+
+        // 3. DEEP-SEA CRIMSON ENTITY RISES FROM THE BOTTOM & PULSES 3 TIMES WITH HEAVY SUB-BASS! (26.8s .. 35.4s)
+        if t >= ENTITY_RISE_START {
+            let entityFadeIn = clamp((t - ENTITY_RISE_START) / 0.9) * act3Out
+            // Rises slowly from deep below the bottom edge (y = 1045) up into the abyssal water column (y = 635)!
+            let riseProg = easeOutCubic(progress(t, ENTITY_RISE_START, 29.4))
+            let slowHover = progress(t, 29.4, 34.8) * 20.0
+            let px = W * 0.5
+            let py = lerp(1045.0, 635.0, riseProg) - slowHover
+
+            var pulseEnergy = 0.0
             for ptTime in ABYSS_PULSES {
                 if t >= ptTime {
                     let dt = t - ptTime
-                    let env = (dt < 0.14) ? easeOutCubic(dt / 0.14) : exp(-(dt - 0.14) * 1.65)
-                    coreE = max(coreE, env)
+                    let env = (dt < 0.16) ? easeOutCubic(dt / 0.16) : exp(-(dt - 0.16) * 1.45)
+                    pulseEnergy = max(pulseEnergy, env)
 
-                    let rProg = progress(dt, 0.0, 1.9)
-                    if rProg < 1.0 {
-                        let rr = 12.0 + easeOutCubic(rProg) * 250.0
-                        let ra = pow(1.0 - rProg, 1.45) * 0.56 * abyssIn
-                        ctx.saveGState()
-                        ctx.setStrokeColor(rgba(225, 38, 62, ra))
-                        ctx.setLineWidth(2.8)
-                        ctx.strokeEllipse(in: CGRect(x: px - rr, y: py - rr * 0.68, width: rr * 2, height: rr * 1.36))
-                        ctx.restoreGState()
+                    // Primary & Secondary Concentric Heavy Sub-Bass Acoustic Shockwaves!
+                    for (delay, maxR, baseAlpha, lw) in [(0.0, 360.0, 0.72, 3.4), (0.24, 270.0, 0.48, 2.2), (0.48, 190.0, 0.30, 1.5)] {
+                        let rDt = dt - delay
+                        if rDt >= 0.0 && rDt < 2.15 {
+                            let rProg = rDt / 2.15
+                            let rr = 14.0 + easeOutCubic(rProg) * maxR
+                            let ra = pow(1.0 - rProg, 1.35) * baseAlpha * entityFadeIn
+                            ctx.saveGState()
+                            ctx.setStrokeColor(rgba(239, 52, 76, ra))
+                            ctx.setLineWidth(CGFloat(lw))
+                            ctx.strokeEllipse(in: CGRect(x: px - rr, y: py - rr * 0.74, width: rr * 2, height: rr * 1.48))
+                            ctx.restoreGState()
+                        }
                     }
                 }
             }
 
-            let haloR = 38.0 + coreE * 165.0
+            // Standing low-frequency acoustic vibration aura around the rising crimson entity
+            let auraR = (52.0 + pulseEnergy * 195.0)
             ctx.saveGState()
             let redGlow = CGGradient(
                 colorsSpace: colorSpace,
                 colors: [
-                    rgba(255, 62, 82, 0.90 * coreE * abyssIn),
-                    rgba(215, 28, 52, 0.44 * coreE * abyssIn),
-                    rgba(120, 10, 24, 0.0)
+                    rgba(255, 68, 88, (0.42 + 0.52 * pulseEnergy) * entityFadeIn),
+                    rgba(220, 32, 58, (0.20 + 0.32 * pulseEnergy) * entityFadeIn),
+                    rgba(110, 8, 24, 0.0)
                 ] as CFArray,
-                locations: [0.0, 0.36, 1.0]
+                locations: [0.0, 0.38, 1.0]
             )!
             ctx.drawRadialGradient(redGlow, startCenter: CGPoint(x: px, y: py), startRadius: 0,
-                                   endCenter: CGPoint(x: px, y: py), endRadius: CGFloat(haloR), options: [])
+                                   endCenter: CGPoint(x: px, y: py), endRadius: CGFloat(auraR), options: [])
 
-            // Second pulse spreads horizontally into the burning sunset horizon of the Key Visual!
-            if t >= 27.05 {
-                let hSpread = easeInOutCubic(progress(t, 27.05, 28.5))
+            // Subtle vibrating low-frequency ring right around the core to convey heavy acoustic emission
+            let vibR = 22.0 + pulseEnergy * 26.0 + sin(t * 24.0) * (1.5 + 3.5 * pulseEnergy)
+            ctx.setStrokeColor(rgba(251, 113, 133, (0.28 + 0.55 * pulseEnergy) * entityFadeIn))
+            ctx.setLineWidth(2.0)
+            ctx.strokeEllipse(in: CGRect(x: px - vibR, y: py - vibR, width: vibR * 2, height: vibR * 2))
+
+            // On Pulse 3 (t >= 32.85s), spread crimson glow horizontally into the Key Visual's sunset horizon!
+            if t >= ABYSS_PULSES[2] {
+                let hSpread = easeInOutCubic(progress(t, ABYSS_PULSES[2] + 0.25, KV_START_TIME + 0.8))
                 ctx.saveGState()
                 ctx.translateBy(x: CGFloat(px), y: CGFloat(py))
-                ctx.scaleBy(x: 4.6, y: 0.85)
+                ctx.scaleBy(x: 4.8, y: 0.85)
                 let hGrad = CGGradient(
                     colorsSpace: colorSpace,
                     colors: [
-                        rgba(245, 78, 66, 0.52 * hSpread),
-                        rgba(190, 42, 68, 0.24 * hSpread),
+                        rgba(245, 78, 66, 0.54 * hSpread),
+                        rgba(190, 42, 68, 0.25 * hSpread),
                         rgba(60, 12, 32, 0.0)
                     ] as CFArray,
                     locations: [0.0, 0.45, 1.0]
@@ -1065,23 +1178,24 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
                 ctx.restoreGState()
             }
 
-            let dotR = 4.8 + coreE * 9.0
-            ctx.setFillColor(rgba(255, 200, 206, (0.38 + 0.62 * coreE) * abyssIn))
-            ctx.fillEllipse(in: CGRect(x: px - dotR * 0.55, y: py - dotR * 0.55, width: dotR * 1.1, height: dotR * 1.1))
-            ctx.setStrokeColor(rgba(244, 63, 94, (0.50 + 0.50 * coreE) * abyssIn))
-            ctx.setLineWidth(2.4)
+            // Glowing Crimson Core Point
+            let dotR = 6.5 + pulseEnergy * 10.5
+            ctx.setFillColor(rgba(255, 215, 220, (0.65 + 0.35 * pulseEnergy) * entityFadeIn))
+            ctx.fillEllipse(in: CGRect(x: px - dotR * 0.58, y: py - dotR * 0.58, width: dotR * 1.16, height: dotR * 1.16))
+            ctx.setStrokeColor(rgba(244, 63, 94, (0.75 + 0.25 * pulseEnergy) * entityFadeIn))
+            ctx.setLineWidth(2.8)
             ctx.strokeEllipse(in: CGRect(x: px - dotR, y: py - dotR, width: dotR * 2, height: dotR * 2))
             ctx.restoreGState()
         }
     }
 
     // =========================================================================
-    // ACT 4 (28.0s .. 40.0s): KEY VISUAL, SOUNDWAVE, TITLE & GENRE TAGLINE!
+    // ACT 4 (34.4s .. 46.0s): KEY VISUAL, SOUNDWAVE, TITLE & GENRE TAGLINE!
     // =========================================================================
-    if t >= 28.0 {
-        let kvFadeIn = easeInOutCubic(progress(t, 28.0, 29.8))
-        let tiltProg = easeInOutCubic(progress(t, 28.0, 33.2))
-        let gentleDrift = progress(t, 33.2, DURATION) * 14.0
+    if t >= KV_START_TIME {
+        let kvFadeIn = easeInOutCubic(progress(t, KV_START_TIME, KV_START_TIME + 1.8))
+        let tiltProg = easeInOutCubic(progress(t, KV_START_TIME, 39.4))
+        let gentleDrift = progress(t, 39.4, DURATION) * 14.0
         let cropY = lerp(940.0, 424.0, tiltProg) - gentleDrift
 
         let bgFullH = Double(KV_BG_IMAGE.height)
@@ -1091,9 +1205,8 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             alpha: kvFadeIn
         )
 
-        // Subtle dark bottom gradient below y=880 so the 1-line genre tagline reads with crystal clarity
-        if t >= 33.8 {
-            let botGradA = easeOutCubic(progress(t, 33.8, 35.2))
+        if t >= 39.8 {
+            let botGradA = easeOutCubic(progress(t, 39.8, 41.2))
             ctx.saveGState()
             let bGrad = CGGradient(
                 colorsSpace: colorSpace,
@@ -1107,10 +1220,10 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             ctx.restoreGState()
         }
 
-        // Animated White KV Soundwave across the twilight sky (31.4s .. 40.0s)
-        if t >= 31.4 {
-            let waveSweep = easeInOutCubic(progress(t, 31.4, 33.6))
-            let waveAlpha = clamp((t - 31.4) / 0.4) * kvFadeIn
+        // Animated White KV Soundwave across the twilight sky (37.4s .. 46.0s)
+        if t >= 37.4 {
+            let waveSweep = easeInOutCubic(progress(t, 37.4, 39.6))
+            let waveAlpha = clamp((t - 37.4) / 0.4) * kvFadeIn
             let xLeft = 120.0, xRight = W - 120.0, baseLineY = 318.0
 
             let totalSteps = 320
@@ -1121,7 +1234,7 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             for i in 0...maxStep {
                 let u = Double(i) / Double(totalSteps)
                 let xx = lerp(xLeft, xRight, u)
-                let liveBreath = (1.0 - progress(t, 33.4, 35.4)) * sin(u * 42.0 - t * 14.0) * 6.0
+                let liveBreath = (1.0 - progress(t, 39.4, 41.4)) * sin(u * 42.0 - t * 14.0) * 6.0
                 let yy = baseLineY + kvWaveformOffsetY(normU: u) + liveBreath * sin(u * Double.pi)
                 if i == 0 { wPath.move(to: CGPoint(x: xx, y: yy)) }
                 else { wPath.addLine(to: CGPoint(x: xx, y: yy)) }
@@ -1146,19 +1259,19 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             ctx.restoreGState()
         }
 
-        // Extracted Custom Calligraphy Title Logo: 『燃える海を渡る声』 (32.6s .. 40.0s)
-        if t >= 32.6 {
-            let logoProgress = easeOutCubic(progress(t, 32.6, 35.0))
+        // Extracted Custom Calligraphy Title Logo: 『燃える海を渡る声』 (38.6s .. 46.0s)
+        if t >= 38.6 {
+            let logoProgress = easeOutCubic(progress(t, 38.6, 41.0))
             let riseOffset = (1.0 - logoProgress) * 16.0
 
             let scaleLogo = 0.78
-            let logoW = Double(KV_LOGO_IMAGE.width) * scaleLogo   // 1091.2
-            let logoH = Double(KV_LOGO_IMAGE.height) * scaleLogo  // 519.5
+            let logoW = Double(KV_LOGO_IMAGE.width) * scaleLogo
+            let logoH = Double(KV_LOGO_IMAGE.height) * scaleLogo
             let logoX = (W - logoW) * 0.5
             let logoY = 56.0 + riseOffset
             let logoRect = CGRect(x: logoX, y: logoY, width: logoW, height: logoH)
 
-            let bloomBell = sin(progress(t, 32.6, 36.4) * Double.pi)
+            let bloomBell = sin(progress(t, 38.6, 42.4) * Double.pi)
             let bloomAlpha = (0.28 + 0.42 * bloomBell) * logoProgress
             drawImageTopDown(
                 ctx, KV_LOGO_IMAGE, rect: logoRect,
@@ -1174,15 +1287,14 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             )
         }
 
-        // 1-Line Genre Credit: 『体験型クトゥルフ × 海難救助LARP』 (34.4s .. 40.0s)
-        if t >= 34.4 {
-            let tagIn = easeOutCubic(progress(t, 34.4, 35.8))
+        // 1-Line Genre Credit: 『体験型クトゥルフ × 海難救助LARP』 (40.4s .. 46.0s)
+        if t >= 40.4 {
+            let tagIn = easeOutCubic(progress(t, 40.4, 41.8))
             let tagY = H - 86.0 + (1.0 - tagIn) * 8.0
             let tagText = "体験型クトゥルフ × 海難救助LARP"
             let tagFont = makeHeavyFont(size: 27)
             let m = measureText(tagText, font: tagFont, tracking: 3.5)
 
-            // Delicate horizontal flanking hairlines
             let halfTextW = Double(m.width) * 0.5
             let lineLen = 78.0 * tagIn
             ctx.saveGState()
@@ -1207,14 +1319,14 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
         }
     }
 
-    // Quick punchy 0.25s initial fade-in & smooth 1.3s final fade-out to black
+    // Smooth 0.25s initial fade-in & 1.4s final fade-out to black
     if t < 0.25 {
         ctx.saveGState()
         ctx.setFillColor(rgba(2, 5, 11, 1.0 - t / 0.25))
         ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
         ctx.restoreGState()
-    } else if t > 38.7 {
-        let outFade = easeInOutCubic(progress(t, 38.7, DURATION))
+    } else if t > 44.6 {
+        let outFade = easeInOutCubic(progress(t, 44.6, DURATION))
         ctx.saveGState()
         ctx.setFillColor(rgba(2, 3, 8, outFade))
         ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
@@ -1222,7 +1334,7 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
     }
 }
 
-// MARK: - Stereo 48kHz Soundscape & SFX Synthesizer
+// MARK: - Stereo 48kHz Soundscape & SFX Synthesizer (Clean, Zero Harsh Noise!)
 
 struct AudioRNG {
     var state: UInt64 = 0x9E3779B97F4A7C15
@@ -1238,11 +1350,15 @@ func synthesizeStereoAudio() -> [Float] {
     var rngL = AudioRNG(state: 31337)
     var rngR = AudioRNG(state: 73313)
 
+    // Surface ocean wave filter states
     var lpSurfL1 = 0.0, lpSurfL2 = 0.0
     var lpSurfR1 = 0.0, lpSurfR2 = 0.0
+
+    // Deep-sea muffled underwater hydrophone filter states (very low cutoff ~110Hz)
+    var lpDeepL1 = 0.0, lpDeepL2 = 0.0
+    var lpDeepR1 = 0.0, lpDeepR2 = 0.0
     var lpRumbleL = 0.0, lpRumbleR = 0.0
 
-    var blackoutSweepPhase = 0.0
     var linkCarrierPhase = 0.0
 
     for i in 0..<TOTAL_AUDIO_FRAMES {
@@ -1253,79 +1369,85 @@ func synthesizeStereoAudio() -> [Float] {
         var outL = 0.0
         var outR = 0.0
 
-        // 1. Stormy Ocean Surf & Wind Bed (0..24.8s & 28..40s)
-        let swell = 0.5 + 0.5 * sin(t * 1.15)
-        let cutoff = (t < 18.2) ? (0.014 + 0.020 * swell) : (0.012 + 0.016 * (0.5 + 0.5 * sin(t * 0.75)))
-        lpSurfL1 += cutoff * (wL - lpSurfL1)
-        lpSurfL2 += cutoff * (lpSurfL1 - lpSurfL2)
-        lpSurfR1 += cutoff * (wR - lpSurfR1)
-        lpSurfR2 += cutoff * (lpSurfR1 - lpSurfR2)
+        // 1. Surface Ocean Waves (0..24.4s & 34.4..46.0s)
+        let swell = 0.5 + 0.5 * sin(t * 1.10)
+        let surfCutoff = (t < 18.2) ? (0.014 + 0.018 * swell) : (0.012 + 0.015 * (0.5 + 0.5 * sin(t * 0.75)))
+        lpSurfL1 += surfCutoff * (wL - lpSurfL1)
+        lpSurfL2 += surfCutoff * (lpSurfL1 - lpSurfL2)
+        lpSurfR1 += surfCutoff * (wR - lpSurfR1)
+        lpSurfR2 += surfCutoff * (lpSurfR1 - lpSurfR2)
 
+        let submerge = easeInOutCubic(progress(t, MORPH_START_TIME, MORPH_END_TIME))
         var surfGain = 0.0
         if t < 18.2 {
-            let base = (t < BLACKOUT_TIME) ? 0.125 : 0.095
+            let base = (t < BLACKOUT_TIME) ? 0.115 : 0.088
             surfGain = base * clamp(t / 0.25)
-        } else if t < GLITCH_TIME {
-            surfGain = 0.045
-        } else if t >= 28.0 {
-            let duskIn = easeInOutCubic(progress(t, 28.0, 31.0))
-            let duskOut = 1.0 - easeInOutCubic(progress(t, 38.4, DURATION))
+        } else if t < MORPH_END_TIME {
+            surfGain = 0.045 * (1.0 - submerge)
+        } else if t >= KV_START_TIME {
+            let duskIn = easeInOutCubic(progress(t, KV_START_TIME, KV_START_TIME + 2.8))
+            let duskOut = 1.0 - easeInOutCubic(progress(t, 44.3, DURATION))
             surfGain = 0.088 * duskIn * duskOut
         }
         outL += lpSurfL2 * surfGain
         outR += lpSurfR2 * surfGain
 
-        // 2. Act 1 Urgent SOS Marine Radio Beep & Abrupt Power Blackout (0.18s .. 6.4s)
+        // 2. Deep-Sea Underwater Ambience ("深海の音": muffled deep underwater current + hydrophone resonance, 24.3s .. 35.6s)
+        if t >= MORPH_START_TIME && t < KV_START_TIME + 1.4 {
+            let deepIn = submerge
+            let deepOut = 1.0 - easeInOutCubic(progress(t, KV_START_TIME, KV_START_TIME + 1.4))
+            let deepEnv = deepIn * deepOut
+
+            // Muffled underwater current (< 130Hz warm low-passed water movement)
+            let uwCut = 0.0032 + 0.0012 * sin(t * 0.9)
+            lpDeepL1 += uwCut * (wL - lpDeepL1)
+            lpDeepL2 += uwCut * (lpDeepL1 - lpDeepL2)
+            lpDeepR1 += uwCut * (wR - lpDeepR1)
+            lpDeepR2 += uwCut * (lpDeepR1 - lpDeepR2)
+
+            // Gentle cavernous deep-ocean pressure resonance (55Hz + 82.4Hz subtle underwater bed)
+            let abyssDrone = (sin(2.0 * Double.pi * 55.0 * t) * 0.60
+                            + sin(2.0 * Double.pi * 82.41 * t) * 0.40 * (0.6 + 0.4 * sin(t * 0.7))) * 0.075
+            outL += (lpDeepL2 * 0.22 + abyssDrone) * deepEnv
+            outR += (lpDeepR2 * 0.22 + abyssDrone) * deepEnv
+        }
+
+        // 3. Act 1 SOS Marine Beep (ends cleanly at BLACKOUT_TIME with ZERO pop/static!)
         if t < BLACKOUT_TIME {
-            let hiss = (lpSurfL1 - lpSurfL2) * 0.025
-            outL += hiss; outR += hiss
             for (a, b) in SOS_INTERVALS {
                 if t >= a && t <= b {
-                    let envIn = clamp((t - a) / 0.006)
-                    let envOut = (b >= BLACKOUT_TIME - 0.001) ? 1.0 : clamp((b - t) / 0.008)
+                    let envIn = clamp((t - a) / 0.008)
+                    let envOut = clamp((b - t) / 0.012) // Smooth click-free fade-out even on final cut!
                     let dt = t - a
-                    let beep = sin(2.0 * Double.pi * 880.0 * dt) * 0.82 + sin(2.0 * Double.pi * 1760.0 * dt) * 0.18
-                    let sig = beep * 0.175 * envIn * envOut
+                    let beep = sin(2.0 * Double.pi * 880.0 * dt) * 0.84 + sin(2.0 * Double.pi * 1760.0 * dt) * 0.16
+                    let sig = beep * 0.165 * envIn * envOut
                     outL += sig * 0.94
                     outR += sig * 1.00
                 }
             }
         }
-        if t >= BLACKOUT_TIME && t < BLACKOUT_TIME + 0.55 {
-            let dt = t - BLACKOUT_TIME
-            if dt < 0.18 {
-                let dropFreq = lerp(440.0, 46.0, easeOutCubic(dt / 0.18))
-                blackoutSweepPhase += 2.0 * Double.pi * dropFreq / SAMPLE_RATE
-                let pop = sin(blackoutSweepPhase) * (1.0 - dt / 0.18) * 0.26
-                outL += pop; outR += pop
-            }
-            let stEnv = (dt < 0.05) ? 0.24 : (0.13 * exp(-(dt - 0.05) * 8.5))
-            outL += wL * stEnv
-            outR += wR * stEnv
-        }
 
-        // 3. Act 2 Sleek Map Telemetry Chime & Deep Tension Drone (9.3s .. 18.0s)
+        // 4. Act 2 Sleek Map Telemetry Chime & Deep Tension Drone (9.2s .. 18.2s)
         if t >= 9.2 && t < 18.3 {
             for (pTime, freq, pan) in [(9.45, 587.33, -0.2), (10.65, 880.0, -0.1), (11.55, 659.25, +0.2)] {
                 let dt = t - pTime
                 if dt >= 0 && dt < 1.1 {
-                    let tone = sin(2.0 * Double.pi * freq * dt) * clamp(dt / 0.01) * exp(-dt * 4.5) * 0.095
+                    let tone = sin(2.0 * Double.pi * freq * dt) * clamp(dt / 0.01) * exp(-dt * 4.5) * 0.092
                     outL += tone * (0.5 - 0.35 * pan)
                     outR += tone * (0.5 + 0.35 * pan)
                 }
             }
-            // Subtle suspenseful low D2 drone
             let dEnv = min(progress(t, 9.3, 10.4), 1.0 - progress(t, 17.4, 18.2))
-            let drone = (sin(2.0 * Double.pi * 73.42 * t) * 0.65 + sin(2.0 * Double.pi * 110.0 * t) * 0.35) * 0.065 * dEnv
+            let drone = (sin(2.0 * Double.pi * 73.42 * t) * 0.65 + sin(2.0 * Double.pi * 110.0 * t) * 0.35) * 0.062 * dEnv
             outL += drone; outR += drone
         }
 
-        // 4. Act 3 Voice Link Connection (18.2s .. 24.85s) -> Glitch Cut (24.85s) -> Abyssal Sub-Bass Booms (25.55s, 27.05s)
-        if t >= 18.2 && t < GLITCH_TIME {
+        // 5. Act 3A Voice Link Connection (18.2s .. 25.0s, smooth fade into underwater sound, ZERO harsh noise!)
+        if t >= 18.2 && t < MORPH_END_TIME {
             for (pTime, freq, pan) in [(18.35, 659.25, -0.35), (18.60, 880.0, +0.35), (19.75, 1046.50, 0.0)] {
                 let dt = t - pTime
                 if dt >= 0 && dt < 0.85 {
-                    let ping = sin(2.0 * Double.pi * freq * dt) * clamp(dt / 0.008) * exp(-dt * 5.8) * 0.105
+                    let ping = sin(2.0 * Double.pi * freq * dt) * clamp(dt / 0.008) * exp(-dt * 5.8) * 0.10
                     outL += ping * (0.5 - 0.4 * pan)
                     outR += ping * (0.5 + 0.4 * pan)
                 }
@@ -1335,57 +1457,50 @@ func synthesizeStereoAudio() -> [Float] {
                 let env = sin(progress(t, 18.5, 20.1) * Double.pi)
                 let f = lerp(293.66, 587.33, easeInOutCubic(u))
                 linkCarrierPhase += 2.0 * Double.pi * f / SAMPLE_RATE
-                let sh = (sin(linkCarrierPhase) * 0.65 + sin(linkCarrierPhase * 1.5) * 0.35) * env * 0.08
+                let sh = (sin(linkCarrierPhase) * 0.65 + sin(linkCarrierPhase * 1.5) * 0.35) * env * 0.075
                 outL += sh; outR += sh
             }
-            let holdEnv = progress(t, 19.2, 20.0)
-            let hum = (sin(2.0 * Double.pi * 146.83 * t) * 0.5 + sin(2.0 * Double.pi * 220.0 * t) * 0.35 + sin(2.0 * Double.pi * 293.66 * t) * 0.15) * 0.055 * holdEnv
+            let holdEnv = progress(t, 19.2, 20.0) * (1.0 - submerge)
+            let hum = (sin(2.0 * Double.pi * 146.83 * t) * 0.5 + sin(2.0 * Double.pi * 220.0 * t) * 0.35 + sin(2.0 * Double.pi * 293.66 * t) * 0.15) * 0.052 * holdEnv
             outL += hum; outR += hum
         }
 
-        // Waveform Glitch Burst at t = 24.85s ("ザザッ！")
-        if t >= GLITCH_TIME - 0.15 && t < GLITCH_TIME + 0.25 {
-            let gEnv = sin(progress(t, GLITCH_TIME - 0.15, GLITCH_TIME + 0.25) * Double.pi)
-            let buzz = sin(2.0 * Double.pi * 92.0 * t) * 0.12
-            outL += (wL * 0.18 + buzz) * gEnv
-            outR += (wR * 0.18 + buzz) * gEnv
-        }
-
-        // Deep-Sea Red Dot Sub-Bass Throbs (25.55s, 27.05s)
-        if t >= 25.3 && t < 30.2 {
-            lpRumbleL += 0.0045 * (wL - lpRumbleL)
-            lpRumbleR += 0.0045 * (wR - lpRumbleR)
+        // 6. Act 3C Deep-Sea Entity Rising & 3 Heavy Sub-Bass Throbs (28.45s, 30.65s, 32.85s)
+        if t >= 27.8 && t < 36.4 {
+            lpRumbleL += 0.0040 * (wL - lpRumbleL)
+            lpRumbleR += 0.0040 * (wR - lpRumbleR)
             var subTotal = 0.0
             var rEnv = 0.0
             for (idx, ptTime) in ABYSS_PULSES.enumerated() {
                 let dt = t - ptTime
-                if dt >= 0.0 && dt < 2.5 {
-                    let env = clamp(dt / 0.04) * exp(-dt * 1.55) * (1.0 + Double(idx) * 0.16)
-                    let f0 = 36.0 + 11.0 * exp(-dt * 7.5)
+                if dt >= 0.0 && dt < 2.35 {
+                    let env = clamp(dt / 0.045) * exp(-dt * 1.48) * (0.94 + Double(idx) * 0.12)
+                    // Deep visceral underwater sub-bass throb (35Hz + 52.5Hz + 70Hz + 105Hz warm harmonics)
+                    let f0 = 35.0 + 10.0 * exp(-dt * 6.8)
                     let subWave = sin(2.0 * Double.pi * f0 * dt) * 0.56
-                                + sin(2.0 * Double.pi * (f0 * 1.5) * dt) * 0.22
-                                + sin(2.0 * Double.pi * (f0 * 2.0) * dt) * 0.28
-                                + sin(2.0 * Double.pi * (f0 * 3.0) * dt) * 0.11 * exp(-dt * 2.4)
-                    subTotal += tanh(subWave * 1.5) * env * 0.40
+                                + sin(2.0 * Double.pi * (f0 * 1.5) * dt) * 0.24
+                                + sin(2.0 * Double.pi * (f0 * 2.0) * dt) * 0.30
+                                + sin(2.0 * Double.pi * (f0 * 3.0) * dt) * 0.12 * exp(-dt * 2.2)
+                    subTotal += tanh(subWave * 1.55) * env * 0.42
                     rEnv = max(rEnv, env)
                 }
             }
-            outL += subTotal + lpRumbleL * rEnv * 0.28
-            outR += subTotal + lpRumbleR * rEnv * 0.28
+            outL += subTotal + lpRumbleL * rEnv * 0.26
+            outR += subTotal + lpRumbleR * rEnv * 0.26
         }
 
-        // 5. Act 4 Key Visual Soundwave Shimmer & Cinematic Title Chord (31.2s .. 40.0s)
-        if t >= 31.2 {
-            if t >= 31.4 && t <= 34.0 {
-                let wEnv = sin(progress(t, 31.4, 34.0) * Double.pi)
-                let pan = lerp(-0.45, +0.45, progress(t, 31.4, 33.6))
-                let bell = (sin(2.0 * Double.pi * 1174.66 * t) * 0.55 + sin(2.0 * Double.pi * 1760.0 * t) * 0.45) * 0.044 * wEnv
+        // 7. Act 4 Key Visual Soundwave Shimmer & Cinematic Title Chord (37.2s .. 46.0s)
+        if t >= 37.2 {
+            if t >= 37.4 && t <= 40.0 {
+                let wEnv = sin(progress(t, 37.4, 40.0) * Double.pi)
+                let pan = lerp(-0.45, +0.45, progress(t, 37.4, 39.6))
+                let bell = (sin(2.0 * Double.pi * 1174.66 * t) * 0.55 + sin(2.0 * Double.pi * 1760.0 * t) * 0.45) * 0.042 * wEnv
                 outL += bell * (0.5 - 0.5 * pan)
                 outR += bell * (0.5 + 0.5 * pan)
             }
-            if t >= 32.3 {
-                let padIn = easeInOutCubic(progress(t, 32.3, 34.8))
-                let padOut = 1.0 - easeInOutCubic(progress(t, 38.0, DURATION))
+            if t >= 38.3 {
+                let padIn = easeInOutCubic(progress(t, 38.3, 40.8))
+                let padOut = 1.0 - easeInOutCubic(progress(t, 44.0, DURATION))
                 let padEnv = padIn * padOut
                 let slowChorus = sin(t * 1.5) * 0.0018
                 let cL = sin(2.0 * Double.pi * 73.42 * t) * 0.28
@@ -1494,7 +1609,7 @@ func encodeMP4(to outputURL: URL) throws {
         AVVideoWidthKey: Int(W),
         AVVideoHeightKey: Int(H),
         AVVideoCompressionPropertiesKey: [
-            AVVideoAverageBitRateKey: 1_550_000,
+            AVVideoAverageBitRateKey: 1_350_000,
             AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
             AVVideoMaxKeyFrameIntervalKey: 30
         ]
@@ -1541,7 +1656,7 @@ func encodeMP4(to outputURL: URL) throws {
     writer.add(videoInput)
     writer.add(audioInput)
 
-    print("Synthesizing 40s stereo soundscape & SFX ...")
+    print("Synthesizing 46s stereo soundscape & SFX ...")
     fflush(stdout)
     let stereoSamples = synthesizeStereoAudio()
 
@@ -1560,7 +1675,6 @@ func encodeMP4(to outputURL: URL) throws {
     var audioMarkedDone = false
     var idleCycles = 0
 
-    // Deadlock-free muxer loop: always feeds whichever input is ready (preferring earlier PTS only when BOTH are ready!)
     while !videoMarkedDone || !audioMarkedDone {
         if writer.status == .failed {
             throw writer.error ?? NSError(domain: "TeaserGen", code: 20)
@@ -1570,7 +1684,7 @@ func encodeMP4(to outputURL: URL) throws {
 
         if !vReady && !aReady {
             idleCycles += 1
-            if idleCycles > 2000 { // > 10s stalled safety guard
+            if idleCycles > 2000 {
                 throw writer.error ?? NSError(domain: "TeaserGen", code: 21, userInfo: [NSLocalizedDescriptionKey: "Muxer timed out waiting for input readiness"])
             }
             Thread.sleep(forTimeInterval: 0.005)
@@ -1658,13 +1772,13 @@ if let idx = args.firstIndex(of: "--preview-frames"), idx + 1 < args.count {
     let (ctx, rawData, _) = createBitmapContext()
     defer { rawData.deallocate() }
 
-    let sampleTimes: [Double] = [2.6, 7.2, 14.0, 22.0, 27.3, 36.5]
+    let sampleTimes: [Double] = [7.2, 14.0, 25.4, 27.6, 29.0, 31.1, 42.5]
     for (i, t) in sampleTimes.enumerated() {
         autoreleasepool {
             ctx.saveGState()
             renderFrame(ctx, time: t)
             ctx.restoreGState()
-            let out = dirURL.appendingPathComponent(String(format: "teaser_%02d_t%.1fs.png", i + 1, t))
+            let out = dirURL.appendingPathComponent(String(format: "v2_teaser_%02d_t%.1fs.png", i + 1, t))
             try? savePNG(ctx, to: out)
             print("Saved preview: \(out.path)")
         }
@@ -1676,7 +1790,7 @@ if let idx = args.firstIndex(of: "--preview-frames"), idx + 1 < args.count {
     } else {
         outPath = "assets/scenarios/project-deep-sea/releases/videos/burning_sea_sns_teaser.mp4"
     }
-    print("Encoding 40s SNS Teaser MP4 (1920x1080 30fps + 48kHz stereo audio) to \(outPath) ...")
+    print("Encoding 46s SNS Teaser MP4 (1920x1080 30fps + 48kHz stereo audio) to \(outPath) ...")
     fflush(stdout)
     try encodeMP4(to: URL(fileURLWithPath: outPath))
     print("Done: \(outPath)")
