@@ -42,7 +42,7 @@ export function ScenarioMaterialLibrary() {
       .catch((error) => { if (error.name !== 'AbortError') setPreviewText('プレビューを取得できませんでした。別画面で参照するか、ダウンロードして確認してください。'); });
     return () => controller.abort();
   }, [selected]);
-  return <section className="flex h-full flex-col overflow-hidden bg-slate-950 p-5 text-slate-100" aria-label="作品資料ファイル一覧">
+  return <section className="flex h-full flex-col overflow-hidden bg-slate-950 p-5 pb-16 text-slate-100" aria-label="作品資料ファイル一覧">
     <h2 className="text-lg font-bold">作品資料ファイル一覧</h2>
     <p className="my-2 text-sm text-slate-300">現行の配布物・編集原本・比較用保管資料をすべて確認できます。比較用資料は現行版とは限りません。</p>
     {recovery && <button className="mb-3 w-fit rounded border border-slate-500 p-2 text-sm" onClick={() => downloadTextFile('previous-builtin-data.json', recovery)}>旧ブラウザー保存データを書き出す</button>}
@@ -53,7 +53,7 @@ export function ScenarioMaterialLibrary() {
       <span role="status" className="text-sm">{files.length}件</span>
     </div>
     <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
-      <ul className="space-y-2 overflow-auto" aria-label="資料一覧">
+      <ul className="space-y-2 overflow-auto pb-20" aria-label="資料一覧">
         {files.map((file) => <li key={file.id} data-material-path={file.path} className="rounded-lg border border-slate-700 bg-slate-900 p-3">
           <div className="text-xs text-cyan-300">{kinds[file.kind]} · {file.format.toUpperCase()}</div>
           <h3 className="my-1 font-semibold">{file.title}</h3>
