@@ -9,8 +9,8 @@
       "format": "md",
       "participantApp": false,
       "legacyUrl": null,
-      "bytes": 1900,
-      "sha256": "bc9fd216dee2b3d23f381094268cbef71843311584715a30c2c7915de43062eb"
+      "bytes": 2129,
+      "sha256": "643697a2f868e614a345aa37c66762330c969da95d9b11892cfb56417e1d9f9b"
     },
     {
       "id": "material-02",
@@ -453,6 +453,17 @@
       "sha256": "395f4ae8ee45ac8960036456fab82fb6fa53d6b371fd1b2a446f7052471a5dab"
     },
     {
+      "id": "material-56",
+      "path": "releases/videos/burning_sea_sns_teaser_talk_attraction.mp4",
+      "title": "SNS告知用ティザー動画：『燃える海を渡る声』（体験型クトゥルフ × 海難救助トーク・アトラクション）",
+      "kind": "release",
+      "format": "mp4",
+      "participantApp": false,
+      "legacyUrl": null,
+      "bytes": 37932463,
+      "sha256": "97f97703e1ec06ced9b8601e6f26a87bf5cc55bddc9a1a147246a076c695058d"
+    },
+    {
       "id": "material-35",
       "path": "releases/videos/ogasawara_geography_intro.mp4",
       "title": "オープニング地理紹介動画：小笠原諸島の位置と距離",
@@ -519,7 +530,7 @@
       "sha256": "1ea31fb8b4178b58cead00e0e5fb3484369f8c7f3bf48d8f16113a5549ffafae"
     },
     {
-      "id": "material-54",
+      "id": "material-55",
       "path": "releases/apps/whale-sonar-offline.html",
       "title": "クジラ音響解読・発信端末（オフライン専用単体HTML版・GMバックアップ用）",
       "kind": "release",

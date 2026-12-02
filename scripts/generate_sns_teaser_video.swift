@@ -18,6 +18,14 @@ let TOTAL_FRAMES: Int = Int(DURATION * Double(FPS)) // 1,380 frames
 let SAMPLE_RATE: Double = 48_000.0
 let TOTAL_AUDIO_FRAMES: Int = Int(DURATION * SAMPLE_RATE)
 
+let GENRE_TAGLINE: String = {
+    let cli = CommandLine.arguments
+    if let idx = cli.firstIndex(of: "--tagline"), idx + 1 < cli.count {
+        return cli[idx + 1]
+    }
+    return "体験型クトゥルフ × 海難救助LARP"
+}()
+
 func clamp(_ x: Double, _ a: Double = 0.0, _ b: Double = 1.0) -> Double {
     return min(max(x, a), b)
 }
@@ -1274,16 +1282,26 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             )
         }
 
-        // Bold Enlarged 1-Line Genre Credit: 『体験型クトゥルフ × 海難救助LARP』 (40.4s .. 46.0s)
+        // Bold Enlarged 1-Line Genre Credit (configurable via --tagline, e.g. LARP版 or トーク・アトラクション版)
         if t >= 40.4 {
             let tagIn = easeOutCubic(progress(t, 40.4, 41.8))
             let tagY = H - 108.0 + (1.0 - tagIn) * 10.0
-            let tagText = "体験型クトゥルフ × 海難救助LARP"
-            let tagFont = makeHeavyFont(size: 52)
-            let m = measureText(tagText, font: tagFont, tracking: 3.0)
+            let tagText = GENRE_TAGLINE
+            var fontSize = 52.0
+            var tracking = 3.0
+            var tagFont = makeHeavyFont(size: fontSize)
+            var m = measureText(tagText, font: tagFont, tracking: tracking)
+            if Double(m.width) > 1340.0 {
+                let ratio = 1340.0 / Double(m.width)
+                fontSize = max(36.0, floor(fontSize * ratio))
+                tracking = max(1.5, tracking * ratio)
+                tagFont = makeHeavyFont(size: fontSize)
+                m = measureText(tagText, font: tagFont, tracking: tracking)
+            }
 
             let halfTextW = Double(m.width) * 0.5
-            let lineLen = 84.0 * tagIn
+            let maxAvailSide = max(36.0, W * 0.5 - halfTextW - 110.0)
+            let lineLen = min(84.0, maxAvailSide) * tagIn
             ctx.saveGState()
             ctx.setStrokeColor(rgba(255, 238, 245, 0.82 * tagIn))
             ctx.setLineWidth(2.4)
@@ -1299,7 +1317,7 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
                 x: W * 0.5, y: tagY,
                 font: tagFont,
                 color: rgba(255, 250, 253, 0.99 * tagIn),
-                align: .center, tracking: 3.0,
+                align: .center, tracking: tracking,
                 shadowColor: rgba(6, 3, 14, 0.95 * tagIn),
                 shadowBlur: 18.0, shadowOffsetY: 4.0
             )

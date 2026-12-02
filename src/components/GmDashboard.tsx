@@ -340,6 +340,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
   const [isFlowchartModalOpen, setIsFlowchartModalOpen] = useState(false);
   const [isGeoIntroVideoOpen, setIsGeoIntroVideoOpen] = useState(false);
   const [isSnsTeaserVideoOpen, setIsSnsTeaserVideoOpen] = useState(false);
+  const [snsTeaserVariant, setSnsTeaserVariant] = useState<"larp" | "talk_attraction">("larp");
   const [isDay7SonarVideoOpen, setIsDay7SonarVideoOpen] = useState(false);
   // Day 1 漂流予測の失敗回数（0: 1発成功［証言2個］, 1: 1回失敗➔2回目成功［証言1個・1個Day2以降へ］, 2: 2回失敗➔自動成功［証言0個・2個ともDay2以降へ］）
   const [day1FailureCount, setDay1FailureCount] = useProjectProgress<0 | 1 | 2>(project.id, "gm.day1FailureCount", 0);
@@ -3848,7 +3849,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
         </div>
       )}
 
-      {/* SNS告知・募集用ティザー動画モーダル */}
+      {/* SNS告知・募集用ティザー動画モーダル（LARP版 ／ トーク・アトラクション版 切替・個別保存対応） */}
       {isSnsTeaserVideoOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
@@ -3865,10 +3866,12 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                 </div>
                 <div>
                   <h3 className="font-bold text-sm text-white">
-                    SNS告知用ティザー動画：『燃える海を渡る声』（体験型クトゥルフ × 海難救助LARP）
+                    {snsTeaserVariant === "larp"
+                      ? "SNS告知用ティザー動画：『燃える海を渡る声』（体験型クトゥルフ × 海難救助LARP）"
+                      : "SNS告知用ティザー動画：『燃える海を渡る声』（体験型クトゥルフ × 海難救助トーク・アトラクション）"}
                   </h3>
                   <p className="text-[11px] text-slate-300">
-                    ネタバレなしで作品の世界観・1,000kmの距離感・音声通信の緊迫感を伝えるSNS投稿用ティザー映像（効果音・環境音付き）です。
+                    末尾クレジットの異なる2バージョンを切替プレビュー・個別にMP4保存できます（効果音・環境音付き）。
                   </p>
                 </div>
               </div>
@@ -3879,7 +3882,15 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                   className="flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 text-xs font-bold text-white shadow transition"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  MP4保存
+                  LARP版をMP4保存
+                </a>
+                <a
+                  href={scenarioAssetUrl("releases/videos/burning_sea_sns_teaser_talk_attraction.mp4")}
+                  download="burning_sea_sns_teaser_talk_attraction.mp4"
+                  className="flex items-center gap-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 px-3 py-1.5 text-xs font-bold text-white shadow transition"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  トーク・アトラクション版をMP4保存
                 </a>
                 <button
                   type="button"
@@ -3891,13 +3902,44 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
               </div>
             </div>
 
-            <div className="mt-4 flex-1 overflow-y-auto">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-slate-400">プレビュー切替：</span>
+              <button
+                type="button"
+                onClick={() => setSnsTeaserVariant("larp")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition border ${
+                  snsTeaserVariant === "larp"
+                    ? "bg-indigo-600 border-indigo-400 text-white shadow"
+                    : "bg-slate-900 border-slate-700 text-slate-300 hover:text-white"
+                }`}
+              >
+                ① 海難救助LARP 版
+              </button>
+              <button
+                type="button"
+                onClick={() => setSnsTeaserVariant("talk_attraction")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition border ${
+                  snsTeaserVariant === "talk_attraction"
+                    ? "bg-violet-600 border-violet-400 text-white shadow"
+                    : "bg-slate-900 border-slate-700 text-slate-300 hover:text-white"
+                }`}
+              >
+                ② 海難救助トーク・アトラクション 版
+              </button>
+            </div>
+
+            <div className="mt-3 flex-1 overflow-y-auto">
               <video
+                key={snsTeaserVariant}
                 controls
                 autoPlay
                 preload="auto"
                 aria-label="SNS告知用ティザー動画：『燃える海を渡る声』"
-                src={scenarioAssetUrl("releases/videos/burning_sea_sns_teaser.mp4")}
+                src={scenarioAssetUrl(
+                  snsTeaserVariant === "larp"
+                    ? "releases/videos/burning_sea_sns_teaser.mp4"
+                    : "releases/videos/burning_sea_sns_teaser_talk_attraction.mp4"
+                )}
                 className="w-full rounded-xl border border-slate-800 bg-slate-900 shadow-lg"
               />
             </div>

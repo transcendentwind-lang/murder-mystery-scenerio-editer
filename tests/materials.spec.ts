@@ -111,6 +111,10 @@ test('GM進行画面からオープニング地理紹介動画と駿河湾ソナ
   const teaserVideo = page.locator('video[aria-label="SNS告知用ティザー動画：『燃える海を渡る声』"]');
   await expect(teaserVideo).toBeVisible();
   await expect(teaserVideo).toHaveAttribute('src', scenarioAssetUrl('releases/videos/burning_sea_sns_teaser.mp4'));
+  await expect(page.getByRole('link', { name: 'LARP版をMP4保存' })).toHaveAttribute('href', scenarioAssetUrl('releases/videos/burning_sea_sns_teaser.mp4'));
+  await expect(page.getByRole('link', { name: 'トーク・アトラクション版をMP4保存' })).toHaveAttribute('href', scenarioAssetUrl('releases/videos/burning_sea_sns_teaser_talk_attraction.mp4'));
+  await page.getByRole('button', { name: '② 海難救助トーク・アトラクション 版' }).click();
+  await expect(teaserVideo).toHaveAttribute('src', scenarioAssetUrl('releases/videos/burning_sea_sns_teaser_talk_attraction.mp4'));
   await page.keyboard.press('Escape');
   await expect(teaserVideo).toHaveCount(0);
 
