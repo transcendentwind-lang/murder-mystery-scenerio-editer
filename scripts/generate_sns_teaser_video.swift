@@ -223,7 +223,7 @@ let kyushuSilhouette = smoothCoastline(kyushuLandRaw, iterations: 1)
 
 
 let izuOgasawaraChain: [(String, Double, Double, Bool)] = [
-    ("伊豆大島", 34.73, 139.40, true),
+    ("伊豆大島", 34.73, 139.40, false),
     ("三宅島", 34.08, 139.52, false),
     ("八丈島", 33.11, 139.80, true),
     ("青ヶ島", 32.45, 139.76, false),
@@ -274,7 +274,7 @@ func loadAerialVideoFramesJPEG(at path: String) throws -> [Data] {
         autoreleasepool {
             if let pb = CMSampleBufferGetImageBuffer(sbuf) {
                 let ciImg = CIImage(cvPixelBuffer: pb)
-                if let jpegData = ciContext.jpegRepresentation(of: ciImg, colorSpace: colorSpace, options: [kCGImageDestinationLossyCompressionQuality as CIImageRepresentationOption: 0.88]) {
+                if let jpegData = ciContext.jpegRepresentation(of: ciImg, colorSpace: colorSpace, options: [kCGImageDestinationLossyCompressionQuality as CIImageRepresentationOption: 0.98]) {
                     frames.append(jpegData)
                 }
             }
@@ -483,15 +483,6 @@ func drawAerialBackground(_ ctx: CGContext, exactFramePos: Double, zoom: Double,
         endCenter: CGPoint(x: W * 0.5, y: H * 0.5), endRadius: CGFloat(W * 0.62),
         options: [.drawsAfterEndLocation]
     )
-
-    // Subtle horizontal surveillance monitor scanlines
-    ctx.setStrokeColor(rgba(120, 200, 240, 0.035))
-    ctx.setLineWidth(1.0)
-    for y in stride(from: 2.0, through: H, by: 4.0) {
-        ctx.move(to: CGPoint(x: 0, y: y))
-        ctx.addLine(to: CGPoint(x: W, y: y))
-    }
-    ctx.strokePath()
     ctx.restoreGState()
 }
 
@@ -501,10 +492,10 @@ func drawSurveillanceHUD(_ ctx: CGContext, time t: Double, alpha: Double, alertM
     let hudCol = alertMode ? rgba(248, 113, 113, 0.72 * alpha) : rgba(103, 232, 249, 0.58 * alpha)
 
     // Viewfinder corner brackets
-    let m = 42.0, L = 32.0
+    let m = 42.0, L = 36.0
     ctx.saveGState()
     ctx.setStrokeColor(hudCol)
-    ctx.setLineWidth(2.2)
+    ctx.setLineWidth(2.6)
     // TL
     ctx.move(to: CGPoint(x: m, y: m + L)); ctx.addLine(to: CGPoint(x: m, y: m)); ctx.addLine(to: CGPoint(x: m + L, y: m))
     // TR
@@ -516,19 +507,19 @@ func drawSurveillanceHUD(_ ctx: CGContext, time t: Double, alpha: Double, alertM
     ctx.strokePath()
     ctx.restoreGState()
 
-    // Top-left system header
+    // Top-left system header (enlarged for mobile SNS readability)
     drawText(
         ctx, "JAPAN COAST GUARD // WIDE-AREA OCEAN MONITOR",
-        x: m + 18, y: m + 20,
-        font: makeMonoFont(size: 13.5, bold: true),
-        color: rgba(148, 212, 242, 0.80 * alpha),
+        x: m + 20, y: m + 22,
+        font: makeMonoFont(size: 16.5, bold: true),
+        color: rgba(148, 212, 242, 0.84 * alpha),
         align: .left, tracking: 1.4
     )
     drawText(
         ctx, "海上保安庁 広域海洋監視モニター",
-        x: m + 18, y: m + 44,
-        font: makeFont(size: 14.5, bold: true),
-        color: rgba(226, 242, 252, 0.78 * alpha),
+        x: m + 20, y: m + 52,
+        font: makeFont(size: 19.5, bold: true),
+        color: rgba(226, 242, 252, 0.84 * alpha),
         align: .left
     )
 
@@ -536,20 +527,20 @@ func drawSurveillanceHUD(_ ctx: CGContext, time t: Double, alpha: Double, alertM
     let blink = (sin(t * 6.2) > -0.2) ? 1.0 : 0.25
     ctx.saveGState()
     ctx.setFillColor(rgba(239, 68, 68, blink * alpha))
-    ctx.fillEllipse(in: CGRect(x: W - m - 270, y: m + 14, width: 10, height: 10))
+    ctx.fillEllipse(in: CGRect(x: W - m - 324, y: m + 16, width: 12, height: 12))
     ctx.restoreGState()
     drawText(
         ctx, "LIVE  26°53'N  141°55'E",
-        x: W - m - 18, y: m + 20,
-        font: makeMonoFont(size: 13.5, bold: true),
-        color: rgba(226, 242, 252, 0.82 * alpha),
+        x: W - m - 20, y: m + 22,
+        font: makeMonoFont(size: 16.5, bold: true),
+        color: rgba(226, 242, 252, 0.86 * alpha),
         align: .right, tracking: 1.0
     )
     drawText(
         ctx, "気象現況：南西強風・高波警戒",
-        x: W - m - 18, y: m + 44,
-        font: makeFont(size: 13.5, bold: true),
-        color: rgba(148, 212, 242, 0.72 * alpha),
+        x: W - m - 20, y: m + 52,
+        font: makeFont(size: 18.5, bold: true),
+        color: rgba(148, 212, 242, 0.80 * alpha),
         align: .right
     )
 }
@@ -591,111 +582,106 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
     // =========================================================================
     if t < 9.3 {
         if t < BLACKOUT_TIME {
-            let fPos = t * 19.5
-            let zoom = 1.02 + t * 0.008
-            drawAerialBackground(ctx, exactFramePos: fPos, zoom: zoom, darkOverlay: 0.42)
+            // Use crisp 1:1 native 30fps frames starting at frame 30 (past source GOP warm-up, zero frame-blend ghosting)
+            let fPos = 30.0 + Double(Int(round(t * 30.0)))
+            let zoom = 1.02 + t * 0.007
+            drawAerialBackground(ctx, exactFramePos: fPos, zoom: zoom, darkOverlay: 0.40)
             drawSurveillanceHUD(ctx, time: t, alpha: 1.0, alertMode: true)
 
-            let cx = W * 0.5, cy = H * 0.44
+            let cx = W * 0.5, cy = H * 0.38
             let sosOn = isSOSOn(at: t)
             for off in [0.0, 0.45] {
                 let ph = ((t + off).truncatingRemainder(dividingBy: 0.90)) / 0.90
                 let r = 24.0 + ph * 165.0
                 ctx.saveGState()
                 ctx.setStrokeColor(rgba(248, 82, 82, (1.0 - ph) * 0.80))
-                ctx.setLineWidth(2.8)
+                ctx.setLineWidth(3.0)
                 ctx.strokeEllipse(in: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
                 ctx.restoreGState()
             }
 
-            let glowR = sosOn ? 44.0 : 20.0
+            let glowR = sosOn ? 46.0 : 22.0
             ctx.saveGState()
-            ctx.setFillColor(rgba(239, 68, 68, sosOn ? 0.52 : 0.20))
+            ctx.setFillColor(rgba(239, 68, 68, sosOn ? 0.54 : 0.22))
             ctx.fillEllipse(in: CGRect(x: cx - glowR, y: cy - glowR, width: glowR * 2, height: glowR * 2))
-            let coreR = sosOn ? 11.0 : 7.5
+            let coreR = sosOn ? 12.0 : 8.0
             ctx.setFillColor(sosOn ? rgba(255, 235, 235, 1.0) : rgba(248, 113, 113, 0.95))
             ctx.fillEllipse(in: CGRect(x: cx - coreR, y: cy - coreR, width: coreR * 2, height: coreR * 2))
             ctx.restoreGState()
 
-            let cardIn = easeOutCubic(progress(t, 0.08, 0.45))
-            let bw = 880.0, bh = 166.0
-            let bx = (W - bw) * 0.5, by = H * 0.62 + (1.0 - cardIn) * 14.0
+            // Unified large 2-line SOS Alert Box (matches SIGNAL LOST box & headline size 64pt!)
+            let cardIn = easeOutCubic(progress(t, 0.06, 0.42))
+            let bw = 1040.0, bh = 236.0
+            let bx = (W - bw) * 0.5, by = 636.0 + (1.0 - cardIn) * 14.0
             fillRoundedRect(
-                ctx, rect: CGRect(x: bx, y: by, width: bw, height: bh), radius: 16,
-                fill: rgba(28, 7, 12, 0.88 * cardIn),
-                stroke: rgba(248, 113, 113, (sosOn ? 0.98 : 0.72) * cardIn),
-                lineWidth: 2.4, shadowAlpha: 0.45 * cardIn
+                ctx, rect: CGRect(x: bx, y: by, width: bw, height: bh), radius: 20,
+                fill: rgba(28, 7, 12, 0.90 * cardIn),
+                stroke: rgba(248, 113, 113, (sosOn ? 0.98 : 0.74) * cardIn),
+                lineWidth: 2.8, shadowAlpha: 0.50 * cardIn
             )
             drawText(
-                ctx, "▲  EMERGENCY ALERT  //  海上保安庁 緊急入電",
-                x: W * 0.5, y: by + 36,
-                font: makeHeavyFont(size: 18),
-                color: rgba(252, 165, 165, cardIn),
+                ctx, "東京都・小笠原南西沖",
+                x: W * 0.5, y: by + 68,
+                font: makeHeavyFont(size: 38),
+                color: rgba(254, 202, 202, cardIn),
+                align: .center, tracking: 2.5
+            )
+            drawText(
+                ctx, "救難信号（SOS）受信",
+                x: W * 0.5, y: by + 158,
+                font: makeHeavyFont(size: 64),
+                color: rgba(255, 248, 248, cardIn),
                 align: .center, tracking: 2.0
             )
-            drawText(
-                ctx, "東京都・小笠原南西沖　救難信号（SOS）受信",
-                x: W * 0.5, y: by + 88,
-                font: makeHeavyFont(size: 35),
-                color: rgba(255, 245, 245, cardIn),
-                align: .center, tracking: 1.0
-            )
-            drawText(
-                ctx, "航行中の民間チャーター船より発信 —— 現場海域は強風・高波",
-                x: W * 0.5, y: by + 134,
-                font: makeFont(size: 18, bold: true),
-                color: rgba(254, 202, 202, 0.92 * cardIn),
-                align: .center
-            )
         } else {
-            // t >= BLACKOUT_TIME (5.85s .. 9.2s): Clean cut without harsh static/glitch, showing ONLY "SIGNAL LOST" + "船舶信号ロスト"!
+            // t >= BLACKOUT_TIME (5.85s .. 9.2s): Clean cut without harsh static/glitch, showing ONLY "SIGNAL LOST" + "船舶信号ロスト" at matching 64pt!
             let dtCut = t - BLACKOUT_TIME
-            let fPos2 = 165.0 + dtCut * 18.0
-            let zoom2 = 1.12 + dtCut * 0.010
+            let fPos2 = 206.0 + Double(Int(round(dtCut * 30.0)))
+            let zoom2 = 1.10 + dtCut * 0.008
             let outFade = 1.0 - easeInOutCubic(progress(t, 8.75, 9.25))
             drawAerialBackground(ctx, exactFramePos: fPos2, zoom: zoom2, darkOverlay: 0.56)
             drawSurveillanceHUD(ctx, time: t, alpha: outFade, alertMode: false)
 
-            // Dead dashed reticle at center
-            let cx = W * 0.5, cy = H * 0.43
+            // Dead dashed reticle at exact same center
+            let cx = W * 0.5, cy = H * 0.38
             ctx.saveGState()
-            ctx.setStrokeColor(rgba(148, 163, 184, 0.78 * outFade))
-            ctx.setLineWidth(2.2)
-            ctx.setLineDash(phase: 0, lengths: [7, 6])
-            ctx.strokeEllipse(in: CGRect(x: cx - 32, y: cy - 32, width: 64, height: 64))
+            ctx.setStrokeColor(rgba(148, 163, 184, 0.80 * outFade))
+            ctx.setLineWidth(2.6)
+            ctx.setLineDash(phase: 0, lengths: [8, 7])
+            ctx.strokeEllipse(in: CGRect(x: cx - 36, y: cy - 36, width: 72, height: 72))
             ctx.restoreGState()
 
             ctx.saveGState()
-            ctx.setStrokeColor(rgba(248, 113, 113, 0.92 * outFade))
-            ctx.setLineWidth(3.2)
-            ctx.move(to: CGPoint(x: cx - 10, y: cy - 10)); ctx.addLine(to: CGPoint(x: cx + 10, y: cy + 10))
-            ctx.move(to: CGPoint(x: cx + 10, y: cy - 10)); ctx.addLine(to: CGPoint(x: cx - 10, y: cy + 10))
+            ctx.setStrokeColor(rgba(248, 113, 113, 0.94 * outFade))
+            ctx.setLineWidth(3.6)
+            ctx.move(to: CGPoint(x: cx - 12, y: cy - 12)); ctx.addLine(to: CGPoint(x: cx + 12, y: cy + 12))
+            ctx.move(to: CGPoint(x: cx + 12, y: cy - 12)); ctx.addLine(to: CGPoint(x: cx - 12, y: cy + 12))
             ctx.strokePath()
             ctx.restoreGState()
 
-            // Minimalist 2-line SIGNAL LOST box (ONLY red "SIGNAL LOST" on top + "船舶信号ロスト" below!)
+            // Unified large 2-line SIGNAL LOST box (same box dimensions & same 64pt headline size as SOS alert!)
             let lostIn = easeOutCubic(progress(dtCut, 0.02, 0.32)) * outFade
-            let bw = 540.0, bh = 132.0
-            let bx = (W - bw) * 0.5, by = H * 0.61
+            let bw = 1040.0, bh = 236.0
+            let bx = (W - bw) * 0.5, by = 636.0
             fillRoundedRect(
-                ctx, rect: CGRect(x: bx, y: by, width: bw, height: bh), radius: 16,
+                ctx, rect: CGRect(x: bx, y: by, width: bw, height: bh), radius: 20,
                 fill: rgba(9, 17, 29, 0.92 * lostIn),
-                stroke: rgba(148, 163, 184, 0.82 * lostIn),
-                lineWidth: 2.2, shadowAlpha: 0.50 * lostIn
+                stroke: rgba(148, 163, 184, 0.85 * lostIn),
+                lineWidth: 2.6, shadowAlpha: 0.52 * lostIn
             )
             drawText(
                 ctx, "SIGNAL LOST",
-                x: W * 0.5, y: by + 40,
-                font: makeMonoFont(size: 22, bold: true),
+                x: W * 0.5, y: by + 68,
+                font: makeMonoFont(size: 38, bold: true),
                 color: rgba(248, 113, 113, lostIn),
-                align: .center, tracking: 3.5
+                align: .center, tracking: 5.5
             )
             drawText(
                 ctx, "船舶信号ロスト",
-                x: W * 0.5, y: by + 90,
-                font: makeHeavyFont(size: 38),
+                x: W * 0.5, y: by + 158,
+                font: makeHeavyFont(size: 64),
                 color: rgba(248, 250, 252, lostIn),
-                align: .center, tracking: 2.5
+                align: .center, tracking: 3.0
             )
         }
     }
@@ -708,24 +694,24 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
         let act2Out = 1.0 - easeInOutCubic(progress(t, 17.7, 18.4))
         let vis = act2In * act2Out
 
-        let fPos = 225.0 + (t - 9.0) * 13.0
-        drawAerialBackground(ctx, exactFramePos: fPos, zoom: 1.05, darkOverlay: 0.74)
+        let fPos = 60.0 + Double(Int(round((t - 9.0) * 30.0)))
+        drawAerialBackground(ctx, exactFramePos: fPos, zoom: 1.05, darkOverlay: 0.75)
         drawSurveillanceHUD(ctx, time: t, alpha: vis * 0.85, alertMode: false)
 
-        let mapBox = CGRect(x: 118, y: 146, width: 540, height: 788)
+        let mapBox = CGRect(x: 96, y: 138, width: 548, height: 804)
         fillRoundedRect(
             ctx, rect: mapBox, radius: 18,
-            fill: rgba(6, 18, 32, 0.78 * vis),
-            stroke: rgba(56, 189, 248, 0.48 * vis),
-            lineWidth: 1.8, shadowAlpha: 0.40 * vis
+            fill: rgba(6, 18, 32, 0.80 * vis),
+            stroke: rgba(56, 189, 248, 0.50 * vis),
+            lineWidth: 2.0, shadowAlpha: 0.42 * vis
         )
 
         ctx.saveGState()
         ctx.clip(to: mapBox)
 
         func toMapPt(_ lat: Double, _ lon: Double) -> CGPoint {
-            let x = Double(mapBox.minX) + 282.0 + (lon - 139.76) * 33.0
-            let y = Double(mapBox.minY) + 210.0 + (35.65 - lat) * 51.5
+            let x = Double(mapBox.minX) + 276.0 + (lon - 139.76) * 33.0
+            let y = Double(mapBox.minY) + 216.0 + (35.65 - lat) * 52.0
             return CGPoint(x: x, y: y)
         }
 
@@ -747,24 +733,24 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             p.closeSubpath()
             ctx.setFillColor(rgba(18, 46, 68, 0.88 * vis))
             ctx.addPath(p); ctx.fillPath()
-            ctx.setStrokeColor(rgba(78, 188, 228, 0.75 * vis))
-            ctx.setLineWidth(1.6)
+            ctx.setStrokeColor(rgba(78, 188, 228, 0.78 * vis))
+            ctx.setLineWidth(1.8)
             ctx.addPath(p); ctx.strokePath()
         }
 
         for (nm, lat, lon, showLbl) in izuOgasawaraChain {
             let pt = toMapPt(lat, lon)
             let isOga = nm.contains("父島")
-            let r = isOga ? 5.5 : 3.4
+            let r = isOga ? 6.5 : 3.8
             ctx.setFillColor(isOga ? rgba(251, 113, 133, vis) : rgba(125, 211, 252, 0.90 * vis))
             ctx.fillEllipse(in: CGRect(x: Double(pt.x) - r, y: Double(pt.y) - r, width: r * 2, height: r * 2))
             if showLbl {
-                let dx = isOga ? 12.0 : -10.0
+                let dx = isOga ? 14.0 : -11.0
                 let al: TextAlign = isOga ? .left : .right
                 drawText(
                     ctx, nm, x: Double(pt.x) + dx, y: Double(pt.y),
-                    font: makeFont(size: isOga ? 16 : 13, bold: true),
-                    color: isOga ? rgba(254, 202, 202, vis) : rgba(165, 218, 242, 0.82 * vis),
+                    font: makeFont(size: isOga ? 22 : 16, bold: true),
+                    color: isOga ? rgba(254, 202, 202, vis) : rgba(165, 218, 242, 0.86 * vis),
                     align: al
                 )
             }
@@ -787,60 +773,60 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
                 if i == 0 { arcPath.move(to: CGPoint(x: xx, y: yy)) }
                 else { arcPath.addLine(to: CGPoint(x: xx, y: yy)) }
             }
-            ctx.setStrokeColor(rgba(56, 189, 248, 0.35 * vis))
-            ctx.setLineWidth(8.0)
+            ctx.setStrokeColor(rgba(56, 189, 248, 0.36 * vis))
+            ctx.setLineWidth(9.0)
             ctx.setLineCap(.round)
             ctx.addPath(arcPath); ctx.strokePath()
 
-            ctx.setStrokeColor(rgba(224, 247, 255, 0.95 * vis))
-            ctx.setLineWidth(3.0)
+            ctx.setStrokeColor(rgba(224, 247, 255, 0.96 * vis))
+            ctx.setLineWidth(3.4)
             ctx.addPath(arcPath); ctx.strokePath()
         }
 
         ctx.setFillColor(rgba(56, 189, 248, vis))
-        ctx.fillEllipse(in: CGRect(x: Double(pTokyo.x) - 5.5, y: Double(pTokyo.y) - 5.5, width: 11, height: 11))
-        drawText(ctx, "東京湾（竹芝）", x: Double(pTokyo.x) + 12, y: Double(pTokyo.y) - 4, font: makeFont(size: 15, bold: true), color: rgba(224, 242, 254, vis), align: .left)
+        ctx.fillEllipse(in: CGRect(x: Double(pTokyo.x) - 6.5, y: Double(pTokyo.y) - 6.5, width: 13, height: 13))
+        drawText(ctx, "東京湾（竹芝）", x: Double(pTokyo.x) + 14, y: Double(pTokyo.y) - 4, font: makeFont(size: 21, bold: true), color: rgba(224, 242, 254, vis), align: .left)
 
         if t >= 10.6 {
             let kmA = easeOutCubic(progress(t, 10.6, 11.5)) * vis
-            drawText(ctx, "約 1,000 km", x: Double(pTokyo.x) + 42, y: Double(pTokyo.y + pChichi.y) * 0.5, font: makeHeavyFont(size: 23), color: rgba(103, 232, 249, kmA), align: .left)
+            drawText(ctx, "約 1,000 km", x: Double(pTokyo.x) + 40, y: Double(pTokyo.y + pChichi.y) * 0.5, font: makeHeavyFont(size: 30), color: rgba(103, 232, 249, kmA), align: .left)
         }
         ctx.restoreGState()
 
-        // Right Side Copy ("東京都でありながら、" — friendly to players outside Tokyo too!)
-        let tx = 736.0
+        // Right Side Copy ("東京都でありながら、" — enlarged for mobile SNS readability!)
+        let tx = 696.0
         let t1 = easeOutCubic(progress(t, 9.4, 10.2)) * vis
         drawText(
             ctx, "INCIDENT STAGE  //  絶海の舞台",
-            x: tx, y: 265,
-            font: makeMonoFont(size: 16, bold: true),
+            x: tx, y: 240,
+            font: makeMonoFont(size: 21, bold: true),
             color: rgba(103, 232, 249, t1),
             align: .left, tracking: 2.2
         )
         drawText(
             ctx, "東京都でありながら、",
-            x: tx, y: 345,
-            font: makeMinchoFont(size: 38, bold: true),
+            x: tx, y: 330,
+            font: makeMinchoFont(size: 48, bold: true),
             color: rgba(241, 245, 249, t1),
             align: .left,
-            shadowColor: rgba(0, 0, 0, 0.75 * t1), shadowBlur: 12, shadowOffsetY: 3
+            shadowColor: rgba(0, 0, 0, 0.78 * t1), shadowBlur: 14, shadowOffsetY: 3
         )
         drawText(
             ctx, "南へ 1,000km 離れた絶海。",
             x: tx, y: 418,
-            font: makeMinchoFont(size: 48, bold: true),
+            font: makeMinchoFont(size: 60, bold: true),
             color: rgba(255, 255, 255, t1),
             align: .left,
-            shadowColor: rgba(0, 0, 0, 0.80 * t1), shadowBlur: 14, shadowOffsetY: 3
+            shadowColor: rgba(0, 0, 0, 0.82 * t1), shadowBlur: 16, shadowOffsetY: 3
         )
 
-        let lineW = 880.0 * easeOutCubic(progress(t, 10.5, 11.6))
+        let lineW = 1040.0 * easeOutCubic(progress(t, 10.5, 11.6))
         if lineW > 2 {
             ctx.saveGState()
-            ctx.setStrokeColor(rgba(56, 189, 248, 0.55 * vis))
-            ctx.setLineWidth(1.8)
-            ctx.move(to: CGPoint(x: tx, y: 486))
-            ctx.addLine(to: CGPoint(x: tx + lineW, y: 486))
+            ctx.setStrokeColor(rgba(56, 189, 248, 0.58 * vis))
+            ctx.setLineWidth(2.2)
+            ctx.move(to: CGPoint(x: tx, y: 494))
+            ctx.addLine(to: CGPoint(x: tx + lineW, y: 494))
             ctx.strokePath()
             ctx.restoreGState()
         }
@@ -849,26 +835,26 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
         if t2 > 0.01 {
             drawText(
                 ctx, "東京都 小笠原諸島",
-                x: tx, y: 558,
-                font: makeHeavyFont(size: 34),
+                x: tx, y: 576,
+                font: makeHeavyFont(size: 46),
                 color: rgba(186, 230, 253, t2),
                 align: .left, tracking: 2.0
             )
             drawText(
                 ctx, "空港はない。定期船で片道24時間——",
-                x: tx, y: 632,
-                font: makeMinchoFont(size: 32, bold: true),
+                x: tx, y: 662,
+                font: makeMinchoFont(size: 42, bold: true),
                 color: rgba(241, 245, 249, t2),
                 align: .left,
-                shadowColor: rgba(0, 0, 0, 0.75 * t2), shadowBlur: 10, shadowOffsetY: 2
+                shadowColor: rgba(0, 0, 0, 0.78 * t2), shadowBlur: 12, shadowOffsetY: 2
             )
             drawText(
                 ctx, "本土からすぐには助けが届かない孤立海域。",
-                x: tx, y: 694,
-                font: makeMinchoFont(size: 32, bold: true),
+                x: tx, y: 736,
+                font: makeMinchoFont(size: 42, bold: true),
                 color: rgba(241, 245, 249, t2),
                 align: .left,
-                shadowColor: rgba(0, 0, 0, 0.75 * t2), shadowBlur: 10, shadowOffsetY: 2
+                shadowColor: rgba(0, 0, 0, 0.78 * t2), shadowBlur: 12, shadowOffsetY: 2
             )
         }
     }
@@ -886,7 +872,7 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
 
         // Faint aerial water texture during 3A, fading smoothly into pure underwater cross-section as morph -> 1
         if morph < 0.99 {
-            let fPos = fmod(t * 10.0, Double(max(1, AERIAL_FRAMES_JPEG.count - 1)))
+            let fPos = Double(30 + (Int(round(t * 24.0)) % max(1, AERIAL_FRAMES_JPEG.count - 35)))
             drawAerialBackground(ctx, exactFramePos: fPos, zoom: 1.08, darkOverlay: lerp(0.86, 0.99, morph))
         }
 
@@ -894,42 +880,42 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
         let uiFadeOut = 1.0 - easeInOutCubic(progress(t, 23.6, 24.6))
         let uiAlpha = act3In * uiFadeOut
 
-        let boxW = 390.0, boxH = 128.0, boxY = 396.0
-        let leftBoxX = 96.0
-        let rightBoxX = W - 96.0 - boxW
+        let boxW = 456.0, boxH = 152.0, boxY = 368.0
+        let leftBoxX = 76.0
+        let rightBoxX = W - 76.0 - boxW
 
         if uiAlpha > 0.01 {
             drawText(
                 ctx, "EMERGENCY JOINT TASK FORCE  //  緊急合同対策本部 音声回線",
-                x: W * 0.5, y: 155,
-                font: makeMonoFont(size: 16, bold: true),
-                color: rgba(103, 232, 249, 0.85 * uiAlpha),
+                x: W * 0.5, y: 148,
+                font: makeMonoFont(size: 21, bold: true),
+                color: rgba(103, 232, 249, 0.88 * uiAlpha),
                 align: .center, tracking: 2.0
             )
 
             fillRoundedRect(
-                ctx, rect: CGRect(x: leftBoxX, y: boxY, width: boxW, height: boxH), radius: 16,
+                ctx, rect: CGRect(x: leftBoxX, y: boxY, width: boxW, height: boxH), radius: 18,
                 fill: rgba(8, 24, 42, 0.92 * uiAlpha),
                 stroke: rgba(56, 189, 248, 0.88 * uiAlpha),
-                lineWidth: 2.0, shadowAlpha: 0.40 * uiAlpha
+                lineWidth: 2.4, shadowAlpha: 0.42 * uiAlpha
             )
-            drawText(ctx, "海上保安庁 東京本部", x: leftBoxX + boxW * 0.5, y: boxY + 46, font: makeHeavyFont(size: 26), color: rgba(224, 242, 254, uiAlpha), align: .center)
-            drawText(ctx, "東京・霞が関 本部会議室", x: leftBoxX + boxW * 0.5, y: boxY + 90, font: makeFont(size: 16, bold: true), color: rgba(125, 211, 252, 0.90 * uiAlpha), align: .center)
+            drawText(ctx, "海上保安庁 東京本部", x: leftBoxX + boxW * 0.5, y: boxY + 54, font: makeHeavyFont(size: 35), color: rgba(224, 242, 254, uiAlpha), align: .center)
+            drawText(ctx, "東京・霞が関 本部会議室", x: leftBoxX + boxW * 0.5, y: boxY + 108, font: makeFont(size: 22, bold: true), color: rgba(125, 211, 252, 0.92 * uiAlpha), align: .center)
 
             fillRoundedRect(
-                ctx, rect: CGRect(x: rightBoxX, y: boxY, width: boxW, height: boxH), radius: 16,
+                ctx, rect: CGRect(x: rightBoxX, y: boxY, width: boxW, height: boxH), radius: 18,
                 fill: rgba(8, 28, 42, 0.92 * uiAlpha),
                 stroke: rgba(52, 211, 153, 0.88 * uiAlpha),
-                lineWidth: 2.0, shadowAlpha: 0.40 * uiAlpha
+                lineWidth: 2.4, shadowAlpha: 0.42 * uiAlpha
             )
-            drawText(ctx, "海上保安庁 小笠原支部", x: rightBoxX + boxW * 0.5, y: boxY + 46, font: makeHeavyFont(size: 26), color: rgba(209, 250, 229, uiAlpha), align: .center)
-            drawText(ctx, "小笠原・父島 支部会議室", x: rightBoxX + boxW * 0.5, y: boxY + 90, font: makeFont(size: 16, bold: true), color: rgba(110, 231, 183, 0.90 * uiAlpha), align: .center)
+            drawText(ctx, "海上保安庁 小笠原支部", x: rightBoxX + boxW * 0.5, y: boxY + 54, font: makeHeavyFont(size: 35), color: rgba(209, 250, 229, uiAlpha), align: .center)
+            drawText(ctx, "小笠原・父島 支部会議室", x: rightBoxX + boxW * 0.5, y: boxY + 108, font: makeFont(size: 22, bold: true), color: rgba(110, 231, 183, 0.92 * uiAlpha), align: .center)
 
             drawText(
-                ctx, "◀  1,000km AUDIO LINK CONNECTED  ▶",
-                x: W * 0.5, y: boxY - 26,
-                font: makeMonoFont(size: 14, bold: true),
-                color: rgba(125, 211, 252, 0.80 * uiAlpha),
+                ctx, "◀  1,000km AUDIO LINK  ▶",
+                x: W * 0.5, y: boxY - 28,
+                font: makeMonoFont(size: 19, bold: true),
+                color: rgba(125, 211, 252, 0.85 * uiAlpha),
                 align: .center, tracking: 2.0
             )
 
@@ -937,18 +923,18 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             if copyIn > 0.01 {
                 drawText(
                     ctx, "遠く離れた本部と現場を繋ぐのは、",
-                    x: W * 0.5, y: 660,
-                    font: makeMinchoFont(size: 36, bold: true),
+                    x: W * 0.5, y: 656,
+                    font: makeMinchoFont(size: 46, bold: true),
                     color: rgba(226, 232, 240, copyIn),
                     align: .center
                 )
                 drawText(
                     ctx, "海を渡る「声」と「音」——",
-                    x: W * 0.5, y: 730,
-                    font: makeMinchoFont(size: 46, bold: true),
+                    x: W * 0.5, y: 744,
+                    font: makeMinchoFont(size: 60, bold: true),
                     color: rgba(255, 255, 255, copyIn),
                     align: .center,
-                    shadowColor: rgba(56, 189, 248, 0.45 * copyIn), shadowBlur: 18
+                    shadowColor: rgba(56, 189, 248, 0.48 * copyIn), shadowBlur: 18
                 )
             }
         }
@@ -1212,11 +1198,12 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
                 colorsSpace: colorSpace,
                 colors: [
                     rgba(8, 5, 16, 0.0),
-                    rgba(8, 5, 16, 0.58 * botGradA)
+                    rgba(8, 5, 16, 0.45 * botGradA),
+                    rgba(5, 3, 12, 0.80 * botGradA)
                 ] as CFArray,
-                locations: [0.0, 1.0]
+                locations: [0.0, 0.52, 1.0]
             )!
-            ctx.drawLinearGradient(bGrad, start: CGPoint(x: W * 0.5, y: H - 220), end: CGPoint(x: W * 0.5, y: H), options: [])
+            ctx.drawLinearGradient(bGrad, start: CGPoint(x: W * 0.5, y: H - 320), end: CGPoint(x: W * 0.5, y: H), options: [])
             ctx.restoreGState()
         }
 
@@ -1264,11 +1251,11 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             let logoProgress = easeOutCubic(progress(t, 38.6, 41.0))
             let riseOffset = (1.0 - logoProgress) * 16.0
 
-            let scaleLogo = 0.78
+            let scaleLogo = 0.80
             let logoW = Double(KV_LOGO_IMAGE.width) * scaleLogo
             let logoH = Double(KV_LOGO_IMAGE.height) * scaleLogo
             let logoX = (W - logoW) * 0.5
-            let logoY = 56.0 + riseOffset
+            let logoY = 46.0 + riseOffset
             let logoRect = CGRect(x: logoX, y: logoY, width: logoW, height: logoH)
 
             let bloomBell = sin(progress(t, 38.6, 42.4) * Double.pi)
@@ -1287,23 +1274,23 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
             )
         }
 
-        // 1-Line Genre Credit: 『体験型クトゥルフ × 海難救助LARP』 (40.4s .. 46.0s)
+        // Bold Enlarged 1-Line Genre Credit: 『体験型クトゥルフ × 海難救助LARP』 (40.4s .. 46.0s)
         if t >= 40.4 {
             let tagIn = easeOutCubic(progress(t, 40.4, 41.8))
-            let tagY = H - 86.0 + (1.0 - tagIn) * 8.0
+            let tagY = H - 108.0 + (1.0 - tagIn) * 10.0
             let tagText = "体験型クトゥルフ × 海難救助LARP"
-            let tagFont = makeHeavyFont(size: 27)
-            let m = measureText(tagText, font: tagFont, tracking: 3.5)
+            let tagFont = makeHeavyFont(size: 52)
+            let m = measureText(tagText, font: tagFont, tracking: 3.0)
 
             let halfTextW = Double(m.width) * 0.5
-            let lineLen = 78.0 * tagIn
+            let lineLen = 84.0 * tagIn
             ctx.saveGState()
-            ctx.setStrokeColor(rgba(255, 238, 245, 0.68 * tagIn))
-            ctx.setLineWidth(1.6)
-            ctx.move(to: CGPoint(x: W * 0.5 - halfTextW - 26.0 - lineLen, y: tagY))
-            ctx.addLine(to: CGPoint(x: W * 0.5 - halfTextW - 26.0, y: tagY))
-            ctx.move(to: CGPoint(x: W * 0.5 + halfTextW + 26.0, y: tagY))
-            ctx.addLine(to: CGPoint(x: W * 0.5 + halfTextW + 26.0 + lineLen, y: tagY))
+            ctx.setStrokeColor(rgba(255, 238, 245, 0.82 * tagIn))
+            ctx.setLineWidth(2.4)
+            ctx.move(to: CGPoint(x: W * 0.5 - halfTextW - 30.0 - lineLen, y: tagY))
+            ctx.addLine(to: CGPoint(x: W * 0.5 - halfTextW - 30.0, y: tagY))
+            ctx.move(to: CGPoint(x: W * 0.5 + halfTextW + 30.0, y: tagY))
+            ctx.addLine(to: CGPoint(x: W * 0.5 + halfTextW + 30.0 + lineLen, y: tagY))
             ctx.strokePath()
             ctx.restoreGState()
 
@@ -1311,18 +1298,18 @@ func renderFrame(_ ctx: CGContext, time t: Double) {
                 ctx, tagText,
                 x: W * 0.5, y: tagY,
                 font: tagFont,
-                color: rgba(255, 248, 252, 0.96 * tagIn),
-                align: .center, tracking: 3.5,
-                shadowColor: rgba(8, 4, 16, 0.90 * tagIn),
-                shadowBlur: 12.0, shadowOffsetY: 3.0
+                color: rgba(255, 250, 253, 0.99 * tagIn),
+                align: .center, tracking: 3.0,
+                shadowColor: rgba(6, 3, 14, 0.95 * tagIn),
+                shadowBlur: 18.0, shadowOffsetY: 4.0
             )
         }
     }
 
-    // Smooth 0.25s initial fade-in & 1.4s final fade-out to black
-    if t < 0.25 {
+    // Keep Frame 0 visible (only 15% soft dim at t=0 so IDR keyframe preserves full ocean detail & SNS thumbnail is bright!)
+    if t < 0.20 {
         ctx.saveGState()
-        ctx.setFillColor(rgba(2, 5, 11, 1.0 - t / 0.25))
+        ctx.setFillColor(rgba(2, 5, 11, 0.15 * (1.0 - t / 0.20)))
         ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
         ctx.restoreGState()
     } else if t > 44.6 {
@@ -1609,9 +1596,10 @@ func encodeMP4(to outputURL: URL) throws {
         AVVideoWidthKey: Int(W),
         AVVideoHeightKey: Int(H),
         AVVideoCompressionPropertiesKey: [
-            AVVideoAverageBitRateKey: 1_350_000,
+            AVVideoAverageBitRateKey: 6_500_000,
             AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
-            AVVideoMaxKeyFrameIntervalKey: 30
+            AVVideoMaxKeyFrameIntervalKey: 60,
+            AVVideoAllowFrameReorderingKey: true
         ]
     ]
     let videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
@@ -1772,13 +1760,13 @@ if let idx = args.firstIndex(of: "--preview-frames"), idx + 1 < args.count {
     let (ctx, rawData, _) = createBitmapContext()
     defer { rawData.deallocate() }
 
-    let sampleTimes: [Double] = [7.2, 14.0, 25.4, 27.6, 29.0, 31.1, 42.5]
+    let sampleTimes: [Double] = [1.2, 7.2, 14.0, 21.5, 31.1, 42.8]
     for (i, t) in sampleTimes.enumerated() {
         autoreleasepool {
             ctx.saveGState()
             renderFrame(ctx, time: t)
             ctx.restoreGState()
-            let out = dirURL.appendingPathComponent(String(format: "v2_teaser_%02d_t%.1fs.png", i + 1, t))
+            let out = dirURL.appendingPathComponent(String(format: "v3_teaser_%02d_t%.1fs.png", i + 1, t))
             try? savePNG(ctx, to: out)
             print("Saved preview: \(out.path)")
         }
