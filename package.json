@@ -9,6 +9,7 @@
     "test": "playwright test",
     "assets:prepare": "node scripts/prepare-scenario-assets.mjs",
     "assets:check": "node scripts/prepare-scenario-assets.mjs --check",
+    "sonar:offline": "node scripts/build-sonar-offline.mjs",
     "local-projects:prepare": "node scripts/prepare-local-projects.mjs",
     "predev": "npm run local-projects:prepare && npm run assets:prepare",
     "prebuild": "npm run local-projects:prepare && npm run assets:prepare",

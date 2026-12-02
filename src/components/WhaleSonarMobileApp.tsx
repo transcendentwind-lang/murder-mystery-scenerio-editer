@@ -34,6 +34,7 @@ import {
   Check,
   Activity,
   Printer,
+  Download,
 } from "lucide-react";
 
 export interface WhaleBehaviorRule {
@@ -2727,6 +2728,15 @@ export const WhaleSonarMobileApp: React.FC<WhaleSonarMobileAppProps> = ({
                       <Printer className="h-4 w-4 shrink-0" />
                       <span>プレイヤー提示用シート（A4・表裏2ページ）を印刷 / PDF保存</span>
                     </button>
+                    <a
+                      href={scenarioAssetUrl("releases/apps/whale-sonar-offline.html")}
+                      download="whale-sonar-offline.html"
+                      className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-cyan-500/50 bg-cyan-950/70 px-3 py-2.5 text-xs font-bold text-cyan-200 shadow-sm hover:bg-cyan-900/80 hover:text-white transition"
+                      title="インターネットのない環境でもダブルクリックだけで開ける、他GMへ共有可能な単体HTMLファイル（パスワード画面付き）を保存します"
+                    >
+                      <Download className="h-4 w-4 shrink-0 text-cyan-300" />
+                      <span>オフライン専用ファイル（単体HTML版）をダウンロード</span>
+                    </a>
                   </div>
                 </div>
 

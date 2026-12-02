@@ -1,3 +1,5 @@
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { test, expect } from "@playwright/test";
 import { buildAudioTimeline, getWordAudioPattern } from "../src/utils/wordAudio";
 import { initialProject } from "../src/utils/initialProjectData";
@@ -141,4 +143,44 @@ test("狂気の深淵の確認ダイアログで戻る・覗くを選択でき�
   await expect(page.getByText("クジラ音声B", { exact: true })).toBeVisible();
   await expect(page.getByText("クジラ音声C", { exact: true })).toBeVisible();
   await expect(page.getByText("クジラ音声D", { exact: true })).toBeVisible();
+});
+
+test("オフライン単体HTML版がfile://から外部通信ゼロでパスワード解除・シミュレーション・未知の言語まで動作する", async ({ page }) => {
+  const errors: string[] = [];
+  const externalRequests: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  await page.route(/^https?:\/\//, (route) => {
+    externalRequests.push(route.request().url());
+    return route.abort();
+  });
+  const offlineUrl = pathToFileURL(
+    path.resolve("assets/scenarios/project-deep-sea/releases/apps/whale-sonar-offline.html")
+  ).href;
+  await page.goto(offlineUrl);
+  await expect(page.getByText("クジラ音響解読・発信端末")).toBeVisible();
+  const passwordInput = page.getByPlaceholder("パスワードを入力...");
+  await expect(passwordInput).toHaveAttribute("type", "text");
+  await passwordInput.fill("whale-study");
+  await page.getByRole("button", { name: "ロックを解除して端末を開く" }).click();
+
+  await expect(page.getByText("解読状況: 2 / 28 語あてはめ済")).toBeVisible();
+  const selectButtons = page.getByRole("button", { name: "この音を選択する", exact: true });
+  await expect(selectButtons).toHaveCount(28);
+  await selectButtons.nth(0).click();
+  await selectButtons.nth(1).click();
+  await page.getByRole("button", { name: "シミュレーション開始" }).click();
+  await expect(page.getByText("クジラは海底火山を警戒し始めた")).toBeVisible({ timeout: 10000 });
+
+  await page.getByRole("button", { name: "狂気の深淵を覗き込み、クジラの言語をより理解する", exact: true }).click();
+  await expect(page.getByText(/検討時間が追加されますのでGMにもお知らせください/)).toBeVisible();
+  await page.getByRole("button", { name: "戻る", exact: true }).click();
+
+  await page.getByRole("button", { name: "コード入力", exact: true }).click();
+  await page.getByPlaceholder("コードを入力...").fill("last-mission");
+  await page.getByRole("button", { name: "コード認証して聞き取り画面へ移行", exact: true }).click();
+  await expect(page.getByRole("button", { name: "まとめて聞く", exact: true })).toBeVisible();
+  await expect(page.getByText("クジラ音声D", { exact: true })).toBeVisible();
+
+  expect(externalRequests).toEqual([]);
+  expect(errors).toEqual([]);
 });
