@@ -653,46 +653,6 @@ func drawTopStatusHeader(_ ctx: CGContext, sectionTag: String, sectionTitle: Str
     ctx.restoreGState()
 }
 
-func drawBottomCaption(_ ctx: CGContext, text: String, alpha: Double, accentColor: CGColor = rgba(56, 189, 248, 0.85)) {
-    guard alpha > 0.005, !text.isEmpty else { return }
-    ctx.saveGState()
-    let font = makeFont(size: 33, bold: true)
-    let sz = measureText(text, font: font, tracking: 0.6)
-    let boxW = min(W - 96, max(720, Double(sz.width) + 96))
-    let boxH = 74.0
-    let boxX = (W - boxW) * 0.5
-    let boxY = H - 104.0
-
-    fillRoundedRect(
-        ctx,
-        rect: CGRect(x: boxX, y: boxY, width: boxW, height: boxH),
-        radius: 16,
-        fill: rgba(4, 11, 24, 0.90 * alpha),
-        stroke: accentColor.copy(alpha: CGFloat(0.75 * alpha)),
-        lineWidth: 2.0,
-        shadowColor: rgba(0, 0, 0, 0.55 * alpha),
-        shadowBlur: 18
-    )
-
-    // Small glowing left accent bar inside caption box
-    fillRoundedRect(
-        ctx,
-        rect: CGRect(x: boxX + 16, y: boxY + 18, width: 6, height: boxH - 36),
-        radius: 3,
-        fill: accentColor.copy(alpha: CGFloat(alpha)) ?? rgba(56, 189, 248, alpha)
-    )
-
-    drawText(
-        ctx, text,
-        x: W * 0.5 + 4, y: boxY + boxH * 0.5,
-        font: font,
-        color: rgba(248, 250, 252, alpha),
-        align: .center,
-        tracking: 0.6
-    )
-    ctx.restoreGState()
-}
-
 // MARK: - ACT 1 (0.0s – 8.0s): Intro & Large Mission Overview (No Regional Map)
 
 func drawAct1(_ ctx: CGContext, time: Double, alpha: Double) {
@@ -808,7 +768,6 @@ func drawAct1(_ ctx: CGContext, time: Double, alpha: Double) {
         drawText(ctx, item.2, x: 990, y: rowY + 118, font: makeFont(size: 25, bold: false), color: rgba(186, 230, 253, alpha * ip))
     }
 
-    drawBottomCaption(ctx, text: "深海に潜む「正体不明の巨大生物」の現在位置を特定せよ", alpha: alpha * easeOutCubic(progress(time, 0.6, 1.4)))
     ctx.restoreGState()
 }
 
@@ -1085,15 +1044,6 @@ func drawAct2(_ ctx: CGContext, time: Double, alpha: Double) {
     drawText(ctx, "無線通信リンク：接続良好", x: 1386, y: 848, font: makeFont(size: 20, bold: true), color: rgba(167, 243, 208, alpha))
     drawText(ctx, "ヘリ（小笠原チーム）⇄ 東京本部（霞が関）", x: 1386, y: 878, font: makeFont(size: 17, bold: false), color: rgba(203, 213, 225, alpha))
 
-    // Dynamic captions per phase
-    if t < 3.5 {
-        drawBottomCaption(ctx, text: "父島から鳥島沖までは遠く、ヘリ単体では航続距離が足りない", alpha: alpha * fadeWindow(t, inStart: 0.1, inEnd: 0.55, outStart: 3.05, outEnd: 3.5), accentColor: rgba(248, 113, 113, 0.9))
-    } else if t < 6.7 {
-        drawBottomCaption(ctx, text: "途中の海域に待機する海上保安庁「あきつしま」で洋上給油", alpha: alpha * fadeWindow(t, inStart: 3.5, inEnd: 3.95, outStart: 6.25, outEnd: 6.7), accentColor: rgba(52, 211, 153, 0.9))
-    } else {
-        drawBottomCaption(ctx, text: "給油を受けたヘリが、鳥島沖の上空を飛び回って索敵を行う", alpha: alpha * fadeWindow(t, inStart: 6.7, inEnd: 7.15, outStart: 10.4, outEnd: 11.0), accentColor: rgba(56, 189, 248, 0.9))
-    }
-
     ctx.restoreGState()
 }
 
@@ -1271,8 +1221,6 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
         drawText(ctx, "アクティブソナーとは？", x: 174, y: 334, font: makeFont(size: 27, bold: true), color: rgba(56, 189, 248, alpha * cardP))
         drawText(ctx, "自ら海中へ「音波」を発信し、", x: 174, y: 376, font: makeFont(size: 22, bold: true), color: rgba(248, 250, 252, alpha * cardP))
         drawText(ctx, "何かに当たって跳ね返る音（反響）で位置を探る仕組み。", x: 174, y: 410, font: makeFont(size: 21, bold: true), color: rgba(186, 230, 253, alpha * cardP))
-
-        drawBottomCaption(ctx, text: "ヘリから「ソノブイ」を海へ落とし、アクティブソナーで音波を発信する", alpha: alpha)
 
     } else {
         // MARK: Sub-Act 3B (26.0s – 50.0s / 24.0s): 4 Detection Patterns — Generous 6.0s EACH!
@@ -1597,7 +1545,6 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
         let line2: String
         let line3: String
         let cardAccent: CGColor
-        let captionText: String
 
         switch patIdx {
         case 0:
@@ -1607,7 +1554,6 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
             line2 = "・音波が短時間で強く跳ね返る"
             line3 = "・この時点で現在位置を特定できる！"
             cardAccent = rgba(244, 63, 94, 0.95)
-            captionText = "① 真下に目標がいると、強い音波がすぐ跳ね返ってくる（直下捕捉）"
         case 1:
             badgeText = "周囲から反響あり"
             titleText = "周囲1マス圏内（約20km先）"
@@ -1615,7 +1561,6 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
             line2 = "・縦・横・斜めの隣1マスのどこかにいる"
             line3 = "・次のソノブイで位置を絞り込める！"
             cardAccent = rgba(245, 158, 11, 0.95)
-            captionText = "② 隣や斜めの区画にいると、少し遅れて周囲から反響が返ってくる"
         case 2:
             badgeText = "反応なし"
             titleText = "探知範囲内に目標なし"
@@ -1623,7 +1568,6 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
             line2 = "・音波は広がったまま返ってこない"
             line3 = "・計9マスを一気に候補から除外できる！"
             cardAccent = rgba(56, 189, 248, 0.95)
-            captionText = "③ 近くに目標がいないと、音波は広がったまま何も跳ね返らない"
         default:
             badgeText = "探知妨害（ノイズ）"
             titleText = "気泡で音波が遮られる"
@@ -1631,7 +1575,6 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
             line2 = "・ノイズで音波が乱れ、探知できない"
             line3 = "・噴火域や熱水の付近には要注意！"
             cardAccent = rgba(249, 115, 22, 0.95)
-            captionText = "④ 海底噴火や熱水の気泡があると、ノイズで音波が遮られ探知できないことがある"
         }
 
         fillRoundedRect(
@@ -1657,8 +1600,6 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
         drawText(ctx, line1, x: 1386, y: 662, font: makeFont(size: 21, bold: false), color: rgba(226, 232, 240, alpha * pFade))
         drawText(ctx, line2, x: 1386, y: 720, font: makeFont(size: 21, bold: false), color: rgba(226, 232, 240, alpha * pFade))
         drawText(ctx, line3, x: 1386, y: 778, font: makeFont(size: 21, bold: true), color: cardAccent.copy(alpha: CGFloat(alpha * pFade)) ?? rgba(125, 211, 252, alpha))
-
-        drawBottomCaption(ctx, text: captionText, alpha: alpha * pFade, accentColor: cardAccent)
     }
 
     ctx.restoreGState()
@@ -1802,7 +1743,6 @@ func drawAct4(_ ctx: CGContext, time: Double, alpha: Double) {
     fillRoundedRect(ctx, rect: CGRect(x: 1110, y: 816, width: 692, height: 84), radius: 12, fill: rgba(6, 40, 68, 0.8 * alpha), stroke: rgba(56, 189, 248, 0.6 * alpha), lineWidth: 1.5)
     drawText(ctx, "※ ただし、噴火口や熱水（気泡）の周辺ではノイズで探知が妨害される", x: 1456, y: 858, font: makeFont(size: 19, bold: true), color: rgba(253, 186, 116, alpha), align: .center)
 
-    drawBottomCaption(ctx, text: "作戦海域は全36セクター。1基で「投下地点＋周囲8マス（3×3）」を探知できる", alpha: alpha)
     ctx.restoreGState()
 }
 
@@ -1870,8 +1810,6 @@ func drawAct5(_ ctx: CGContext, time: Double, alpha: Double) {
 
     drawText(ctx, "1基目の反響を確認して全員で相談し、", x: 1419, y: 668, font: makeFont(size: 25, bold: true), color: rgba(224, 242, 254, alpha * p * okP), align: .center)
     drawText(ctx, "2基目・3基目の投下ポイントを決めていく！", x: 1419, y: 710, font: makeFont(size: 25, bold: true), color: rgba(125, 211, 252, alpha * p * okP), align: .center)
-
-    drawBottomCaption(ctx, text: "使えるソノブイは計3基。一括ではなく「1基ずつ順番に」投下する", alpha: alpha * p)
 
     ctx.restoreGState()
 }
