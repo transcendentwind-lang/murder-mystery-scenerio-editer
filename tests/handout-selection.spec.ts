@@ -49,7 +49,7 @@ test('指令書の一覧・絞り込み・選択先が右の紙面と一致す�
   await expectScrolledIntoCanvas(canvas.locator('[data-handout-id][data-selected="true"]'));
 });
 
-test('アナウンスカードを選ぶと本文へ移動し、両面印刷の全カードと順序を保持する', async ({ page }, testInfo) => {
+test('長津メモを選ぶと本文へ移動し、両面印刷の全資料と順序を保持する', async ({ page }, testInfo) => {
   await page.locator('[data-handout-mode="nagatsu_cards"]').click();
   const list = page.locator('[data-handout-list-id]');
   const canvas = page.locator('[data-handout-canvas]');

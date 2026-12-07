@@ -561,7 +561,7 @@ export const TimelineBoard: React.FC<TimelineBoardProps> = ({
                     Phase {selectedDay} で全体公開される証拠 ＆ 専門知識による解釈差分 ({phaseEvidences.length}件)
                   </span>
                   <span className="text-[11px] text-slate-400">
-                    ※カードはすべて場に公開し、各PCのHO知識で真の意味を解読します。
+                    ※資料はすべて場に公開し、各PCのHO知識で真の意味を解読します。
                   </span>
                 </div>
 
@@ -1615,7 +1615,7 @@ export const TimelineBoard: React.FC<TimelineBoardProps> = ({
 
                   <div className="rounded border border-amber-800/40 bg-slate-950/80 p-3 text-[11px] text-amber-200">
                     <span className="font-semibold text-white block mb-1">
-                      🎙️ 総合オペレーター 長津からのアナウンス（NG-02 ／ Day 3 途中①指令書）:
+                      🎙️ オペレーターからのアナウンス（NG-01 ／ Day 3 途中①指令書）:
                     </span>
                     <p className="italic text-slate-200 leading-relaxed pl-2 border-l-2 border-amber-500">
                       「――洋上捜索ヘリより緊急入電！ アクティブソナーにより鳥島沖の深海で巨大生物の現在位置を捕捉いたしました！ これまでの移動経路と時刻から算出すると、巨大生物は【時速約6km・日速約150km】のペースで北上を続けており、このまま進めば明日（Day 4）にはさらに北方の【明神礁（みょうじんしょう）周辺】へ到達する見込みです！」
@@ -3810,7 +3810,7 @@ export const TimelineBoard: React.FC<TimelineBoardProps> = ({
                     <div className="rounded-lg bg-black/60 border border-cyan-900/60 p-3 space-y-1 font-mono text-[11px]">
                       <strong className="text-cyan-300 block font-bold flex items-center gap-1.5">
                         <Radio className="h-3.5 w-3.5 text-cyan-400" />
-                        📢 【長津オペレーターの仲介アナウンス（特別配布カードSP-07）】:
+                        📢 【オペレーターの仲介アナウンス（個別資料SP-07）】:
                       </strong>
                       <p className="italic text-cyan-100 leading-relaxed">
                         （🎙️ 総合オペレーター 長津）:「――防衛省において自衛隊部隊の運用を統括する運用企画局長の岸部（きしべ）は、実は私の親戚（叔父）にあたりまして、直通の連絡先があります。この音声を使うには海上自衛隊の協力が必要だと思います。しかし、厳格な岸部局長がこんな作戦を許可してくれるかどうか……。みなさん、私にできることは連絡して回線を繋ぐことだけです。説得を頼みますね」
@@ -3864,7 +3864,7 @@ export const TimelineBoard: React.FC<TimelineBoardProps> = ({
                           </p>
                           <div className="text-emerald-300 bg-emerald-950/40 p-2 rounded border border-emerald-900/60 space-y-1 text-[10px]">
                             <strong className="text-emerald-200 block font-bold">🎯 論破の決め手:</strong>
-                            <p>・小笠原〜伊豆諸島沖の太平洋に散らばるクジラの群れが、音を受け取ってから全速力で泳いで駿河湾へ集結するには<strong>6〜8時間の移動時間</strong>が必要（浪寄の特別配布カードSP-06）。</p>
+                            <p>・小笠原〜伊豆諸島沖の太平洋に散らばるクジラの群れが、音を受け取ってから全速力で泳いで駿河湾へ集結するには<strong>6〜8時間の移動時間</strong>が必要（浪寄の個別資料SP-06）。</p>
                             <p>・巨大生物は明朝には駿河湾へ到達するため、6〜8時間前である<strong>今夜（前日の深夜）のうちに音の発信を開始しなければ物理的に絶対間に合わない！</strong></p>
                           </div>
                         </div>
@@ -4024,7 +4024,7 @@ export const TimelineBoard: React.FC<TimelineBoardProps> = ({
                   <div className="flex items-center justify-between border-b border-cyan-800/40 pb-1.5">
                     <span className="font-bold text-cyan-300 text-xs flex items-center gap-1.5">
                       <Radio className="h-4 w-4 text-cyan-400 animate-pulse" />
-                      <span>② 📢 【総合オペレーター 長津 作戦成功アナウンス（NG-08-1・NG-08-2）】</span>
+                      <span>② 📢 【オペレーター 作戦成功アナウンス（NG-07-1・NG-07-2）】</span>
                     </span>
                   </div>
                   <div className="space-y-2 bg-black/60 p-3.5 rounded border border-cyan-950 text-slate-100 font-mono text-[11px] leading-relaxed">

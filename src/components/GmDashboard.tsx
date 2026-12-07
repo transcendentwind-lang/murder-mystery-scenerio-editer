@@ -974,7 +974,9 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                         <div className="flex flex-wrap items-center gap-1.5">
                           {briefing.linkedNagatsuCardCode && (
                             <span className="rounded bg-indigo-900/80 px-2 py-0.5 text-[10px] font-bold text-indigo-100 border border-indigo-600">
-                              🎙️ 長津カード {briefing.linkedNagatsuCardCode} と同時配布
+                              {briefing.linkedNagatsuCardCode.startsWith("SP-")
+                                ? `📑 個別資料 ${briefing.linkedNagatsuCardCode} 連動`
+                                : `🎙️ 長津メモ ${briefing.linkedNagatsuCardCode} と同時配布`}
                             </span>
                           )}
                           <span className="rounded bg-amber-950 px-2 py-0.5 text-[10px] font-bold text-amber-200 border border-amber-700/60">
@@ -1165,7 +1167,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     </div>
                     <div className="rounded border-2 border-indigo-500/80 bg-slate-950/90 p-2.5">
                       <div className="text-[11px] font-bold text-indigo-300 mb-1">
-                        📡 【オペレーター（長津）からの案内】（※『DAY 1 指令書』と同文）
+                        📡 【オペレーターからの案内】（※『DAY 1 指令書』と同文）
                       </div>
                       <p className="text-slate-200 font-semibold">
                         「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン（総トン数約40t）』が突如全電源を喪失、AIS（自動船舶識別装置）も停波し、救難信号を発信した直後に通信が途絶いたしました。出港記録によると、同船は小笠原でスキューバダイビングの案内を行っており、船長1名と乗客のダイバー2名、計3名が乗船している模様です。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」
@@ -1179,7 +1181,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                   <div className="rounded border border-amber-900/60 bg-amber-950/20 p-3 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-amber-300">
-                        【フェーズ2：漂流海図の展開 ＆ 初期証拠カードの開示・捜索海域の決定】
+                        【フェーズ2：漂流海図の展開 ＆ 初期証拠資料の開示・捜索海域の決定】
                       </span>
                       <div className="flex items-center gap-1.5 text-xs">
                         <button
@@ -1232,7 +1234,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
                       <span className="font-bold text-rose-300 text-xs flex items-center gap-1.5">
                         <AlertTriangle className="h-4 w-4 text-amber-400" />
-                        【フェーズ3：救助判定 ＆ 成否分岐ごとのGMアナウンス・証言カード配布】
+                        【フェーズ3：救助判定 ＆ 成否分岐ごとのGMアナウンス・証言資料配布】
                       </span>
                       <span className="text-[11px] font-bold text-amber-200">
                         ⏱️ 開始条件：プレイヤーが捜索海域をGMへ宣言した時点（最大2回まで指定可能）
@@ -1240,7 +1242,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     </div>
 
                     <div className="rounded bg-slate-950/80 border border-slate-800 px-3 py-2 text-[11px] text-slate-300">
-                      ※Day 1の救助結果は、どの条件に分岐しても長津のアナウンスではなく<strong className="text-white">【GMからのアナウンス】</strong>として伝えます。NPC（船長・謎のダイバーグループ）のセリフ読み上げは不要で、GMが該当する証拠カード（EV-08・EV-07）を渡せば完了です。
+                      ※Day 1の救助結果は、どの条件に分岐しても長津のアナウンスではなく<strong className="text-white">【GMからのアナウンス】</strong>として伝えます。NPC（船長・謎のダイバーグループ）のセリフ読み上げは不要で、GMが該当する証拠資料（EV-08・EV-07）を渡せば完了です。
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -1255,7 +1257,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                       >
                         <div className="font-bold text-xs text-emerald-300">🟢 1発成功（失敗0回）</div>
                         <div className="mt-1 text-[10.5px] text-slate-200">
-                          Day 1で証言カードを<strong>【2枚とも】</strong>配布（ペナルティなし）
+                          Day 1で証言資料を<strong>【2枚とも】</strong>配布（ペナルティなし）
                         </div>
                       </button>
 
@@ -1270,7 +1272,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                       >
                         <div className="font-bold text-xs text-amber-300">🟡 1回失敗 ➔ 2回目で成功</div>
                         <div className="mt-1 text-[10.5px] text-slate-200">
-                          Day 1では証言カードを<strong>【1枚だけ】</strong>配布。残り1枚は<strong>Day 2以降の調査枠</strong>へ
+                          Day 1では証言資料を<strong>【1枚だけ】</strong>配布。残り1枚は<strong>Day 2以降の調査枠</strong>へ
                         </div>
                       </button>
 
@@ -1285,7 +1287,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                       >
                         <div className="font-bold text-xs text-rose-300">🔴 2回とも失敗（自動成功）</div>
                         <div className="mt-1 text-[10.5px] text-slate-200">
-                          Day 1での証言カード配布は<strong>【0枚】</strong>。2枚とも<strong>Day 2以降の調査枠</strong>へ
+                          Day 1での証言資料配布は<strong>【0枚】</strong>。2枚とも<strong>Day 2以降の調査枠</strong>へ
                         </div>
                       </button>
                     </div>
@@ -1326,15 +1328,15 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     <div className="rounded border border-slate-800 bg-slate-950/90 p-3 space-y-2">
                       <span className="font-bold text-emerald-300 block">
                         {day1FailureCount === 0
-                          ? "📢 【GMからのアナウンス：1発救助成功（証言カード2枚とも配布）】"
+                          ? "📢 【GMからのアナウンス：1発救助成功（証言資料2枚とも配布）】"
                           : day1FailureCount === 1
-                          ? "📢 【GMからのアナウンス：リトライ後の救助成功（証言カード1枚のみ配布・残り1枚はDay 2以降へ）】"
-                          : "📢 【GMからのアナウンス：2回失敗後の自動救助（証言カード0枚・2枚ともDay 2以降へ）】"}
+                          ? "📢 【GMからのアナウンス：リトライ後の救助成功（証言資料1枚のみ配布・残り1枚はDay 2以降へ）】"
+                          : "📢 【GMからのアナウンス：2回失敗後の自動救助（証言資料0枚・2枚ともDay 2以降へ）】"}
                       </span>
                       {day1FailureCount === 0 ? (
                         <div className="space-y-1.5 text-slate-200">
                           <p>
-                            「巡視船が指定された東北東の海域へ急行し、暗礁群の手前で漂流していた遭難船『パパズドルフィン』を発見・接舷しました！ 荒波のなか間一髪で船長とダイバーたちの全員救出に成功しました。救助された船長とダイバーグループから、それぞれ証言と荷物の情報が得られましたのでカードを2枚ともお渡しします」
+                            「巡視船が指定された東北東の海域へ急行し、暗礁群の手前で漂流していた遭難船『パパズドルフィン』を発見・接舷しました！ 荒波のなか間一髪で船長とダイバーたちの全員救出に成功しました。救助された船長とダイバーグループから、それぞれ証言と荷物の情報が得られましたので資料を2枚ともお渡しします」
                           </p>
                           <p className="text-emerald-300 font-bold text-[11px]">
                             👉 GM対応：『EV-08：船長の証言』と『EV-07：大型冷凍ボックス』の【2枚とも】その場でプレイヤーへ渡します。
@@ -1358,7 +1360,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                             （2回目も失敗時・GMからのアナウンス）：「指定海域からは外れていましたが、東北東の暗礁群手前を漂流していた遭難船を現場隊が目視で辛うじて発見し、緊急曳航・救助に成功しました！ しかし救助作業と荒天対応に全力を割いたため、本日の現場聴取は打ち切りとなります。『船長の証言（EV-08）』と『大型冷凍ボックス（EV-07）』の2枚は、明日Day 2以降の調査枠として選択可能になります」
                           </p>
                           <p className="text-rose-300 font-bold text-[11px]">
-                            👉 GM対応：Day 1ではカードを渡さず、【2枚とも】Day 2以降の現地調査枠へ繰り越します。
+                            👉 GM対応：Day 1では資料を渡さず、【2枚とも】Day 2以降の現地調査枠へ繰り越します。
                           </p>
                         </div>
                       )}
@@ -1497,7 +1499,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                             </div>
                             {carryOverActions.length > 0 && (
                               <span className="rounded bg-amber-950 border border-amber-700 px-2 py-0.5 text-[10px] font-bold text-amber-300">
-                                ⚠️ Day 1未取得の証言カード {carryOverActions.length}枚が追加されています
+                                ⚠️ Day 1未取得の証言資料 {carryOverActions.length}枚が追加されています
                               </span>
                             )}
                           </div>
@@ -1839,7 +1841,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
 
                     <div className="rounded bg-slate-950/80 border border-amber-900/40 p-3 text-[11px] text-amber-200">
                       <p className="font-semibold text-white mb-1">
-                        🎙️ 総合オペレーター 長津のアナウンス（NG-02 ／ Day 3 途中①指令書）:
+                        🎙️ 総合オペレーターからのアナウンス（NG-01 ／ Day 3 途中①指令書）:
                       </p>
                       <blockquote className="border-l-2 border-amber-500 pl-3 py-1 text-slate-200 italic leading-relaxed">
                         「――洋上捜索ヘリより緊急入電！ アクティブソナーにより鳥島沖の深海で巨大生物の現在位置を捕捉いたしました！ これまでの移動経路と時刻から算出すると、巨大生物は【時速約6km・日速約150km】のペースで北上を続けており、このまま進めば明日（Day 4）にはさらに北方の【明神礁（みょうじんしょう）周辺】へ到達する見込みです！」
@@ -2469,11 +2471,11 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     </div>
                   </div>
 
-                  {/* フェーズ1.5：魚雷攻撃失敗（深海での復活）＆ 防衛省作戦本部からの緊急入電（NG-06 ＆ DAY 5 指令書） */}
+                  {/* フェーズ1.5：魚雷攻撃失敗（深海での復活）＆ 防衛省作戦本部からの緊急入電（NG-05 ＆ DAY 5 指令書） */}
                   <div className="rounded-xl border border-red-800 bg-[#1e0d14] p-3.5 space-y-2.5 shadow-lg">
                     <span className="font-bold text-red-400 text-xs flex items-center gap-1.5 border-b border-red-900/50 pb-1.5">
                       <ShieldAlert className="h-4 w-4 text-red-400 animate-pulse" />
-                      【フェーズ1.5（Day 5 開始時）：危機到達まで残り48時間 ＆ 海上自衛隊の魚雷攻撃失敗・防衛省からの緊急照会（NG-06 ＆ DAY 5 指令書）】
+                      【フェーズ1.5（Day 5 開始時）：危機到達まで残り48時間 ＆ 海上自衛隊の魚雷攻撃失敗・防衛省からの緊急照会（NG-05 ＆ DAY 5 指令書）】
                     </span>
                     <div className="rounded-lg bg-black/60 border border-red-700/80 p-3 text-[11px] text-red-200 space-y-2">
                       <strong className="text-red-300 block font-bold">💥 【防衛省作戦本部より貝浜（PC2）への直通無線（GM読み上げ用台本）】</strong>
@@ -2784,7 +2786,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
 
                     {/* 長津の仲介アナウンス */}
                     <div className="bg-black/50 p-2.5 rounded border border-cyan-950 text-slate-200 font-mono text-[11px] space-y-1">
-                      <strong className="text-cyan-300 block font-bold">📢 【長津の電話交渉前アナウンス（Day 6 途中①指令書 ／ 7名時はPC7長津の特別配布カードSP-07に基づく）】:</strong>
+                      <strong className="text-cyan-300 block font-bold">📢 【オペレーターの電話交渉前アナウンス（Day 6 途中①指令書 ／ 7名時はPC7長津の個別資料SP-07に基づく）】:</strong>
                       <p className="italic text-cyan-100 leading-relaxed">
                         （🎙️ 総合オペレーター 長津）:「――クジラを駿河湾へ呼び寄せる『新言語の祝詞音声』がついに完成しましたね！ しかし、この音声を太平洋全域のクジラに届けるには海上自衛隊の協力が不可欠です。実は、防衛省で自衛隊部隊の運用を統括する運用企画局長の岸部（きしべ）は私の親戚（叔父）にあたりまして、直通の連絡先があります。ただ、厳格なリアリストである岸部局長がこんな作戦を簡単に許可してくれるかどうか……。みなさん、私にできることは連絡して回線を繋ぐことだけです。今から直通回線を繋ぎますので、説得を頼みますね！」
                       </p>
@@ -2858,7 +2860,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                           </p>
                           <div className="text-emerald-300 bg-emerald-950/40 p-1.5 rounded border border-emerald-900/60 space-y-0.5">
                             <strong>🎯 反論から導き出させる解答:</strong>
-                            <p>・小笠原〜伊豆諸島沖の太平洋に散らばるクジラの群れが、音を受け取ってから全速力で泳いで駿河湾へ集結するには<strong>6〜8時間の移動時間</strong>が必要（浪寄の特別配布カードSP-06）。</p>
+                            <p>・小笠原〜伊豆諸島沖の太平洋に散らばるクジラの群れが、音を受け取ってから全速力で泳いで駿河湾へ集結するには<strong>6〜8時間の移動時間</strong>が必要（浪寄の個別資料SP-06）。</p>
                             <p>・巨大生物は明朝には駿河湾へ到達するため、6〜8時間前である<strong>今夜（前日の深夜）のうちに音の発信を開始しなければ物理的に絶対間に合わない！</strong></p>
                           </div>
                         </div>
@@ -2881,7 +2883,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     <div className="flex items-center justify-between border-b border-cyan-800/40 pb-1.5">
                       <span className="font-bold text-cyan-300 text-xs flex items-center gap-1.5">
                         <Sparkles className="h-4 w-4 text-cyan-400" />
-                        【フェーズ4.5：深夜の潜水艦SOFAR層での人工音源・大出力放流開始（NG-07）】
+                        【フェーズ4.5：深夜の潜水艦SOFAR層での人工音源・大出力放流開始（NG-06）】
                       </span>
                       <span className="text-[10px] text-cyan-300 font-mono bg-cyan-950 px-2 py-0.5 rounded border border-cyan-800">
                         潜水艦SOFAR放流開始
@@ -2889,7 +2891,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     </div>
                     <div className="rounded-lg bg-black/60 border border-cyan-900/60 p-2.5 text-[11px] text-slate-200 space-y-1.5">
                       <strong className="text-cyan-300 block font-bold">
-                        📢 【長津の深夜潜水艦放流開始アナウンス（GM読み上げ用 ／ 長津カード NG-07）】:
+                        📢 【深夜潜水艦放流開始アナウンス（GM読み上げ用 ／ 長津メモ NG-06）】:
                       </strong>
                       <p className="italic leading-relaxed font-mono text-cyan-100">
                         （🎙️ 総合オペレーター 長津）:「――海上自衛隊の潜水艦が水深1,000mの深海SOFAR層へ到達！ 水中スピーカー（水中音響送信機）より、人工音源（新言語祝詞）の大出力での放流を開始いたしました！ 音波はSOFAR層に乗って、太平洋全域へと急速に拡散しています！ あとは夜明けの決戦までに、マッコウクジラの大群が駿河湾へ集結してくれるのを祈りましょう！」
@@ -2957,7 +2959,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     <div className="flex items-center justify-between border-b border-cyan-800/40 pb-1.5">
                       <span className="font-bold text-cyan-300 text-xs flex items-center gap-1.5">
                         <Radio className="h-4 w-4 text-cyan-400 animate-pulse" />
-                        <span>📢 【フェーズ2：総合オペレーター 長津 作戦成功アナウンス（NG-08-1・NG-08-2）】</span>
+                        <span>📢 【フェーズ2：オペレーター 作戦成功アナウンス（NG-07-1・NG-07-2）】</span>
                       </span>
                     </div>
                     <div className="space-y-2 bg-black/50 p-3 rounded border border-cyan-950 text-slate-100 font-mono text-[11px] leading-relaxed">
@@ -2989,7 +2991,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                   <div className="rounded-xl border border-blue-900/80 bg-[#0d162b] p-3.5 space-y-2.5 shadow-md">
                     <span className="font-bold text-blue-300 text-xs flex items-center gap-1.5 border-b border-blue-900/40 pb-1.5">
                       <Shield className="h-4 w-4 text-blue-400" />
-                      【フェーズ3：防衛省幹部からの直通電話・秘匿カード配布 ＆ 岸部からの小笠原班への緊急解析要請（last-mission ➔ 吉備津連絡）】
+                      【フェーズ3：防衛省幹部からの直通電話・個別資料配布 ＆ 岸部からの小笠原班への緊急解析要請（last-mission ➔ 吉備津連絡）】
                     </span>
                     <div className="rounded bg-black/60 border border-blue-800/60 p-3 text-[11px] text-blue-100 space-y-2.5 font-mono">
                       <p className="text-slate-400 text-[10px] italic">
@@ -3004,7 +3006,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                         <strong className="text-cyan-200 font-bold">君たちの功績を出さず、国家防衛上の機密として処理したい。だが、君たちの功績として発表し、海上自衛隊は何もせずに解決できたとすることも、今ならばできる。クジラの祝詞などの詳細は伏せるがね。機転を効かせたヒーローとしてメディアにも取り上げてもらうことになる。今、どちらを選ぶか決めてほしい。このあとの政府の発表内容に関わる</strong>」
                       </p>
                       <div className="rounded bg-blue-950/60 border border-blue-700/60 p-2 text-[10px] text-amber-300 font-bold">
-                        👉 GM進行メモ①: ここでDay 7秘匿カード全7枚（SP-08〜SP-14）を配布し、続けて【岸部（運用企画局長）から小笠原現地メンバーへの緊急連絡】を割り込ませます。
+                        👉 GM進行メモ①: ここでDay 7個別資料全7枚（SP-08〜SP-14）を配布し、続けて【岸部（運用企画局長）から小笠原現地メンバーへの緊急連絡】を割り込ませます。
                       </div>
 
                       <div className="rounded bg-amber-950/50 border border-amber-700/70 p-2.5 space-y-1.5 text-amber-100">
@@ -3069,7 +3071,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     {/* パターンA */}
                     <div className="rounded bg-black/60 border border-red-800/60 p-3 text-[11px] text-red-100 space-y-2 font-mono">
                       <div className="text-amber-300 font-bold text-xs border-b border-red-900/50 pb-1">
-                        ▼ パターンA：「自衛隊の作戦によって完全消滅した（自衛隊の功績）」を選んだ場合（NG-09）
+                        ▼ パターンA：「自衛隊の作戦によって完全消滅した（自衛隊の功績）」を選んだ場合（報道A）
                       </div>
                       <p className="text-slate-400 text-[10px] italic">
                         （画面が切り替わり、ニューススタジオの引き締まったアナウンサーの声が流れる）
@@ -3086,7 +3088,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     {/* パターンB */}
                     <div className="rounded bg-black/60 border border-emerald-800/60 p-3 text-[11px] text-emerald-100 space-y-2 font-mono">
                       <div className="text-emerald-300 font-bold text-xs border-b border-emerald-900/50 pb-1">
-                        ▼ パターンB：「合同対策本部の作戦が奏功し、完全消滅は自衛隊が確認できた（自分たちの功績）」を選んだ場合（NG-10）
+                        ▼ パターンB：「合同対策本部の作戦が奏功し、完全消滅は自衛隊が確認できた（自分たちの功績）」を選んだ場合（報道B）
                       </div>
                       <p className="text-slate-400 text-[10px] italic">
                         （画面が切り替わり、ニューススタジオの引き締まったアナウンサーの声が流れる）
@@ -3130,7 +3132,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
               <div className="mb-4 rounded-xl border border-amber-700/70 bg-amber-950/20 p-3 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
-                    🃏 Day {currentDay} 特別配布カード（各キャラクター専用）
+                    📑 Day {currentDay} 個別資料（各キャラクター専用）
                   </span>
                   <span className="rounded bg-amber-900/80 px-1.5 py-0.5 text-[9px] font-bold text-amber-200">
                     {daySpecialCards.length}枚配布
@@ -3218,7 +3220,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
               if (displayedEvidences.length === 0) {
                 return (
                   <div className="rounded border border-dashed border-slate-800 p-4 text-center text-xs text-slate-500">
-                    このDayに新たに配る直接カードはありません
+                    このDayに新たに配る直接資料はありません
                   </div>
                 );
               }
@@ -3332,7 +3334,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
 
             {(project.evidences || []).filter((e) => e.foundPhase === currentDay).length === 0 && (
               <div className="rounded border border-dashed border-slate-800 p-4 text-center text-xs text-slate-500">
-                このDayに新たに配る直接カードはありません
+                このDayに新たに配る直接資料はありません
               </div>
             )}
           </div>
@@ -3691,7 +3693,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     『{project.title}』 Day 1〜Day 7 成功・失敗分岐フローチャート（A4・1枚完結）
                   </h3>
                   <p className="text-[11px] text-slate-400">
-                    Day 1の救助再挑戦＆証言カード繰越、Day 4の東京湾誤答時の攻撃遅延＆嫌味、Day 6の岸部局長による反論誘導をA4・1枚のチャート図に凝縮
+                    Day 1の救助再挑戦＆証言資料繰越、Day 4の東京湾誤答時の攻撃遅延＆嫌味、Day 6の岸部局長による反論誘導をA4・1枚のチャート図に凝縮
                   </p>
                 </div>
               </div>

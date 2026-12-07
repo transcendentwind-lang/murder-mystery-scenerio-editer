@@ -123,7 +123,7 @@ export const GmOnePageFlowchart: React.FC<GmOnePageFlowchartProps> = ({
                   <span className="ml-1.5 text-slate-800">
                     NPC証言は<strong>1つだけ</strong>Day 1で獲得 ／{" "}
                     <strong className="text-rose-800 underline">
-                      残り1つは翌日以降の証拠カードとして取得可能
+                      残り1つは翌日以降の証拠資料として取得可能
                     </strong>
                   </span>
                 </div>
@@ -134,7 +134,7 @@ export const GmOnePageFlowchart: React.FC<GmOnePageFlowchartProps> = ({
                   <span className="ml-1.5 text-slate-800">
                     <strong>自動的に救助成功</strong>とする（Day 1獲得0個） ／{" "}
                     <strong className="text-rose-900 underline">
-                      2つとも証言は翌日以降の証拠カードとして取得可能
+                      2つとも証言は翌日以降の証拠資料として取得可能
                     </strong>
                   </span>
                 </div>
@@ -175,10 +175,10 @@ export const GmOnePageFlowchart: React.FC<GmOnePageFlowchartProps> = ({
           <div className="col-span-9 p-2 bg-slate-50/70 flex items-center text-[10.5px]">
             <div className="w-full space-y-0.5">
               <div className="font-bold text-slate-900">
-                🔵【共通進行】各PCが調査アクションを選択し、証拠カードを取得・共有
+                🔵【共通進行】各PCが調査アクションを選択し、証拠資料を取得・共有
               </div>
               <div className="text-[10px] text-rose-900 font-semibold">
-                📌 Day 1引き継ぎ反映：Day 1で未取得の証言カード（1枚または2枚）がある場合、このDay 2以降の証拠カード選択枠に追加して取得可能にする
+                📌 Day 1引き継ぎ反映：Day 1で未取得の証言資料（1枚または2枚）がある場合、このDay 2以降の証拠資料選択枠に追加して取得可能にする
               </div>
             </div>
           </div>
@@ -348,7 +348,7 @@ export const GmOnePageFlowchart: React.FC<GmOnePageFlowchartProps> = ({
           <div className="col-span-9 p-2 bg-slate-50/70 flex items-center text-[10.5px]">
             <div className="w-full space-y-0.5">
               <div className="font-bold text-slate-900">
-                🔵【共通進行】長津より残距離240km・時速5kmで【残り48時間】と報告 ／ 魚雷命中後も深海で元の大きさに戻る傾向（NG-06・Day 5 途中①）
+                🔵【共通進行】オペレーターより残距離240km・時速5kmで【残り48時間】と報告 ／ 魚雷命中後も深海で元の大きさに戻る傾向（NG-05・Day 5 開始時）
               </div>
             </div>
           </div>
@@ -458,7 +458,7 @@ export const GmOnePageFlowchart: React.FC<GmOnePageFlowchartProps> = ({
           <div className="col-span-9 p-2 bg-slate-50/70 grid grid-cols-2 gap-2 text-[10px]">
             <div className="rounded border-2 border-indigo-600 bg-indigo-50/70 px-2.5 py-1 flex flex-col justify-center">
               <div className="font-black text-indigo-950">
-                🟦【A案：自衛隊の戦果として発表（NG-09）】
+                🟦【A案：自衛隊の戦果として発表（報道A）】
               </div>
               <div className="text-[9.5px] text-slate-700">
                 功績を国家防衛機密とし、海上自衛隊の実弾掃討で駆除したと発表する結末
@@ -466,7 +466,7 @@ export const GmOnePageFlowchart: React.FC<GmOnePageFlowchartProps> = ({
             </div>
             <div className="rounded border-2 border-amber-600 bg-amber-50/70 px-2.5 py-1 flex flex-col justify-center">
               <div className="font-black text-amber-950">
-                🟧【B案：合同対策本部のヒーロー功績として発表（NG-10）】
+                🟧【B案：合同対策本部のヒーロー功績として発表（報道B）】
               </div>
               <div className="text-[9.5px] text-slate-700">
                 祝詞の詳細は伏せつつ、対策本部が特別な薬で無力化した英雄として発表する結末
