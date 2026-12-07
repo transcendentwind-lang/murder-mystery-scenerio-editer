@@ -430,7 +430,7 @@ export const CharactersEvidenceManager: React.FC<CharactersEvidenceManagerProps>
             <div className="flex flex-col gap-2 overflow-y-auto pr-1 lg:col-span-4">
               <div className="mb-1 flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-400">
-                  海難救助対策チーム ({characters.length}名)
+                  合同対策本部 ({characters.length}名)
                 </span>
                 <span className="rounded bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold text-indigo-300">
                   {playerCount === 7 ? "7名編成（長津PC参加）" : "6名編成（標準・長津GM）"}

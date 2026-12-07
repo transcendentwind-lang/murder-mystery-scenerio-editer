@@ -36,7 +36,7 @@ export function generateSynopsisMarkdown(project: MMProject): string {
 
   md += `## 💡 4. コアギミック (生態系捕食 × クジラ言語パズル × メッセージリレー)\n${project?.gimmickOverview || ""}\n\n`;
 
-  md += `## 👥 5. 登場人物一覧（対策チーム ${playerCount}名: 海上保安庁東京本部2名 ＋ 小笠原現地${playerCount === 5 ? "3名" : "4名"}）\n`;
+  md += `## 👥 5. 登場人物一覧（合同対策本部 ${playerCount}名: 海上保安庁東京本部2名 ＋ 小笠原現地${playerCount === 5 ? "3名" : "4名"}）\n`;
   chars.forEach((c) => {
     md += `### ${c.name} (${c.profession})\n`;
     md += `- **配置**: ${c.location === "headquarters" ? "海上保安庁東京本部" : "小笠原現場"}\n`;
@@ -81,7 +81,7 @@ export function generateSynopsisPlainText(project: MMProject): string {
   text += `■ 4. コアギミック・独自性（生態系捕食 × クジラ言語パズル × メッセージリレー）\n`;
   text += `${project?.gimmickOverview || ""}\n\n`;
 
-  text += `■ 5. 登場人物（海難救助対策チーム ${playerCount}名: 海上保安庁東京本部2名 ＋ 小笠原現地${playerCount === 5 ? "3名" : "4名"}）\n`;
+  text += `■ 5. 登場人物（合同対策本部 ${playerCount}名: 海上保安庁東京本部2名 ＋ 小笠原現地${playerCount === 5 ? "3名" : "4名"}）\n`;
   chars.forEach((c) => {
     text += `・${c.name} (${c.profession}) [${c.location === "headquarters" ? "海上保安庁東京本部" : "小笠原現場"}]\n`;
     text += `  概要: ${c.handout?.publicProfile || ""}\n\n`;
@@ -310,7 +310,7 @@ export function generateFullScriptMarkdown(project: MMProject): string {
   md += `     - 💡【A案でのクジラ退避メッセージ】：仮にA案であっても、クジラへの退避メッセージ（例：「ド・ドーッカッカッ（人間とクジラ）」「チ・トン・チ（約束）」「ポ・ポポン（南）」「タタ・タト・トン（逃げろ）」など、「逃げろ」を含むメッセージ）を送ることで魚雷・爆雷を回避してもらうことも可能。\n`;
   md += `     - 🟣【第3の選択（GM裁量交渉）】：プレイヤーから「爆雷を投下させず、かつ自衛隊を立てる選択」が提案された場合、幹部（岸部）は『現場も無意味な攻撃を望んではいない。だが、その方法は総理の指示と違う行動をとることになる。あらためて進言するが、我々は総理に嘘を吐くことはできない。ご納得いただけるかは分からない』と返し、その場のGM裁量で交渉を行う（参考案：自衛隊の深海音響作戦が奏功、国民の生命と国土を守ることを優先等）。\n`;
   md += `  4. 【テレビ臨時ニュース（政府公式発表の全国報道・GM読み上げ・2パターン分岐）】\n`;
-  md += `     - プレイヤーの選択に応じ、パターンA（報道A：海上自衛隊が撃滅と報道）またはパターンB（報道B：合同対策本部が特別な薬で無力化したヒーローとして報道）をGMが読み上げる。\n`;
+  md += `     - プレイヤーの選択に応じ、パターンA（報道A：海上自衛隊が撃滅と報道）またはパターンB（報道B：海洋災害合同対策本部が独自の無力化作戦で日本を救ったヒーローとして報道）をGMが読み上げる。\n`;
   md += `  5. 【エピローグ（それぞれの日常へ）】\n`;
   md += `     - 朝潮の指揮で合同対策本部を解散し、メンバーたちはそれぞれの日常へと帰還する。\n\n`;
   md += `---\n\n`;

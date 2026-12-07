@@ -197,7 +197,7 @@ const NAMETAG_ITEMS: NametagItem[] = [
     pcCode: "GM",
     name: "進行役",
     ruby: "ゲームマスター",
-    profession: "合同海難対策本部 統括進行",
+    profession: "合同対策本部 統括進行",
     location: "司令統括デスク",
     locationBadge: "司令統括",
     accentColor: "#0f172a",
@@ -1610,7 +1610,7 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
       nagatsuAnnouncements: [
         {
           sourceLabel: "『DAY 2 指令書』と同文",
-          text: "「気象庁および上層部より緊急アラートを受信いたしました。西之島沖にて海底火山の突発噴火が発生。周辺船舶の避難誘導および火山活動の厳重監視を行う必要があるため、当合同対策チームは当面の間【即応体制を維持】せよとの通達です。西之島周辺海域を中心として『火山性の地殻振動』が観測されており、同時に海中を移動する巨大な生物の目撃情報が相次いで寄せられています。すべての調査に一度に手を回す余裕はありませんので、優先度を決めて調査をお願いします。」",
+          text: "「気象庁および上層部より緊急アラートを受信いたしました。西之島沖にて海底火山の突発噴火が発生。周辺船舶の避難誘導および火山活動の厳重監視を行う必要があるため、当チームを『海洋災害合同対策本部』へ格上げし、当面の間【即応体制を維持】せよとの通達です。西之島周辺海域を中心として『火山性の地殻振動』が観測されており、同時に海中を移動する巨大な生物の目撃情報が相次いで寄せられています。すべての調査に一度に手を回す余裕はありませんので、優先度を決めて調査をお願いします。」",
         },
       ],
       gmGuides: [
@@ -2135,7 +2135,7 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
           branchBadge: "📺 選択肢B：「合同対策本部の作戦が奏功し、完全消滅は自衛隊が確認できた（自分たちの功績）」を選んだ場合（Day 7 報道B）",
           tone: "emerald",
           speakerLabel: "📢 GM読み上げ：テレビ臨時ニュース（報道B）",
-          text: "「――政府・非常災害対策本部からの臨時記者会見の模様をお伝えします。伊豆諸島から駿河湾にかけての連続海底噴火と富士山の火山性微動について、内閣官房長官は先ほど、危機事態が完全に沈静化したと発表しました。西之島沖から駿河トラフへ北上していた『未確認の超巨大海洋生物』が海底マグマ網を刺激していたことが判明。今朝未明、海上保安庁・気象庁・海洋科学大学などによる『合同対策本部』の特別チームが機転を効かせた独自の無力化作戦を敢行して見事に奏功し、現場に展開していた海上自衛隊の潜水艦部隊がその完全消滅を確認したため、実弾による武力攻撃は不要となったとのことです。これを受け気象庁は富士山の噴火警戒レベルを【レベル1】へ引き下げ、総理大臣は『一発の砲火も交えず、現場の機転と科学の力で日本を救った合同対策本部のメンバーは我が国の誇りでありヒーローである』と称える声明を発表しています――」",
+          text: "「――政府・非常災害対策本部からの臨時記者会見の模様をお伝えします。伊豆諸島から駿河湾にかけての連続海底噴火と富士山の火山性微動について、内閣官房長官は先ほど、危機事態が完全に沈静化したと発表しました。西之島沖から駿河トラフへ北上していた『未確認の超巨大海洋生物』が海底マグマ網を刺激していたことが判明。今朝未明、海上保安庁・気象庁・海洋科学大学などによる『海洋災害合同対策本部』の特別チームが機転を効かせた独自の無力化作戦を敢行して見事に奏功し、現場に展開していた海上自衛隊の潜水艦部隊がその完全消滅を確認したため、実弾による武力攻撃は不要となったとのことです。これを受け気象庁は富士山の噴火警戒レベルを【レベル1】へ引き下げ、総理大臣は『一発の砲火も交えず、現場の機転と科学の力で日本を救った海洋災害合同対策本部のメンバーは我が国の誇りでありヒーローである』と称える声明を発表しています――」",
         },
       ],
       gmGuides: [
@@ -2209,7 +2209,7 @@ ${PRE_GAME_GM_ANNOUNCEMENT_PART2}
 📢【GMからの開始描写】：「Day 2を迎えました。本日も東京・霞が関にある海上保安庁本部の会議室（3名）と、小笠原・父島にある海上保安庁支部の会議室（4名）にそれぞれメンバーが集まり、両会議室を通信回線で繋いで対策にあたっています。」
 
 ┏━━ 📡 オペレーターからの案内（『DAY 2 指令書』と同文） ━━┓
-「気象庁および上層部より緊急アラートを受信いたしました。西之島沖にて海底火山の突発噴火が発生。周辺船舶の避難誘導および火山活動の厳重監視を行う必要があるため、当合同対策チームは当面の間【即応体制を維持】せよとの通達です。西之島周辺海域を中心として『火山性の地殻振動』が観測されており、同時に海中を移動する巨大な生物の目撃情報が相次いで寄せられています。すべての調査に一度に手を回す余裕はありませんので、優先度を決めて調査をお願いします。」
+「気象庁および上層部より緊急アラートを受信いたしました。西之島沖にて海底火山の突発噴火が発生。周辺船舶の避難誘導および火山活動の厳重監視を行う必要があるため、当チームを『海洋災害合同対策本部』へ格上げし、当面の間【即応体制を維持】せよとの通達です。西之島周辺海域を中心として『火山性の地殻振動』が観測されており、同時に海中を移動する巨大な生物の目撃情報が相次いで寄せられています。すべての調査に一度に手を回す余裕はありませんので、優先度を決めて調査をお願いします。」
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
 ■ DAY 2 フェーズ2：優先調査項目の選択（東京2枠・小笠原2枠） ＆ 調査結果の共有
@@ -2422,7 +2422,7 @@ ${PRE_GAME_GM_ANNOUNCEMENT_PART2}
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
 ┏━━ 📺 GM読み上げ：テレビ臨時ニュース（選択肢B：報道B） ━━┓
-「――政府・非常災害対策本部からの臨時記者会見の模様をお伝えします。伊豆諸島から駿河湾にかけての連続海底噴火と富士山の火山性微動について、内閣官房長官は先ほど、危機事態が完全に沈静化したと発表しました。西之島沖から駿河トラフへ北上していた『未確認の超巨大海洋生物』が海底マグマ網を刺激していたことが判明。今朝未明、海上保安庁・気象庁・海洋科学大学などによる『合同対策本部』の特別チームが機転を効かせた独自の無力化作戦を敢行して見事に奏功し、現場に展開していた海上自衛隊の潜水艦部隊がその完全消滅を確認したため、実弾による武力攻撃は不要となったとのことです。これを受け気象庁は富士山の噴火警戒レベルを【レベル1】へ引き下げ、総理大臣は『一発の砲火も交えず、現場の機転と科学の力で日本を救った合同対策本部のメンバーは我が国の誇りでありヒーローである』と称える声明を発表しています――」
+「――政府・非常災害対策本部からの臨時記者会見の模様をお伝えします。伊豆諸島から駿河湾にかけての連続海底噴火と富士山の火山性微動について、内閣官房長官は先ほど、危機事態が完全に沈静化したと発表しました。西之島沖から駿河トラフへ北上していた『未確認の超巨大海洋生物』が海底マグマ網を刺激していたことが判明。今朝未明、海上保安庁・気象庁・海洋科学大学などによる『海洋災害合同対策本部』の特別チームが機転を効かせた独自の無力化作戦を敢行して見事に奏功し、現場に展開していた海上自衛隊の潜水艦部隊がその完全消滅を確認したため、実弾による武力攻撃は不要となったとのことです。これを受け気象庁は富士山の噴火警戒レベルを【レベル1】へ引き下げ、総理大臣は『一発の砲火も交えず、現場の機転と科学の力で日本を救った海洋災害合同対策本部のメンバーは我が国の誇りでありヒーローである』と称える声明を発表しています――」
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛`,
 };
 
@@ -2597,12 +2597,12 @@ function getGmNoteForDay(project: MMProject, dayNumber: number): GmProgressionNo
       (dayNumber === 0 && (!existing.readAloudScript.includes("ゲーム開始前 フェーズ1") || existing.readAloudScript.includes("天藍蒼穹") || existing.readAloudScript.includes("最終的な決定権と責任") || existing.readAloudScript.includes("もし6人の場合、長津は不在となります"))) ||
       (dayNumber >= 1 && !existing.readAloudScript.includes("【GMからの開始描写】")) ||
       (dayNumber === 1 && (existing.readAloudScript.includes("ゲーム開始前アナウンス") || existing.readAloudScript.includes("これより合同海難救助チームを開設します") || !existing.readAloudScript.includes("出港記録によると") || !existing.readAloudScript.includes("ダイビングスーツを着た男性"))) ||
-      (dayNumber === 2 && (existing.readAloudScript.includes("3つの調査項目から1つ") || existing.readAloudScript.includes("SP-03"))) ||
+      (dayNumber === 2 && (existing.readAloudScript.includes("3つの調査項目から1つ") || existing.readAloudScript.includes("SP-03") || !existing.readAloudScript.includes("海洋災害合同対策本部"))) ||
       (dayNumber === 3 && (existing.readAloudScript.includes("時速6.25km") || existing.readAloudScript.includes("移動スピードを算出し") || !existing.readAloudScript.includes("D-2"))) ||
       (dayNumber === 4 && (!existing.readAloudScript.includes("自由に閲覧可能") || !existing.readAloudScript.includes("SP-03") || !existing.readAloudScript.includes("特別措置法案") || existing.readAloudScript.includes("昨日ヘリコプターで鳥島沖へ出動していた"))) ||
       (dayNumber === 5 && (!existing.readAloudScript.includes("ダイブコンピュータ") || existing.readAloudScript.includes("SP-06") || existing.readAloudScript.includes("なぜ北上し、富士山を目指すのか") || existing.readAloudScript.includes("3つの研究内容") || !existing.readAloudScript.includes("クジラの尾びれの木彫り") || existing.readAloudScript.includes("構文のメモを取っていたよ"))) ||
       (dayNumber === 6 && (existing.readAloudScript.includes("目安15分") || !existing.readAloudScript.includes("SP-06") || existing.readAloudScript.includes("徹夜で回収した") || existing.readAloudScript.includes("EV-26"))) ||
-      (dayNumber === 7 && (!existing.readAloudScript.includes("SP-14") || !existing.readAloudScript.includes("last-mission")));
+      (dayNumber === 7 && (!existing.readAloudScript.includes("SP-14") || !existing.readAloudScript.includes("last-mission") || !existing.readAloudScript.includes("海洋災害合同対策本部")));
 
     const script = isOldDefaultScript ? defaultNarration : existing.readAloudScript;
 
@@ -9792,7 +9792,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                   <div className="nametag-print-sheet mx-auto bg-white p-3 sm:p-5 print:p-0 rounded border border-slate-200 print:border-0 shadow-sm print:shadow-none">
                     {/* シート最上部の微小ガイド（印刷時のみ・用紙上端） */}
                     <div className="hidden print:flex items-center justify-between text-[8px] text-slate-400 pb-1 border-b border-slate-200 mb-2">
-                      <span>【合同海難対策本部 公式ネームタグ中紙】 A4判・8面 （PC1〜PC7 ＋ GM進行役）</span>
+                      <span>【合同対策本部 公式ネームタグ中紙】 A4判・8面 （PC1〜PC7 ＋ GM進行役）</span>
                       <span>✂ 破線に沿って切り離して市販の首下げ名札ケースへ入れてください</span>
                     </div>
 
