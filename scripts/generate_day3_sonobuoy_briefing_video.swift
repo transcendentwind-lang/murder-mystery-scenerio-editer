@@ -693,187 +693,130 @@ func drawBottomCaption(_ ctx: CGContext, text: String, alpha: Double, accentColo
     ctx.restoreGState()
 }
 
-// MARK: - ACT 1 (0.0s – 9.0s): Intro & Mission Overview
+// MARK: - ACT 1 (0.0s – 8.0s): Intro & Large Mission Overview (No Regional Map)
 
 func drawAct1(_ ctx: CGContext, time: Double, alpha: Double) {
     guard alpha > 0.005 else { return }
     ctx.saveGState()
 
-    // Right-side Regional Volcanic Arc Map Panel (x: 920..1860, y: 106..936)
-    let mapRect = CGRect(x: 920, y: 108, width: 936, height: 820)
-    fillRoundedRect(ctx, rect: mapRect, radius: 18, fill: rgba(6, 17, 34, 0.94 * alpha), stroke: rgba(14, 165, 233, 0.55 * alpha), lineWidth: 2.0)
-
-    ctx.saveGState()
-    ctx.clip(to: mapRect)
-
-    // Lat/Lon subtle grid inside map
-    ctx.setStrokeColor(rgba(56, 189, 248, 0.14 * alpha))
-    ctx.setLineWidth(1.0)
-    for i in 1..<8 {
-        let lx = 920.0 + Double(i) * (936.0 / 8.0)
-        ctx.move(to: CGPoint(x: lx, y: 108)); ctx.addLine(to: CGPoint(x: lx, y: 928))
-    }
-    for j in 1..<7 {
-        let ly = 108.0 + Double(j) * (820.0 / 7.0)
-        ctx.move(to: CGPoint(x: 920, y: ly)); ctx.addLine(to: CGPoint(x: 1856, y: ly))
-    }
-    ctx.strokePath()
-
-    // Radar sweep on map
-    let sweepAngle = time * 1.1
-    let mapCX = 1380.0
-    let mapCY = 460.0
-    for r in [130.0, 250.0, 370.0] {
-        ctx.setStrokeColor(rgba(56, 189, 248, 0.16 * alpha))
-        ctx.setLineWidth(1.2)
-        ctx.addEllipse(in: CGRect(x: mapCX - r, y: mapCY - r, width: r * 2, height: r * 2))
+    // Subtle deep-sea radar rings behind left title column for maritime atmosphere
+    let radarCX = 385.0
+    let radarCY = 460.0
+    for r in [150.0, 270.0, 390.0] {
+        ctx.setStrokeColor(rgba(56, 189, 248, 0.11 * alpha))
+        ctx.setLineWidth(1.4)
+        ctx.addEllipse(in: CGRect(x: radarCX - r, y: radarCY - r, width: r * 2, height: r * 2))
         ctx.strokePath()
     }
-    ctx.setStrokeColor(rgba(56, 189, 248, 0.35 * alpha))
-    ctx.setLineWidth(2.0)
-    ctx.move(to: CGPoint(x: mapCX, y: mapCY))
-    ctx.addLine(to: CGPoint(x: mapCX + cos(sweepAngle) * 420, y: mapCY + sin(sweepAngle) * 420))
+    let pulseP = (time * 0.42).truncatingRemainder(dividingBy: 1.0)
+    let pulseR = 60.0 + pulseP * 360.0
+    ctx.setStrokeColor(rgba(56, 189, 248, (1.0 - pulseP) * 0.25 * alpha))
+    ctx.setLineWidth(2.4)
+    ctx.addEllipse(in: CGRect(x: radarCX - pulseR, y: radarCY - pulseR, width: pulseR * 2, height: pulseR * 2))
     ctx.strokePath()
 
-    // Volcanic front dashed spine
-    let spine = CGMutablePath()
-    spine.move(to: CGPoint(x: 1510, y: 860))
-    spine.addQuadCurve(to: CGPoint(x: 1380, y: 470), control: CGPoint(x: 1470, y: 660))
-    spine.addQuadCurve(to: CGPoint(x: 1265, y: 175), control: CGPoint(x: 1320, y: 310))
-    ctx.setStrokeColor(rgba(244, 63, 94, 0.45 * alpha))
-    ctx.setLineWidth(3.0)
-    ctx.setLineDash(phase: 0, lengths: [10, 8])
-    ctx.addPath(spine)
-    ctx.strokePath()
-    ctx.setLineDash(phase: 0, lengths: [])
-
-    // Key islands (stylized accurate relative geography)
-    let islands: [(String, String, Double, Double, Bool)] = [
-        ("青ヶ島", "北方海域", 1295, 225, false),
-        ("須美寿島", "", 1352, 345, false),
-        ("鳥島", "Day 3 警戒海域", 1412, 470, true),
-        ("西之島", "Day 2 噴火", 1468, 675, false),
-        ("父島（小笠原基地）", "現地チーム拠点", 1595, 795, false)
-    ]
-
-    // Northward migration trajectory from Nishinoshima (Day 2) -> Torishima Offshore (Day 3)
-    let trackP = easeInOutCubic(progress(time, 1.4, 4.2))
-    let pStart = CGPoint(x: 1468, y: 675)
-    let pEnd = CGPoint(x: 1418, y: 485)
-    let curX = lerp(Double(pStart.x), Double(pEnd.x), trackP)
-    let curY = lerp(Double(pStart.y), Double(pEnd.y), trackP)
-
-    ctx.setStrokeColor(rgba(251, 113, 133, 0.88 * alpha))
-    ctx.setLineWidth(4.5)
-    ctx.move(to: pStart)
-    ctx.addLine(to: CGPoint(x: curX, y: curY))
-    ctx.strokePath()
-
-    // Torishima Offshore eruption glow (appears around t = 3.6s)
-    let erupP = easeOutCubic(progress(time, 3.4, 5.2))
-    if erupP > 0.01 {
-        let epulse = (time * 1.3).truncatingRemainder(dividingBy: 1.0)
-        drawRadialGlow(ctx, cx: 1440, cy: 465, radius: 130 * erupP, inner: rgba(239, 68, 68, 0.48 * alpha * erupP), outer: rgba(239, 68, 68, 0.0))
-        ctx.setStrokeColor(rgba(248, 113, 113, (1.0 - epulse) * 0.85 * alpha * erupP))
-        ctx.setLineWidth(3.0)
-        let rr = 22.0 + epulse * 115.0
-        ctx.addEllipse(in: CGRect(x: 1440 - rr, y: 465 - rr, width: rr * 2, height: rr * 2))
-        ctx.strokePath()
-
-        // Eruption alert callout
-        fillRoundedRect(ctx, rect: CGRect(x: 1485, y: 405, width: 335, height: 66), radius: 10, fill: rgba(69, 10, 10, 0.90 * alpha * erupP), stroke: rgba(248, 113, 113, 0.85 * alpha * erupP), lineWidth: 1.8)
-        drawText(ctx, "鳥島沖 海底火山が噴火", x: 1506, y: 427, font: makeFont(size: 21, bold: true), color: rgba(254, 202, 202, alpha * erupP))
-        drawText(ctx, "周辺海域で巨大生物の目撃・振動", x: 1506, y: 452, font: makeFont(size: 16, bold: false), color: rgba(252, 165, 165, alpha * erupP))
-    }
-
-    // Draw islands
-    for (name, sub, ix, iy, isAlert) in islands {
-        ctx.setFillColor(isAlert ? rgba(244, 63, 94, 0.95 * alpha) : rgba(34, 197, 94, 0.95 * alpha))
-        ctx.addEllipse(in: CGRect(x: ix - 7, y: iy - 7, width: 14, height: 14))
-        ctx.fillPath()
-        ctx.setStrokeColor(rgba(255, 255, 255, 0.85 * alpha))
-        ctx.setLineWidth(1.5)
-        ctx.addEllipse(in: CGRect(x: ix - 7, y: iy - 7, width: 14, height: 14))
-        ctx.strokePath()
-
-        let tx = ix > 1520 ? ix - 16 : ix + 16
-        let align: TextAlign = ix > 1520 ? .right : .left
-        drawText(ctx, name, x: tx, y: iy - 2, font: makeFont(size: 21, bold: true), color: rgba(248, 250, 252, alpha), align: align)
-        if !sub.isEmpty {
-            drawText(ctx, sub, x: tx, y: iy + 22, font: makeFont(size: 15, bold: false), color: isAlert ? rgba(253, 164, 175, alpha) : rgba(148, 163, 184, alpha), align: align)
-        }
-    }
-
-    // Unknown formless creature marker ("？") near Torishima deep sea
-    let unkP = easeOutBack(progress(time, 4.4, 5.6))
-    if unkP > 0.01 {
-        drawUnknownTarget(ctx, cx: 1210, cy: 410, radius: 52 * min(1.0, unkP), time: time, alpha: alpha * min(1.0, unkP), highlightRed: 0.35)
-        fillRoundedRect(ctx, rect: CGRect(x: 1030, y: 478, width: 356, height: 58), radius: 10, fill: rgba(15, 23, 42, 0.92 * alpha * min(1.0, unkP)), stroke: rgba(148, 163, 184, 0.65 * alpha * min(1.0, unkP)), lineWidth: 1.5)
-        drawText(ctx, "未確認巨大生物（姿・形状は不明）", x: 1208, y: 499, font: makeFont(size: 19, bold: true), color: rgba(241, 245, 249, alpha * min(1.0, unkP)), align: .center)
-        drawText(ctx, "海中の正確な位置を特定する必要あり", x: 1208, y: 522, font: makeFont(size: 15, bold: false), color: rgba(125, 211, 252, alpha * min(1.0, unkP)), align: .center)
-    }
-
-    // North arrow inside map
-    drawText(ctx, "N ▲", x: 1810, y: 146, font: makeMonoFont(size: 20, bold: true), color: rgba(56, 189, 248, 0.9 * alpha), align: .right)
-    drawText(ctx, "伊豆・小笠原海域 監視図", x: 952, y: 142, font: makeFont(size: 20, bold: true), color: rgba(125, 211, 252, 0.9 * alpha))
-
-    ctx.restoreGState()
-
-    // Left Hero Title Column (x: 72..875)
-    let titleP = easeOutCubic(progress(time, 0.3, 1.5))
+    // Left Hero Title Column (x: 72..780) — Bigger & bolder!
+    let titleP = easeOutCubic(progress(time, 0.2, 1.2))
     let slideX = lerp(-36.0, 0.0, titleP)
 
     fillRoundedRect(
         ctx,
-        rect: CGRect(x: 72 + slideX, y: 170, width: 356, height: 48),
-        radius: 10,
-        fill: rgba(12, 74, 110, 0.85 * alpha * titleP),
-        stroke: rgba(56, 189, 248, 0.9 * alpha * titleP),
-        lineWidth: 1.8
+        rect: CGRect(x: 72 + slideX, y: 210, width: 410, height: 58),
+        radius: 12,
+        fill: rgba(12, 74, 110, 0.88 * alpha * titleP),
+        stroke: rgba(56, 189, 248, 0.95 * alpha * titleP),
+        lineWidth: 2.2
     )
-    drawText(ctx, "DAY 3  作戦ブリーフィング", x: 250 + slideX, y: 194, font: makeFont(size: 24, bold: true), color: rgba(224, 242, 254, alpha * titleP), align: .center, tracking: 1.2)
+    drawText(ctx, "DAY 3  作戦ブリーフィング", x: 277 + slideX, y: 239, font: makeFont(size: 27, bold: true), color: rgba(224, 242, 254, alpha * titleP), align: .center, tracking: 1.4)
 
-    drawText(ctx, "鳥島沖", x: 74 + slideX, y: 294, font: makeHeavyFont(size: 74), color: rgba(255, 255, 255, alpha * titleP), tracking: 2.0)
-    drawText(ctx, "洋上ソナー索敵作戦", x: 74 + slideX, y: 388, font: makeHeavyFont(size: 66), color: rgba(56, 189, 248, alpha * titleP), tracking: 1.5)
+    drawText(ctx, "鳥島沖", x: 74 + slideX, y: 360, font: makeHeavyFont(size: 96), color: rgba(255, 255, 255, alpha * titleP), tracking: 3.0)
+    drawText(ctx, "洋上ソナー", x: 74 + slideX, y: 472, font: makeHeavyFont(size: 82), color: rgba(56, 189, 248, alpha * titleP), tracking: 2.0)
+    drawText(ctx, "索敵作戦", x: 74 + slideX, y: 568, font: makeHeavyFont(size: 82), color: rgba(125, 211, 252, alpha * titleP), tracking: 2.0)
 
     // Accent bar
-    ctx.setFillColor(rgba(14, 165, 233, 0.9 * alpha * titleP))
-    ctx.fill(CGRect(x: 76 + slideX, y: 446, width: 280, height: 5))
+    ctx.setFillColor(rgba(14, 165, 233, 0.92 * alpha * titleP))
+    ctx.fill(CGRect(x: 76 + slideX, y: 636, width: 320, height: 6))
 
-    // Mission summary card (3 concise bullets)
-    let cardP = easeOutCubic(progress(time, 1.8, 3.2))
+    drawText(ctx, "海上保安庁・関係機関 合同対策本部", x: 76 + slideX, y: 682, font: makeFont(size: 26, bold: true), color: rgba(186, 230, 253, 0.9 * alpha * titleP))
+
+    // Unknown target subtle indicator below agency name
+    let unkP = easeOutCubic(progress(time, 0.8, 1.8))
     fillRoundedRect(
         ctx,
-        rect: CGRect(x: 72, y: 492, width: 792, height: 356),
-        radius: 16,
-        fill: rgba(8, 22, 42, 0.92 * alpha * cardP),
-        stroke: rgba(56, 189, 248, 0.45 * alpha * cardP),
-        lineWidth: 1.8
+        rect: CGRect(x: 74 + slideX, y: 734, width: 570, height: 74),
+        radius: 14,
+        fill: rgba(15, 23, 42, 0.86 * alpha * unkP),
+        stroke: rgba(148, 163, 184, 0.55 * alpha * unkP),
+        lineWidth: 1.6
     )
-    drawText(ctx, "本日の索敵ミッション概要", x: 108, y: 536, font: makeFont(size: 25, bold: true), color: rgba(125, 211, 252, alpha * cardP))
+    drawUnknownTarget(ctx, cx: 118 + slideX, cy: 771, radius: 24, time: time, alpha: alpha * unkP, highlightRed: 0.35)
+    drawText(ctx, "捜索対象：未確認巨大生物（姿・形状は不明）", x: 158 + slideX, y: 771, font: makeFont(size: 22, bold: true), color: rgba(241, 245, 249, alpha * unkP))
 
-    let items: [(String, String, Double)] = [
-        ("01", "巡視船「あきつしま」で洋上給油し、ヘリで鳥島沖へ展開", 2.2),
-        ("02", "ソノブイ計3基を「1基ずつ順番に」海へ投下して探索", 3.2),
-        ("03", "アクティブソナーの反響から、未知の巨大生物の位置を特定", 4.2)
+    // Right Side: LARGE Prominent "本日の索敵ミッション概要" Card (x: 808..1852, y: 114..884)
+    let cardP = easeOutCubic(progress(time, 0.7, 1.7))
+    fillRoundedRect(
+        ctx,
+        rect: CGRect(x: 808, y: 114, width: 1044, height: 770),
+        radius: 22,
+        fill: rgba(7, 21, 42, 0.95 * alpha * cardP),
+        stroke: rgba(56, 189, 248, 0.65 * alpha * cardP),
+        lineWidth: 2.4,
+        shadowColor: rgba(0, 0, 0, 0.45 * alpha * cardP),
+        shadowBlur: 24
+    )
+
+    // Header strip inside right card
+    fillRoundedRect(
+        ctx,
+        rect: CGRect(x: 848, y: 152, width: 964, height: 70),
+        radius: 14,
+        fill: rgba(12, 74, 110, 0.62 * alpha * cardP),
+        stroke: rgba(56, 189, 248, 0.6 * alpha * cardP),
+        lineWidth: 1.6
+    )
+    drawText(ctx, "本日の索敵ミッション概要", x: 1330, y: 187, font: makeHeavyFont(size: 38), color: rgba(224, 242, 254, alpha * cardP), align: .center, tracking: 2.0)
+
+    let items: [(String, String, String, Double)] = [
+        ("01", "大型巡視船「あきつしま」で洋上給油", "給油を受けたヘリコプターで鳥島沖の上空へ展開する", 1.2),
+        ("02", "ソノブイ計3基を「1基ずつ順番に」投下", "一括ではなく、結果を見ながら次の投下地点を決める", 2.2),
+        ("03", "アクティブソナーの反響で位置を特定", "正体不明の巨大生物が潜む場所を海図上で突き止める", 3.2)
     ]
     for (idx, item) in items.enumerated() {
-        let ip = easeOutCubic(progress(time, item.2, item.2 + 0.8))
-        let iy = 602.0 + Double(idx) * 78.0
-        fillRoundedRect(ctx, rect: CGRect(x: 108, y: iy - 22, width: 54, height: 44), radius: 8, fill: rgba(2, 132, 199, 0.35 * alpha * ip), stroke: rgba(56, 189, 248, 0.8 * alpha * ip), lineWidth: 1.5)
-        drawText(ctx, item.0, x: 135, y: iy, font: makeMonoFont(size: 22, bold: true), color: rgba(224, 242, 254, alpha * ip), align: .center)
-        drawText(ctx, item.1, x: 180, y: iy, font: makeFont(size: 23, bold: true), color: rgba(241, 245, 249, alpha * ip))
+        let ip = easeOutCubic(progress(time, item.3, item.3 + 0.75))
+        let rowY = 256.0 + Double(idx) * 200.0
+        fillRoundedRect(
+            ctx,
+            rect: CGRect(x: 848, y: rowY, width: 964, height: 174),
+            radius: 16,
+            fill: rgba(12, 30, 56, 0.90 * alpha * ip),
+            stroke: rgba(56, 189, 248, 0.42 * alpha * ip),
+            lineWidth: 1.8
+        )
+        // Large numbered badge
+        fillRoundedRect(
+            ctx,
+            rect: CGRect(x: 878, y: rowY + 47, width: 82, height: 80),
+            radius: 14,
+            fill: rgba(2, 132, 199, 0.45 * alpha * ip),
+            stroke: rgba(56, 189, 248, 0.92 * alpha * ip),
+            lineWidth: 2.2
+        )
+        drawText(ctx, item.0, x: 919, y: rowY + 87, font: makeMonoFont(size: 34, bold: true), color: rgba(255, 255, 255, alpha * ip), align: .center)
+
+        // Large readable 2-line mission text
+        drawText(ctx, item.1, x: 990, y: rowY + 62, font: makeHeavyFont(size: 35), color: rgba(255, 255, 255, alpha * ip))
+        drawText(ctx, item.2, x: 990, y: rowY + 118, font: makeFont(size: 25, bold: false), color: rgba(186, 230, 253, alpha * ip))
     }
 
-    drawBottomCaption(ctx, text: "深海に潜む「正体不明の巨大生物」の現在位置を特定せよ", alpha: alpha * easeOutCubic(progress(time, 0.8, 1.6)))
+    drawBottomCaption(ctx, text: "深海に潜む「正体不明の巨大生物」の現在位置を特定せよ", alpha: alpha * easeOutCubic(progress(time, 0.6, 1.4)))
     ctx.restoreGState()
 }
 
-// MARK: - ACT 2 (9.0s – 21.0s): At-Sea Refueling on "Akitsushima" & Helicopter Patrol
+// MARK: - ACT 2 (8.0s – 19.0s): At-Sea Refueling on "Akitsushima" & Helicopter Patrol
 
 func drawAct2(_ ctx: CGContext, time: Double, alpha: Double) {
     guard alpha > 0.005 else { return }
-    let t = time - 9.0 // 0.0 .. 12.0
+    let t = time - 8.0 // 0.0 .. 11.0
     ctx.saveGState()
 
     drawTopStatusHeader(ctx, sectionTag: "STEP 1  展開と給油", sectionTitle: "大型巡視船「あきつしま」での洋上給油とヘリ展開", alpha: alpha)
@@ -908,11 +851,11 @@ func drawAct2(_ ctx: CGContext, time: Double, alpha: Double) {
 
     // Torishima Offshore operational zone highlight
     let opBox = CGRect(x: 470, y: 145, width: 720, height: 340)
-    let opGlow = 0.12 + 0.16 * easeOutCubic(progress(t, 7.6, 9.2))
+    let opGlow = 0.12 + 0.16 * easeOutCubic(progress(t, 6.8, 8.2))
     fillRoundedRect(ctx, rect: opBox, radius: 14, fill: rgba(14, 165, 233, opGlow * alpha), stroke: rgba(56, 189, 248, 0.72 * alpha), lineWidth: 2.2)
 
     // Faint 6x6 sector sub-lines inside operational zone (appearing as heli deploys)
-    let subGridAlpha = easeOutCubic(progress(t, 7.4, 9.0)) * 0.45 * alpha
+    let subGridAlpha = easeOutCubic(progress(t, 6.6, 8.0)) * 0.45 * alpha
     if subGridAlpha > 0.01 {
         ctx.setStrokeColor(rgba(56, 189, 248, subGridAlpha))
         ctx.setLineWidth(1.0)
@@ -941,8 +884,8 @@ func drawAct2(_ ctx: CGContext, time: Double, alpha: Double) {
     // Unknown presence indicator somewhere in the wide sea
     drawUnknownTarget(ctx, cx: 785, cy: 295, radius: 42, time: time, alpha: alpha * 0.72, highlightRed: 0.1)
 
-    // Direct route from Chichijima -> Torishima showing range limit (t = 0.0 .. 4.0)
-    let limitVis = fadeWindow(t, inStart: 0.2, inEnd: 1.0, outStart: 3.6, outEnd: 4.5)
+    // Direct route from Chichijima -> Torishima showing range limit (t = 0.0 .. 3.5)
+    let limitVis = fadeWindow(t, inStart: 0.2, inEnd: 0.9, outStart: 3.1, outEnd: 3.9)
     if limitVis > 0.01 {
         drawDashedLine(ctx, x1: Double(chichiPos.x), y1: Double(chichiPos.y), x2: 880, y2: 390, color: rgba(248, 113, 113, 0.75 * limitVis * alpha), width: 3.0, dash: [10, 8])
         // Red X midway showing cannot reach directly
@@ -953,7 +896,7 @@ func drawAct2(_ ctx: CGContext, time: Double, alpha: Double) {
     }
 
     // Leg 1 path: Chichijima -> Akitsushima
-    let leg1P = easeInOutCubic(progress(t, 0.6, 3.8))
+    let leg1P = easeInOutCubic(progress(t, 0.5, 3.4))
     if leg1P > 0.01 {
         let lx = lerp(Double(chichiPos.x), Double(deckPos.x), leg1P)
         let ly = lerp(Double(chichiPos.y), Double(deckPos.y), leg1P)
@@ -968,16 +911,16 @@ func drawAct2(_ ctx: CGContext, time: Double, alpha: Double) {
     drawText(ctx, "現地メンバー4名 離陸", x: Double(chichiPos.x) - 18, y: Double(chichiPos.y) + 30, font: makeFont(size: 16, bold: false), color: rgba(134, 239, 172, alpha), align: .right)
 
     // Patrol vessel PLH-31 "Akitsushima"
-    let refuelActive = fadeWindow(t, inStart: 3.8, inEnd: 4.3, outStart: 7.0, outEnd: 7.6)
+    let refuelActive = fadeWindow(t, inStart: 3.4, inEnd: 3.9, outStart: 6.3, outEnd: 6.9)
     drawAkitsushimaVessel(ctx, x: Double(akitPos.x), y: Double(akitPos.y), scale: 1.15, time: time, alpha: alpha, highlightDeck: refuelActive)
 
     fillRoundedRect(ctx, rect: CGRect(x: 130, y: 705, width: 470, height: 82), radius: 12, fill: rgba(8, 36, 62, 0.92 * alpha), stroke: rgba(56, 189, 248, 0.8 * alpha), lineWidth: 1.8)
     drawText(ctx, "海上保安庁 大型巡視船「あきつしま」", x: 152, y: 733, font: makeFont(size: 22, bold: true), color: rgba(125, 211, 252, alpha))
     drawText(ctx, "ヘリコプター洋上給油 中継拠点（PLH-31）", x: 152, y: 763, font: makeFont(size: 17, bold: false), color: rgba(224, 242, 254, alpha))
 
-    // Refueling visual ring on deck (t = 4.0 .. 7.3)
+    // Refueling visual ring on deck (t = 3.6 .. 6.6)
     if refuelActive > 0.01 {
-        let rp = easeInOutCubic(progress(t, 4.1, 6.8))
+        let rp = easeInOutCubic(progress(t, 3.6, 6.2))
         let ringR = 54.0
         ctx.setStrokeColor(rgba(16, 185, 129, 0.35 * refuelActive * alpha))
         ctx.setLineWidth(6.0)
@@ -1000,7 +943,7 @@ func drawAct2(_ ctx: CGContext, time: Double, alpha: Double) {
         drawText(ctx, badgeText, x: Double(deckPos.x), y: Double(deckPos.y) - 83, font: makeFont(size: 21, bold: true), color: rgba(236, 253, 245, refuelActive * alpha), align: .center)
     }
 
-    // Leg 2 patrol path after refueling (t = 7.4 .. 12.0)
+    // Leg 2 patrol path after refueling (t = 6.6 .. 11.0)
     let patrolWaypoints: [CGPoint] = [
         deckPos,
         CGPoint(x: 520, y: 410),
@@ -1016,23 +959,23 @@ func drawAct2(_ ctx: CGContext, time: Double, alpha: Double) {
     var heliScale = 1.1
     var rotorSpd = 22.0
 
-    if t < 3.8 {
+    if t < 3.4 {
         heliX = lerp(Double(chichiPos.x), Double(deckPos.x), leg1P)
         heliY = lerp(Double(chichiPos.y), Double(deckPos.y), leg1P)
         heliHeading = atan2(Double(deckPos.y - chichiPos.y), Double(deckPos.x - chichiPos.x)) + Double.pi * 0.5
-    } else if t < 7.4 {
+    } else if t < 6.6 {
         // Seated on Akitsushima helideck
         heliX = Double(deckPos.x)
         heliY = Double(deckPos.y)
         heliHeading = 0.0
         heliScale = 0.85
-        rotorSpd = lerp(18.0, 5.0, easeOutCubic(progress(t, 3.8, 4.6)))
-        if t > 6.6 {
-            rotorSpd = lerp(5.0, 24.0, easeInOutCubic(progress(t, 6.6, 7.4)))
+        rotorSpd = lerp(18.0, 5.0, easeOutCubic(progress(t, 3.4, 4.1)))
+        if t > 5.9 {
+            rotorSpd = lerp(5.0, 24.0, easeInOutCubic(progress(t, 5.9, 6.6)))
         }
     } else {
         // Sweeping flight across operational sea
-        let pAll = clamp((t - 7.4) / 4.4)
+        let pAll = clamp((t - 6.6) / 4.2)
         let segTotal = Double(patrolWaypoints.count - 1)
         let fIdx = pAll * segTotal
         let idx = min(Int(fIdx), patrolWaypoints.count - 2)
@@ -1057,7 +1000,7 @@ func drawAct2(_ ctx: CGContext, time: Double, alpha: Double) {
         ctx.setLineDash(phase: 0, lengths: [])
 
         heliHeading = atan2(Double(b.y - a.y), Double(b.x - a.x)) + Double.pi * 0.5
-        heliScale = lerp(0.85, 1.15, easeOutCubic(progress(t, 7.4, 8.1)))
+        heliScale = lerp(0.85, 1.15, easeOutCubic(progress(t, 6.6, 7.3)))
         rotorSpd = 26.0
     }
 
@@ -1073,14 +1016,14 @@ func drawAct2(_ ctx: CGContext, time: Double, alpha: Double) {
     // Fuel Gauge computation
     var fuelLevel = 1.0
     var phaseIdx = 0
-    if t < 3.8 {
-        fuelLevel = lerp(1.0, 0.24, easeInOutCubic(progress(t, 0.6, 3.8)))
+    if t < 3.4 {
+        fuelLevel = lerp(1.0, 0.24, easeInOutCubic(progress(t, 0.5, 3.4)))
         phaseIdx = 0
-    } else if t < 7.4 {
-        fuelLevel = lerp(0.24, 1.0, easeInOutCubic(progress(t, 4.1, 6.8)))
+    } else if t < 6.6 {
+        fuelLevel = lerp(0.24, 1.0, easeInOutCubic(progress(t, 3.6, 6.2)))
         phaseIdx = 1
     } else {
-        fuelLevel = lerp(1.0, 0.84, progress(t, 7.4, 12.0))
+        fuelLevel = lerp(1.0, 0.84, progress(t, 6.6, 11.0))
         phaseIdx = 2
     }
 
@@ -1143,18 +1086,18 @@ func drawAct2(_ ctx: CGContext, time: Double, alpha: Double) {
     drawText(ctx, "ヘリ（小笠原チーム）⇄ 東京本部（霞が関）", x: 1386, y: 878, font: makeFont(size: 17, bold: false), color: rgba(203, 213, 225, alpha))
 
     // Dynamic captions per phase
-    if t < 3.9 {
-        drawBottomCaption(ctx, text: "父島から鳥島沖までは遠く、ヘリ単体では航続距離が足りない", alpha: alpha * fadeWindow(t, inStart: 0.1, inEnd: 0.6, outStart: 3.4, outEnd: 3.9), accentColor: rgba(248, 113, 113, 0.9))
-    } else if t < 7.5 {
-        drawBottomCaption(ctx, text: "途中の海域に待機する海上保安庁「あきつしま」で洋上給油", alpha: alpha * fadeWindow(t, inStart: 3.9, inEnd: 4.4, outStart: 7.0, outEnd: 7.5), accentColor: rgba(52, 211, 153, 0.9))
+    if t < 3.5 {
+        drawBottomCaption(ctx, text: "父島から鳥島沖までは遠く、ヘリ単体では航続距離が足りない", alpha: alpha * fadeWindow(t, inStart: 0.1, inEnd: 0.55, outStart: 3.05, outEnd: 3.5), accentColor: rgba(248, 113, 113, 0.9))
+    } else if t < 6.7 {
+        drawBottomCaption(ctx, text: "途中の海域に待機する海上保安庁「あきつしま」で洋上給油", alpha: alpha * fadeWindow(t, inStart: 3.5, inEnd: 3.95, outStart: 6.25, outEnd: 6.7), accentColor: rgba(52, 211, 153, 0.9))
     } else {
-        drawBottomCaption(ctx, text: "給油を受けたヘリが、鳥島沖の上空を飛び回って索敵を行う", alpha: alpha * fadeWindow(t, inStart: 7.5, inEnd: 8.0, outStart: 11.4, outEnd: 12.0), accentColor: rgba(56, 189, 248, 0.9))
+        drawBottomCaption(ctx, text: "給油を受けたヘリが、鳥島沖の上空を飛び回って索敵を行う", alpha: alpha * fadeWindow(t, inStart: 6.7, inEnd: 7.15, outStart: 10.4, outEnd: 11.0), accentColor: rgba(56, 189, 248, 0.9))
     }
 
     ctx.restoreGState()
 }
 
-// MARK: - ACT 3 (21.0s – 44.5s): Cross-Section — Sonobuoy & Active Sonar (4 Patterns)
+// MARK: - ACT 3 (19.0s – 50.0s / 31.0s): Cross-Section — Sonobuoy & Active Sonar (Expanded for First-Time Clarity!)
 
 func drawCrossSectionStage(_ ctx: CGContext, rect: CGRect, surfaceY: Double, seabedY: Double, time: Double, alpha: Double) {
     ctx.saveGState()
@@ -1244,13 +1187,13 @@ func drawSonarPulseRings(_ ctx: CGContext, cx: Double, cy: Double, age: Double, 
 
 func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
     guard alpha > 0.005 else { return }
-    let t = time - 21.0 // 0.0 .. 23.5
+    let t = time - 19.0 // 0.0 .. 31.0
     ctx.saveGState()
 
     drawTopStatusHeader(ctx, sectionTag: "STEP 2  探知の仕組み", sectionTitle: "ソノブイとアクティブソナー（音波の反射による探知）", alpha: alpha)
 
-    if t < 6.0 {
-        // MARK: Sub-Act 3A (21.0s – 27.0s): Drop, Deploy, Active Sonar Principle
+    if t < 7.0 {
+        // MARK: Sub-Act 3A (19.0s – 26.0s / 7.0s): Drop, Deploy, Active Sonar Principle (2 clear pings!)
         let stageRect = CGRect(x: 56, y: 102, width: 1808, height: 838)
         let surfaceY = 320.0
         let seabedY = 868.0
@@ -1261,16 +1204,16 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
         let heliY = 192.0 + sin(time * 2.5) * 4.0
         drawHelicopterSideView(ctx, x: buoyX - 10, y: heliY, scale: 1.05, time: time, alpha: alpha)
 
-        // Drop animation: t = 0.4 .. 1.4
-        if t < 1.4 {
-            let dp = easeInOutCubic(progress(t, 0.35, 1.4))
+        // Drop animation: t = 0.4 .. 1.5
+        if t < 1.5 {
+            let dp = easeInOutCubic(progress(t, 0.4, 1.5))
             let curY = lerp(heliY + 26.0, surfaceY, dp)
             ctx.saveGState()
             fillRoundedRect(ctx, rect: CGRect(x: buoyX - 11, y: curY - 22, width: 22, height: 44), radius: 5, fill: rgba(250, 204, 21, 0.96 * alpha), stroke: rgba(255, 255, 255, 0.85 * alpha), lineWidth: 1.5)
             ctx.restoreGState()
         } else {
-            // Splash burst at t = 1.4 .. 2.3
-            let sp = progress(t, 1.4, 2.3)
+            // Splash burst at t = 1.5 .. 2.4
+            let sp = progress(t, 1.5, 2.4)
             if sp < 1.0 {
                 let sa = (1.0 - sp) * alpha
                 ctx.setStrokeColor(rgba(186, 230, 253, sa))
@@ -1283,20 +1226,24 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
                 ctx.strokePath()
             }
 
-            let deployP = progress(t, 1.7, 3.2)
-            let sonarAge = t - 3.5
+            let deployP = progress(t, 1.8, 3.3)
+            let sonarAge1 = t - 3.5
+            let sonarAge2 = t - 5.2
             let sensorY = surfaceY + 24.0 + lerp(0.0, 145.0, easeOutCubic(deployP))
 
-            // Outgoing cyan active sonar rings
-            if sonarAge > 0 {
-                let waterClip = CGRect(x: stageRect.minX, y: CGFloat(surfaceY), width: stageRect.width, height: stageRect.maxY - CGFloat(surfaceY))
-                drawSonarPulseRings(ctx, cx: buoyX, cy: sensorY, age: sonarAge, maxRadius: 560, color: (56, 189, 248), alpha: alpha, clipRect: waterClip)
+            // Two clear outgoing cyan active sonar pings
+            let waterClip = CGRect(x: stageRect.minX, y: CGFloat(surfaceY), width: stageRect.width, height: stageRect.maxY - CGFloat(surfaceY))
+            if sonarAge1 > 0 {
+                drawSonarPulseRings(ctx, cx: buoyX, cy: sensorY, age: sonarAge1, maxRadius: 580, color: (56, 189, 248), alpha: alpha, clipRect: waterClip)
+            }
+            if sonarAge2 > 0 {
+                drawSonarPulseRings(ctx, cx: buoyX, cy: sensorY, age: sonarAge2, maxRadius: 580, color: (56, 189, 248), alpha: alpha, clipRect: waterClip)
             }
 
             drawSonobuoyCrossSection(ctx, x: buoyX, surfaceY: surfaceY, deployProgress: deployP, time: time, alpha: alpha, transmitPulse: progress(t, 3.8, 4.4))
 
             // Callout annotations on right of buoy
-            let noteP = easeOutCubic(progress(t, 2.4, 3.2))
+            let noteP = easeOutCubic(progress(t, 2.5, 3.3))
             if noteP > 0.01 {
                 drawDashedLine(ctx, x1: buoyX + 28, y1: surfaceY - 26, x2: buoyX + 165, y2: surfaceY - 56, color: rgba(250, 204, 21, 0.85 * noteP * alpha), width: 2.0, dash: [5, 4])
                 fillRoundedRect(ctx, rect: CGRect(x: buoyX + 165, y: surfaceY - 82, width: 325, height: 52), radius: 10, fill: rgba(15, 23, 42, 0.92 * noteP * alpha), stroke: rgba(250, 204, 21, 0.8 * noteP * alpha), lineWidth: 1.5)
@@ -1328,19 +1275,19 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
         drawBottomCaption(ctx, text: "ヘリから「ソノブイ」を海へ落とし、アクティブソナーで音波を発信する", alpha: alpha)
 
     } else {
-        // MARK: Sub-Act 3B (27.0s – 44.5s): 4 Detection Patterns
-        // Pattern 0 (Direct Hit):       t = 6.0 .. 10.3  (4.3s)
-        // Pattern 1 (Adjacent Return):  t = 10.3 .. 14.8 (4.5s)
-        // Pattern 2 (No Return):        t = 14.8 .. 18.8 (4.0s)
-        // Pattern 3 (Thermal/Volcanic Noise): t = 18.8 .. 23.5 (4.7s)
+        // MARK: Sub-Act 3B (26.0s – 50.0s / 24.0s): 4 Detection Patterns — Generous 6.0s EACH!
+        // Pattern 0 (Direct Hit):             t = 7.0 .. 13.0  (6.0s)
+        // Pattern 1 (Adjacent Return):        t = 13.0 .. 19.0 (6.0s)
+        // Pattern 2 (No Return):              t = 19.0 .. 25.0 (6.0s)
+        // Pattern 3 (Thermal/Volcanic Noise): t = 25.0 .. 31.0 (6.0s)
 
         let patIdx: Int
         let pt: Double
-        let patDur: Double
-        if t < 10.3 { patIdx = 0; pt = t - 6.0; patDur = 4.3 }
-        else if t < 14.8 { patIdx = 1; pt = t - 10.3; patDur = 4.5 }
-        else if t < 18.8 { patIdx = 2; pt = t - 14.8; patDur = 4.0 }
-        else { patIdx = 3; pt = t - 18.8; patDur = 4.7 }
+        let patDur: Double = 6.0
+        if t < 13.0 { patIdx = 0; pt = t - 7.0 }
+        else if t < 19.0 { patIdx = 1; pt = t - 13.0 }
+        else if t < 25.0 { patIdx = 2; pt = t - 19.0 }
+        else { patIdx = 3; pt = t - 25.0 }
 
         let pFade = fadeWindow(pt, inStart: 0.0, inEnd: 0.35, outStart: patDur - 0.35, outEnd: patDur)
 
@@ -1392,23 +1339,31 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
         // Hovering helicopter above buoy
         drawHelicopterSideView(ctx, x: buoyX - 14, y: 242 + sin(time * 2.5) * 3.5, scale: 0.90, time: time, alpha: alpha * pFade)
 
-        // Outgoing sonar ping starts at pt = 0.35s
+        // Outgoing sonar ping fires twice during each 6.0s pattern so first-time viewers see the cycle clearly!
         let pingAge = pt - 0.35
+        let pingAge2 = pt - 3.15
         var txPulse = 0.0
 
         if patIdx == 0 {
-            // PATTERN 1: DIRECT HIT directly below buoy
+            // PATTERN 1: DIRECT HIT directly below buoy (2 full ping->echo cycles)
             let targetX = buoyX
             let targetY = 710.0
             let hitAge = pt - 1.25
+            let hitAge2 = pt - 4.05
             let hitIntensity = clamp(progress(pt, 1.25, 1.75))
 
             drawSonarPulseRings(ctx, cx: buoyX, cy: sensorY, age: pingAge, maxRadius: 430, color: (56, 189, 248), alpha: alpha * pFade, clipRect: waterClip)
+            if pingAge2 > 0 {
+                drawSonarPulseRings(ctx, cx: buoyX, cy: sensorY, age: pingAge2, maxRadius: 430, color: (56, 189, 248), alpha: alpha * pFade, clipRect: waterClip)
+            }
             drawUnknownTarget(ctx, cx: targetX, cy: targetY, radius: 56, time: time, alpha: alpha * pFade, highlightRed: 0.3 + 0.7 * hitIntensity)
 
             // Strong RED returning reflection waves shooting back UP to sensor
             if hitAge > 0 {
                 drawSonarPulseRings(ctx, cx: targetX, cy: targetY, age: hitAge, maxRadius: 340, color: (244, 63, 94), alpha: alpha * pFade, clipRect: waterClip)
+                if hitAge2 > 0 {
+                    drawSonarPulseRings(ctx, cx: targetX, cy: targetY, age: hitAge2, maxRadius: 340, color: (244, 63, 94), alpha: alpha * pFade, clipRect: waterClip)
+                }
                 // Upward return arrow cue with crisp arrowhead
                 let arrowP = easeOutCubic(progress(pt, 1.45, 2.3))
                 let ay = lerp(targetY - 64, sensorY + 34, arrowP)
@@ -1431,18 +1386,25 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
             txPulse = progress(pt, 2.0, 2.5)
 
         } else if patIdx == 1 {
-            // PATTERN 2: ADJACENT SECTOR RETURN (~20km away to the right)
+            // PATTERN 2: ADJACENT SECTOR RETURN (~20km away to the right, 2 cycles)
             let targetX = buoyX + 440.0
             let targetY = 675.0
             let hitAge = pt - 1.75
+            let hitAge2 = pt - 4.55
             let hitIntensity = clamp(progress(pt, 1.75, 2.25))
 
             drawSonarPulseRings(ctx, cx: buoyX, cy: sensorY, age: pingAge, maxRadius: 680, color: (56, 189, 248), alpha: alpha * pFade, clipRect: waterClip)
+            if pingAge2 > 0 {
+                drawSonarPulseRings(ctx, cx: buoyX, cy: sensorY, age: pingAge2, maxRadius: 680, color: (56, 189, 248), alpha: alpha * pFade, clipRect: waterClip)
+            }
             drawUnknownTarget(ctx, cx: targetX, cy: targetY, radius: 52, time: time, alpha: alpha * pFade, highlightRed: 0.15 + 0.45 * hitIntensity)
 
             // AMBER delayed reflection returning diagonally toward buoy
             if hitAge > 0 {
                 drawSonarPulseRings(ctx, cx: targetX, cy: targetY, age: hitAge, maxRadius: 560, color: (245, 158, 11), alpha: alpha * pFade, clipRect: waterClip)
+                if hitAge2 > 0 {
+                    drawSonarPulseRings(ctx, cx: targetX, cy: targetY, age: hitAge2, maxRadius: 560, color: (245, 158, 11), alpha: alpha * pFade, clipRect: waterClip)
+                }
                 let retP = easeOutCubic(progress(pt, 1.9, 3.0))
                 let sx0 = targetX - 50
                 let sy0 = targetY - 24
@@ -1476,8 +1438,11 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
             txPulse = progress(pt, 2.6, 3.1)
 
         } else if patIdx == 2 {
-            // PATTERN 3: NO RETURN (empty ocean)
+            // PATTERN 3: NO RETURN (empty ocean, 2 pings fading into silence)
             drawSonarPulseRings(ctx, cx: buoyX, cy: sensorY, age: pingAge, maxRadius: 620, color: (56, 189, 248), alpha: alpha * pFade, clipRect: waterClip)
+            if pingAge2 > 0 {
+                drawSonarPulseRings(ctx, cx: buoyX, cy: sensorY, age: pingAge2, maxRadius: 620, color: (56, 189, 248), alpha: alpha * pFade, clipRect: waterClip)
+            }
             if pt > 1.8 {
                 let mp = easeOutCubic(progress(pt, 1.8, 2.5))
                 drawText(ctx, "跳ね返りなし（範囲内に目標なし）", x: buoyX, y: 710, font: makeFont(size: 24, bold: true), color: rgba(148, 163, 184, 0.9 * mp * alpha * pFade), align: .center)
@@ -1485,7 +1450,7 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
             txPulse = progress(pt, 2.2, 2.7)
 
         } else {
-            // PATTERN 4: VOLCANIC / HYDROTHERMAL BUBBLES -> NOISE INTERFERENCE
+            // PATTERN 4: VOLCANIC / HYDROTHERMAL BUBBLES -> NOISE INTERFERENCE (2 shattered pings)
             ctx.saveGState()
             ctx.clip(to: waterClip)
 
@@ -1515,9 +1480,12 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
                 ctx.strokePath()
             }
 
-            // Outgoing sonar ring starts cleanly, then shatters into scattered jagged static arcs!
+            // Outgoing sonar rings start cleanly, then shatter into scattered jagged static arcs!
             if pingAge > 0 && pingAge < 1.15 {
                 drawSonarPulseRings(ctx, cx: buoyX, cy: sensorY, age: pingAge, maxRadius: 230, color: (56, 189, 248), alpha: alpha * pFade * (1.0 - progress(pingAge, 0.75, 1.15)), clipRect: waterClip)
+            }
+            if pingAge2 > 0 && pingAge2 < 1.15 {
+                drawSonarPulseRings(ctx, cx: buoyX, cy: sensorY, age: pingAge2, maxRadius: 230, color: (56, 189, 248), alpha: alpha * pFade * (1.0 - progress(pingAge2, 0.75, 1.15)), clipRect: waterClip)
             }
             if pt > 1.0 {
                 let np = easeOutCubic(progress(pt, 1.0, 1.5))
@@ -1696,11 +1664,11 @@ func drawAct3(_ ctx: CGContext, time: Double, alpha: Double) {
     ctx.restoreGState()
 }
 
-// MARK: - ACT 4 (44.5s – 52.0s): Overhead 36-Sector Map & 3×3 Detection Range
+// MARK: - ACT 4 (50.0s – 60.0s / 10.0s): Overhead 36-Sector Map & 3×3 Detection Range (Expanded!)
 
 func drawAct4(_ ctx: CGContext, time: Double, alpha: Double) {
     guard alpha > 0.005 else { return }
-    let t = time - 44.5 // 0.0 .. 7.5
+    let t = time - 50.0 // 0.0 .. 10.0
     ctx.saveGState()
 
     drawTopStatusHeader(ctx, sectionTag: "STEP 3  作戦海図のルール", sectionTitle: "全36セクターと「3×3マス（計9区画）」の探知範囲", alpha: alpha)
@@ -1722,8 +1690,8 @@ func drawAct4(_ ctx: CGContext, time: Double, alpha: Double) {
     let dropCX = gridX + (Double(dropCol) + 0.5) * cellW
     let dropCY = gridY + (Double(dropRow) + 0.5) * cellH
 
-    let dropP = easeOutCubic(progress(t, 1.3, 2.0))
-    let rangeP = easeOutCubic(progress(t, 2.1, 3.2))
+    let dropP = easeOutCubic(progress(t, 1.5, 2.4))
+    let rangeP = easeOutCubic(progress(t, 2.5, 3.9))
 
     // Draw 36 cells
     for r in 0..<6 {
@@ -1838,308 +1806,72 @@ func drawAct4(_ ctx: CGContext, time: Double, alpha: Double) {
     ctx.restoreGState()
 }
 
-// MARK: - ACT 5 (52.0s – 65.5s): 3 Sonobuoys Dropped ONE BY ONE (Step-by-Step Narrowing)
+// MARK: - ACT 5 (60.0s – 65.5s / 5.5s): 3 Sonobuoys Dropped ONE BY ONE (Rule Contrast Only)
 
 func drawAct5(_ ctx: CGContext, time: Double, alpha: Double) {
     guard alpha > 0.005 else { return }
-    let t = time - 52.0 // 0.0 .. 13.5
+    let t = time - 60.0 // 0.0 .. 5.5
     ctx.saveGState()
 
     drawTopStatusHeader(ctx, sectionTag: "STEP 4  重要ルール", sectionTitle: "ソノブイ3基を「1つずつ順番に」投下して絞り込む", alpha: alpha)
 
-    if t < 3.4 {
-        // MARK: Sub-Act 5A (52.0s – 55.4s): Clear Contrast — NOT All at Once vs ONE BY ONE
-        let p = fadeWindow(t, inStart: 0.0, inEnd: 0.4, outStart: 2.9, outEnd: 3.4)
+    let p = fadeWindow(t, inStart: 0.0, inEnd: 0.45, outStart: 5.0, outEnd: 5.5)
 
-        // Left Card: × All 3 at once
-        fillRoundedRect(ctx, rect: CGRect(x: 96, y: 158, width: 810, height: 720), radius: 22, fill: rgba(48, 12, 22, 0.88 * alpha * p), stroke: rgba(244, 63, 94, 0.85 * alpha * p), lineWidth: 2.6)
-        fillRoundedRect(ctx, rect: CGRect(x: 366, y: 198, width: 270, height: 54), radius: 12, fill: rgba(159, 18, 57, 0.9 * alpha * p))
-        drawText(ctx, "×  NG（一括投下）", x: 501, y: 225, font: makeHeavyFont(size: 26), color: rgba(255, 255, 255, alpha * p), align: .center)
+    // Left Card: × All 3 at once
+    fillRoundedRect(ctx, rect: CGRect(x: 96, y: 158, width: 810, height: 720), radius: 22, fill: rgba(48, 12, 22, 0.88 * alpha * p), stroke: rgba(244, 63, 94, 0.85 * alpha * p), lineWidth: 2.6)
+    fillRoundedRect(ctx, rect: CGRect(x: 366, y: 198, width: 270, height: 54), radius: 12, fill: rgba(159, 18, 57, 0.9 * alpha * p))
+    drawText(ctx, "×  NG（一括投下）", x: 501, y: 225, font: makeHeavyFont(size: 26), color: rgba(255, 255, 255, alpha * p), align: .center)
 
-        drawText(ctx, "3基を一度にまとめて落とす", x: 501, y: 312, font: makeHeavyFont(size: 36), color: rgba(254, 202, 202, alpha * p), align: .center)
+    drawText(ctx, "3基を一度にまとめて落とす", x: 501, y: 312, font: makeHeavyFont(size: 36), color: rgba(254, 202, 202, alpha * p), align: .center)
 
-        // Visual of 3 buoys dropping simultaneously with giant red X
-        for k in 0..<3 {
-            let bx = 321.0 + Double(k) * 180.0
-            let by = 480.0
-            fillRoundedRect(ctx, rect: CGRect(x: bx - 44, y: by - 56, width: 88, height: 112), radius: 14, fill: rgba(30, 41, 59, 0.9 * alpha * p), stroke: rgba(248, 113, 113, 0.7 * alpha * p), lineWidth: 2.0)
-            fillRoundedRect(ctx, rect: CGRect(x: bx - 12, y: by - 32, width: 24, height: 52), radius: 5, fill: rgba(250, 204, 21, 0.75 * alpha * p))
-            drawText(ctx, "\(k + 1)基目", x: bx, y: by + 38, font: makeFont(size: 18, bold: true), color: rgba(203, 213, 225, alpha * p), align: .center)
-        }
-        // Big X slash over them
-        ctx.saveGState()
-        ctx.setStrokeColor(rgba(239, 68, 68, 0.9 * alpha * p))
-        ctx.setLineWidth(12.0)
-        ctx.setLineCap(.round)
-        ctx.move(to: CGPoint(x: 380, y: 405)); ctx.addLine(to: CGPoint(x: 622, y: 555))
-        ctx.move(to: CGPoint(x: 622, y: 405)); ctx.addLine(to: CGPoint(x: 380, y: 555))
-        ctx.strokePath()
-        ctx.restoreGState()
+    // Visual of 3 buoys dropping simultaneously with giant red X
+    for k in 0..<3 {
+        let bx = 321.0 + Double(k) * 180.0
+        let by = 480.0
+        fillRoundedRect(ctx, rect: CGRect(x: bx - 44, y: by - 56, width: 88, height: 112), radius: 14, fill: rgba(30, 41, 59, 0.9 * alpha * p), stroke: rgba(248, 113, 113, 0.7 * alpha * p), lineWidth: 2.0)
+        fillRoundedRect(ctx, rect: CGRect(x: bx - 12, y: by - 32, width: 24, height: 52), radius: 5, fill: rgba(250, 204, 21, 0.75 * alpha * p))
+        drawText(ctx, "\(k + 1)基目", x: bx, y: by + 38, font: makeFont(size: 18, bold: true), color: rgba(203, 213, 225, alpha * p), align: .center)
+    }
+    // Big X slash over them
+    ctx.saveGState()
+    ctx.setStrokeColor(rgba(239, 68, 68, 0.9 * alpha * p))
+    ctx.setLineWidth(12.0)
+    ctx.setLineCap(.round)
+    ctx.move(to: CGPoint(x: 380, y: 405)); ctx.addLine(to: CGPoint(x: 622, y: 555))
+    ctx.move(to: CGPoint(x: 622, y: 405)); ctx.addLine(to: CGPoint(x: 380, y: 555))
+    ctx.strokePath()
+    ctx.restoreGState()
 
-        drawText(ctx, "結果を見る前に3基すべて使い切ってしまい、", x: 501, y: 668, font: makeFont(size: 24, bold: true), color: rgba(254, 202, 202, alpha * p), align: .center)
-        drawText(ctx, "反響を活かして狙いを絞り込むことができない", x: 501, y: 710, font: makeFont(size: 24, bold: false), color: rgba(252, 165, 165, alpha * p), align: .center)
+    drawText(ctx, "結果を見る前に3基すべて使い切ってしまい、", x: 501, y: 668, font: makeFont(size: 24, bold: true), color: rgba(254, 202, 202, alpha * p), align: .center)
+    drawText(ctx, "反響を活かして狙いを絞り込むことができない", x: 501, y: 710, font: makeFont(size: 24, bold: false), color: rgba(252, 165, 165, alpha * p), align: .center)
 
-        // Right Card: ○ One by one
-        let okP = easeOutCubic(progress(t, 0.55, 1.2))
-        fillRoundedRect(ctx, rect: CGRect(x: 1014, y: 158, width: 810, height: 720), radius: 22, fill: rgba(8, 36, 62, 0.94 * alpha * p * okP), stroke: rgba(56, 189, 248, 0.98 * alpha * p * okP), lineWidth: 3.0)
-        fillRoundedRect(ctx, rect: CGRect(x: 1244, y: 198, width: 350, height: 54), radius: 12, fill: rgba(2, 132, 199, 0.95 * alpha * p * okP))
-        drawText(ctx, "○  OK（1基ずつ順番に）", x: 1419, y: 225, font: makeHeavyFont(size: 26), color: rgba(255, 255, 255, alpha * p * okP), align: .center)
+    // Right Card: ○ One by one
+    let okP = easeOutCubic(progress(t, 0.55, 1.2))
+    fillRoundedRect(ctx, rect: CGRect(x: 1014, y: 158, width: 810, height: 720), radius: 22, fill: rgba(8, 36, 62, 0.94 * alpha * p * okP), stroke: rgba(56, 189, 248, 0.98 * alpha * p * okP), lineWidth: 3.0)
+    fillRoundedRect(ctx, rect: CGRect(x: 1244, y: 198, width: 350, height: 54), radius: 12, fill: rgba(2, 132, 199, 0.95 * alpha * p * okP))
+    drawText(ctx, "○  OK（1基ずつ順番に）", x: 1419, y: 225, font: makeHeavyFont(size: 26), color: rgba(255, 255, 255, alpha * p * okP), align: .center)
 
-        drawText(ctx, "1つずつ投下し、結果を見て次を決める", x: 1419, y: 312, font: makeHeavyFont(size: 34), color: rgba(224, 242, 254, alpha * p * okP), align: .center)
+    drawText(ctx, "1つずつ投下し、結果を見て次を決める", x: 1419, y: 312, font: makeHeavyFont(size: 34), color: rgba(224, 242, 254, alpha * p * okP), align: .center)
 
-        // 3 sequential step boxes with arrows
-        let seqLabels = [("1基目", "投下 → 結果"), ("2基目", "絞る → 投下"), ("3基目", "狙い → 特定")]
-        for k in 0..<3 {
-            let bx = 1179.0 + Double(k) * 240.0
-            let by = 480.0
-            fillRoundedRect(ctx, rect: CGRect(x: bx - 84, y: by - 64, width: 168, height: 128), radius: 16, fill: rgba(12, 74, 110, 0.85 * alpha * p * okP), stroke: rgba(56, 189, 248, 0.95 * alpha * p * okP), lineWidth: 2.2)
-            fillRoundedRect(ctx, rect: CGRect(x: bx - 12, y: by - 46, width: 24, height: 42), radius: 5, fill: rgba(250, 204, 21, 0.96 * alpha * p * okP))
-            drawText(ctx, seqLabels[k].0, x: bx, y: by + 14, font: makeHeavyFont(size: 22), color: rgba(255, 255, 255, alpha * p * okP), align: .center)
-            drawText(ctx, seqLabels[k].1, x: bx, y: by + 42, font: makeFont(size: 16, bold: true), color: rgba(186, 230, 253, alpha * p * okP), align: .center)
+    // 3 sequential step boxes with arrows
+    let seqLabels = [("1基目", "投下 → 結果"), ("2基目", "絞る → 投下"), ("3基目", "狙い → 特定")]
+    for k in 0..<3 {
+        let bx = 1179.0 + Double(k) * 240.0
+        let by = 480.0
+        fillRoundedRect(ctx, rect: CGRect(x: bx - 84, y: by - 64, width: 168, height: 128), radius: 16, fill: rgba(12, 74, 110, 0.85 * alpha * p * okP), stroke: rgba(56, 189, 248, 0.95 * alpha * p * okP), lineWidth: 2.2)
+        fillRoundedRect(ctx, rect: CGRect(x: bx - 12, y: by - 46, width: 24, height: 42), radius: 5, fill: rgba(250, 204, 21, 0.96 * alpha * p * okP))
+        drawText(ctx, seqLabels[k].0, x: bx, y: by + 14, font: makeHeavyFont(size: 22), color: rgba(255, 255, 255, alpha * p * okP), align: .center)
+        drawText(ctx, seqLabels[k].1, x: bx, y: by + 42, font: makeFont(size: 16, bold: true), color: rgba(186, 230, 253, alpha * p * okP), align: .center)
 
-            if k < 2 {
-                drawText(ctx, "▶", x: bx + 120, y: by, font: makeHeavyFont(size: 28), color: rgba(56, 189, 248, 0.95 * alpha * p * okP), align: .center)
-            }
-        }
-
-        drawText(ctx, "1基目の反響を確認して全員で相談し、", x: 1419, y: 668, font: makeFont(size: 25, bold: true), color: rgba(224, 242, 254, alpha * p * okP), align: .center)
-        drawText(ctx, "2基目・3基目の投下ポイントを決めていく！", x: 1419, y: 710, font: makeFont(size: 25, bold: true), color: rgba(125, 211, 252, alpha * p * okP), align: .center)
-
-        drawBottomCaption(ctx, text: "使えるソノブイは計3基。一括ではなく「1基ずつ順番に」投下する", alpha: alpha * p)
-
-    } else {
-        // MARK: Sub-Act 5B (55.4s – 65.5s): Animated 3-Step Sequential Narrowing Demo
-        // Step 1 (Buoy 1 @ col 1, row 2 -> NO RETURN -> eliminates 9 cells): dt = 0.0 .. 3.4 (t = 3.4 .. 6.8)
-        // Step 2 (Buoy 2 @ col 3, row 2 -> ADJACENT RETURN -> highlights 5 remaining candidates): dt = 3.4 .. 6.9 (t = 6.8 .. 10.3)
-        // Step 3 (Buoy 3 @ col 4, row 2 -> DIRECT HIT -> TARGET LOCKED!): dt = 6.9 .. 10.1 (t = 10.3 .. 13.5)
-        let dt = t - 3.4 // 0.0 .. 10.1
-        let dFade = fadeWindow(dt, inStart: 0.0, inEnd: 0.35, outStart: 9.6, outEnd: 10.1)
-
-        let curStep: Int
-        if dt < 3.4 { curStep = 1 }
-        else if dt < 6.9 { curStep = 2 }
-        else { curStep = 3 }
-
-        // Left/Center Demo Grid Panel (x: 74..1034, y: 102..938)
-        fillRoundedRect(ctx, rect: CGRect(x: 74, y: 102, width: 960, height: 836), radius: 18, fill: rgba(6, 17, 34, 0.95 * alpha * dFade), stroke: rgba(14, 165, 233, 0.55 * alpha * dFade), lineWidth: 2.0)
-
-        drawText(ctx, "手順シミュレーション（※これは例です・本番の位置とは異なります）", x: 112, y: 142, font: makeFont(size: 21, bold: true), color: rgba(253, 224, 71, 0.95 * alpha * dFade))
-
-        let gridX = 164.0
-        let gridY = 192.0
-        let cellW = 130.0
-        let cellH = 112.0
-
-        let b1 = (c: 1, r: 2)
-        let b2 = (c: 3, r: 2)
-        let b3 = (c: 4, r: 2)
-
-        let b1Dropped = (dt >= 0.7)
-        let b1Result = (dt >= 1.5)
-        let b2Dropped = (dt >= 4.1)
-        let b2Result = (dt >= 4.9)
-        let b3Dropped = (dt >= 7.5)
-        let b3Result = (dt >= 8.2)
-
-        func cellCenter(_ c: Int, _ r: Int) -> CGPoint {
-            return CGPoint(x: gridX + (Double(c) + 0.5) * cellW, y: gridY + (Double(r) + 0.5) * cellH)
-        }
-
-        // Draw 6x6 cells with live state evolution
-        for r in 0..<6 {
-            for c in 0..<6 {
-                let cx = gridX + Double(c) * cellW
-                let cy = gridY + Double(r) * cellH
-                let rect = CGRect(x: cx, y: cy, width: cellW, height: cellH)
-
-                let inB1Zone = (abs(c - b1.c) <= 1 && abs(r - b1.r) <= 1)
-                let isB2Center = (c == b2.c && r == b2.r)
-                let inB2Adj = (!isB2Center && abs(c - b2.c) <= 1 && abs(r - b2.r) <= 1)
-                let isB3Target = (c == b3.c && r == b3.r)
-
-                var fillC = rgba(10, 26, 48, 0.72 * alpha * dFade)
-                var strokeC = rgba(14, 165, 233, 0.32 * alpha * dFade)
-                var lw = 1.2
-
-                if b3Result && isB3Target {
-                    fillC = rgba(225, 29, 72, 0.72 * alpha * dFade)
-                    strokeC = rgba(251, 113, 133, 0.98 * alpha * dFade)
-                    lw = 3.2
-                } else if b1Result && inB1Zone {
-                    // Eliminated by Buoy #1 (NO RETURN)
-                    fillC = rgba(15, 23, 42, 0.92 * alpha * dFade)
-                    strokeC = rgba(51, 65, 85, 0.55 * alpha * dFade)
-                } else if b2Result && isB2Center {
-                    // Buoy #2 center has no direct hit -> eliminated
-                    fillC = rgba(15, 23, 42, 0.92 * alpha * dFade)
-                    strokeC = rgba(51, 65, 85, 0.65 * alpha * dFade)
-                } else if b2Result && inB2Adj && !inB1Zone {
-                    // Remaining narrowed candidates from Buoy #2 (dimmed slightly once Buoy #3 locks on!)
-                    let glow = b3Result ? 0.14 : (0.36 + 0.14 * sin(time * 5.0))
-                    fillC = rgba(217, 119, 6, glow * alpha * dFade)
-                    strokeC = rgba(251, 191, 36, (b3Result ? 0.42 : 0.95) * alpha * dFade)
-                    lw = b3Result ? 1.4 : 2.4
-                } else if b1Dropped && !b1Result && inB1Zone {
-                    fillC = rgba(14, 165, 233, 0.28 * alpha * dFade)
-                    strokeC = rgba(56, 189, 248, 0.8 * alpha * dFade)
-                } else if b2Dropped && !b2Result && (inB2Adj || isB2Center) {
-                    fillC = rgba(14, 165, 233, 0.28 * alpha * dFade)
-                    strokeC = rgba(56, 189, 248, 0.8 * alpha * dFade)
-                }
-
-                ctx.setFillColor(fillC)
-                ctx.fill(rect)
-                ctx.setStrokeColor(strokeC)
-                ctx.setLineWidth(CGFloat(lw))
-                ctx.stroke(rect)
-
-                // Subtle eliminated mark (skip cells with numbered buoy pins so there is zero overlap!)
-                let hasPin = (b1Dropped && c == b1.c && r == b1.r) || (b2Dropped && c == b2.c && r == b2.r)
-                if !hasPin && ((b1Result && inB1Zone) || (b2Result && isB2Center)) {
-                    drawText(ctx, "除外", x: cx + cellW * 0.5, y: cy + cellH * 0.5, font: makeFont(size: 16, bold: false), color: rgba(100, 116, 139, 0.78 * alpha * dFade), align: .center)
-                } else if b2Result && !b3Result && inB2Adj && !inB1Zone {
-                    drawText(ctx, "候補", x: cx + cellW * 0.5, y: cy + cellH * 0.5, font: makeFont(size: 19, bold: true), color: rgba(254, 240, 138, 0.95 * alpha * dFade), align: .center)
-                }
-            }
-        }
-
-        // Outer border
-        ctx.setStrokeColor(rgba(56, 189, 248, 0.82 * alpha * dFade))
-        ctx.setLineWidth(2.4)
-        ctx.stroke(CGRect(x: gridX, y: gridY, width: cellW * 6, height: cellH * 6))
-
-        // Buoy markers & active sonar pulse rings
-        func drawBuoyPin(_ col: Int, _ row: Int, label: String, color: CGColor, pulseAge: Double, pulseCol: (Int, Int, Int)) {
-            let p = cellCenter(col, row)
-            if pulseAge > 0 && pulseAge < 1.8 {
-                let pr = clamp(pulseAge / 1.5)
-                let rad = pr * 210.0
-                ctx.setStrokeColor(rgba(pulseCol.0, pulseCol.1, pulseCol.2, (1.0 - pr) * 0.92 * alpha * dFade))
-                ctx.setLineWidth(3.4)
-                ctx.addEllipse(in: CGRect(x: Double(p.x) - rad, y: Double(p.y) - rad, width: rad * 2, height: rad * 2))
-                ctx.strokePath()
-            }
-            ctx.setFillColor(color)
-            ctx.addEllipse(in: CGRect(x: Double(p.x) - 22, y: Double(p.y) - 22, width: 44, height: 44))
-            ctx.fillPath()
-            ctx.setStrokeColor(rgba(255, 255, 255, 0.95 * alpha * dFade))
-            ctx.setLineWidth(2.2)
-            ctx.addEllipse(in: CGRect(x: Double(p.x) - 22, y: Double(p.y) - 22, width: 44, height: 44))
-            ctx.strokePath()
-            drawText(ctx, label, x: Double(p.x), y: Double(p.y), font: makeHeavyFont(size: 22), color: rgba(15, 23, 42, alpha * dFade), align: .center)
-        }
-
-        if b1Dropped {
-            drawBuoyPin(b1.c, b1.r, label: "1", color: rgba(148, 163, 184, 0.95 * alpha * dFade), pulseAge: dt - 0.7, pulseCol: (56, 189, 248))
-        }
-        if b2Dropped {
-            drawBuoyPin(b2.c, b2.r, label: "2", color: rgba(250, 204, 21, 0.98 * alpha * dFade), pulseAge: dt - 4.1, pulseCol: (251, 191, 36))
-        }
-        if b3Dropped {
-            if b3Result {
-                let p3 = cellCenter(b3.c, b3.r)
-                drawUnknownTarget(ctx, cx: Double(p3.x), cy: Double(p3.y), radius: 42, time: time, alpha: alpha * dFade, highlightRed: 0.95)
-                // Red lock-on corners
-                let lr = 52.0
-                ctx.setStrokeColor(rgba(251, 113, 133, 0.98 * alpha * dFade))
-                ctx.setLineWidth(3.5)
-                ctx.stroke(CGRect(x: Double(p3.x) - lr, y: Double(p3.y) - lr, width: lr * 2, height: lr * 2))
-            } else {
-                drawBuoyPin(b3.c, b3.r, label: "3", color: rgba(244, 63, 94, 0.98 * alpha * dFade), pulseAge: dt - 7.5, pulseCol: (244, 63, 94))
-            }
-        }
-
-        // Helicopter movement across 1 -> 2 -> 3 (hovers neatly offset after each drop so pins & target stay unobstructed!)
-        let p0 = CGPoint(x: gridX + 80, y: gridY + 620)
-        let p1 = cellCenter(b1.c, b1.r)
-        let p2 = cellCenter(b2.c, b2.r)
-        let p3 = cellCenter(b3.c, b3.r)
-        let p1Hover = CGPoint(x: Double(p1.x) + 56, y: Double(p1.y) - 52)
-        let p2Hover = CGPoint(x: Double(p2.x) - 56, y: Double(p2.y) - 52)
-        let p3Hover = CGPoint(x: Double(p3.x) + 64, y: Double(p3.y) - 56)
-
-        let hx: Double
-        let hy: Double
-        let hAng: Double
-        if dt < 3.2 {
-            let fp = easeInOutCubic(progress(dt, 0.0, 0.7))
-            let dp = easeOutCubic(progress(dt, 0.85, 1.4))
-            hx = lerp(Double(p0.x), Double(p1.x), fp) + lerp(0.0, Double(p1Hover.x - p1.x), dp)
-            hy = lerp(Double(p0.y), Double(p1.y), fp) + lerp(0.0, Double(p1Hover.y - p1.y), dp)
-            hAng = atan2(Double(p1.y - p0.y), Double(p1.x - p0.x)) + Double.pi * 0.5
-        } else if dt < 6.7 {
-            let fp = easeInOutCubic(progress(dt, 3.2, 4.1))
-            let dp = easeOutCubic(progress(dt, 4.25, 4.8))
-            hx = lerp(Double(p1Hover.x), Double(p2.x), fp) + lerp(0.0, Double(p2Hover.x - p2.x), dp)
-            hy = lerp(Double(p1Hover.y), Double(p2.y), fp) + lerp(0.0, Double(p2Hover.y - p2.y), dp)
-            hAng = Double.pi * 0.5
-        } else {
-            let fp = easeInOutCubic(progress(dt, 6.7, 7.5))
-            let dp = easeOutCubic(progress(dt, 7.65, 8.2))
-            hx = lerp(Double(p2Hover.x), Double(p3.x), fp) + lerp(0.0, Double(p3Hover.x - p3.x), dp)
-            hy = lerp(Double(p2Hover.y), Double(p3.y), fp) + lerp(0.0, Double(p3Hover.y - p3.y), dp)
-            hAng = Double.pi * 0.5
-        }
-        drawHelicopterTopDown(ctx, x: hx, y: hy, headingRad: hAng, scale: 0.82, time: time, rotorSpeed: 25.0, alpha: alpha * dFade)
-
-        // Right-side Buoy Remaining HUD + 3-Step Timeline Panel (x: 1066..1846, y: 102..938)
-        fillRoundedRect(ctx, rect: CGRect(x: 1066, y: 102, width: 780, height: 836), radius: 18, fill: rgba(8, 21, 40, 0.94 * alpha * dFade), stroke: rgba(56, 189, 248, 0.45 * alpha * dFade), lineWidth: 2.0)
-
-        // Remaining buoys counter card
-        let remaining = b3Dropped ? 0 : (b2Dropped ? 1 : (b1Dropped ? 2 : 3))
-        fillRoundedRect(ctx, rect: CGRect(x: 1106, y: 138, width: 700, height: 114), radius: 14, fill: rgba(15, 23, 42, 0.92 * alpha * dFade), stroke: rgba(56, 189, 248, 0.7 * alpha * dFade), lineWidth: 1.8)
-        drawText(ctx, "搭載ソノブイ残数", x: 1138, y: 176, font: makeFont(size: 22, bold: true), color: rgba(148, 163, 184, alpha * dFade))
-        drawText(ctx, "残り \(remaining) / 3 基", x: 1138, y: 218, font: makeHeavyFont(size: 32), color: remaining == 0 ? rgba(251, 113, 133, alpha * dFade) : rgba(250, 204, 21, alpha * dFade))
-
-        // 3 visual buoy slot icons on right of counter card
-        for k in 0..<3 {
-            let sx = 1520.0 + Double(k) * 86.0
-            let used = (k == 0 && b1Dropped) || (k == 1 && b2Dropped) || (k == 2 && b3Dropped)
-            fillRoundedRect(
-                ctx,
-                rect: CGRect(x: sx, y: 158, width: 68, height: 74),
-                radius: 10,
-                fill: used ? rgba(30, 41, 59, 0.65 * alpha * dFade) : rgba(12, 74, 110, 0.85 * alpha * dFade),
-                stroke: used ? rgba(71, 85, 105, 0.7 * alpha * dFade) : rgba(250, 204, 21, 0.95 * alpha * dFade),
-                lineWidth: 2.0
-            )
-            fillRoundedRect(ctx, rect: CGRect(x: sx + 24, y: 168, width: 20, height: 34), radius: 4, fill: used ? rgba(100, 116, 139, 0.5 * alpha * dFade) : rgba(250, 204, 21, 0.96 * alpha * dFade))
-            drawText(ctx, used ? "済" : "\(k + 1)", x: sx + 34, y: 218, font: makeFont(size: 16, bold: true), color: used ? rgba(148, 163, 184, alpha * dFade) : rgba(255, 255, 255, alpha * dFade), align: .center)
-        }
-
-        // 3 sequential step cards
-        let stepCards: [(Int, String, String, String, CGColor)] = [
-            (1, "1基目を投下 → 結果を確認", "例：反応なし", "探知した9マスを一気に候補から除外！", rgba(56, 189, 248, 0.95)),
-            (2, "相談して2基目を投下 → 絞り込み", "例：周囲1マス圏内に反響あり", "除外済みのマスを引いて、候補を数マスに限定！", rgba(245, 158, 11, 0.95)),
-            (3, "狙いを定めて3基目を投下 → 特定！", "例：直下捕捉（位置確定！）", "絞り込んだ候補へ投下し、目標の位置を突き止める！", rgba(244, 63, 94, 0.95))
-        ]
-
-        for (idx, sc) in stepCards.enumerated() {
-            let sy = 286.0 + Double(idx) * 204.0
-            let isCur = (curStep == sc.0)
-            let isDone = (curStep > sc.0)
-            let bg = isCur ? (sc.4.copy(alpha: CGFloat(0.20 * alpha * dFade)) ?? rgba(14, 165, 233, 0.2 * alpha)) : rgba(15, 23, 42, (isDone ? 0.72 : 0.45) * alpha * dFade)
-            let br = isCur ? (sc.4.copy(alpha: CGFloat(0.95 * alpha * dFade)) ?? rgba(56, 189, 248, alpha)) : rgba(51, 65, 85, 0.75 * alpha * dFade)
-
-            fillRoundedRect(ctx, rect: CGRect(x: 1106, y: sy, width: 700, height: 180), radius: 14, fill: bg, stroke: br, lineWidth: isCur ? 2.6 : 1.4)
-
-            fillRoundedRect(ctx, rect: CGRect(x: 1132, y: sy + 24, width: 92, height: 38), radius: 8, fill: isCur ? (sc.4.copy(alpha: CGFloat(0.95 * alpha * dFade)) ?? rgba(56, 189, 248, alpha)) : rgba(51, 65, 85, 0.9 * alpha * dFade))
-            drawText(ctx, "STEP \(sc.0)", x: 1178, y: sy + 43, font: makeMonoFont(size: 18, bold: true), color: rgba(255, 255, 255, alpha * dFade), align: .center)
-
-            drawText(ctx, sc.1, x: 1242, y: sy + 43, font: makeFont(size: 24, bold: true), color: rgba(248, 250, 252, alpha * dFade))
-            drawText(ctx, sc.2, x: 1136, y: sy + 100, font: makeFont(size: 22, bold: true), color: sc.4.copy(alpha: CGFloat(alpha * dFade)) ?? rgba(125, 211, 252, alpha))
-            drawText(ctx, sc.3, x: 1136, y: sy + 140, font: makeFont(size: 19, bold: false), color: rgba(226, 232, 240, alpha * dFade))
-        }
-
-        // Dynamic bottom caption
-        if curStep == 1 {
-            drawBottomCaption(ctx, text: "【1基目】投下して結果を確認（例：反応なし → 9マスを候補から除外！）", alpha: alpha * dFade, accentColor: rgba(56, 189, 248, 0.95))
-        } else if curStep == 2 {
-            drawBottomCaption(ctx, text: "【2基目】結果を見て相談し次を投下（例：周囲から反響 → 候補を絞り込み！）", alpha: alpha * dFade, accentColor: rgba(245, 158, 11, 0.95))
-        } else {
-            drawBottomCaption(ctx, text: "【3基目】絞り込んだ候補へ投下 → 正体不明の巨大生物の位置を特定！", alpha: alpha * dFade, accentColor: rgba(244, 63, 94, 0.95))
+        if k < 2 {
+            drawText(ctx, "▶", x: bx + 120, y: by, font: makeHeavyFont(size: 28), color: rgba(56, 189, 248, 0.95 * alpha * p * okP), align: .center)
         }
     }
+
+    drawText(ctx, "1基目の反響を確認して全員で相談し、", x: 1419, y: 668, font: makeFont(size: 25, bold: true), color: rgba(224, 242, 254, alpha * p * okP), align: .center)
+    drawText(ctx, "2基目・3基目の投下ポイントを決めていく！", x: 1419, y: 710, font: makeFont(size: 25, bold: true), color: rgba(125, 211, 252, alpha * p * okP), align: .center)
+
+    drawBottomCaption(ctx, text: "使えるソノブイは計3基。一括ではなく「1基ずつ順番に」投下する", alpha: alpha * p)
 
     ctx.restoreGState()
 }
@@ -2208,12 +1940,12 @@ func renderFrame(_ ctx: CGContext, time: Double) {
     let gridA = time >= 65.5 ? 0.16 : 0.28
     drawTacticalBackdrop(ctx, time: time, gridAlpha: gridA)
 
-    // Smooth cross-fades between acts
-    let a1 = fadeWindow(time, inStart: 0.0, inEnd: 0.5, outStart: 8.5, outEnd: 9.2)
-    let a2 = fadeWindow(time, inStart: 8.8, inEnd: 9.4, outStart: 20.5, outEnd: 21.2)
-    let a3 = fadeWindow(time, inStart: 20.8, inEnd: 21.4, outStart: 44.0, outEnd: 44.7)
-    let a4 = fadeWindow(time, inStart: 44.3, inEnd: 44.9, outStart: 51.5, outEnd: 52.2)
-    let a5 = fadeWindow(time, inStart: 51.8, inEnd: 52.4, outStart: 65.0, outEnd: 65.7)
+    // Smooth cross-fades between acts (Total 70.0s: Intro 8s, STEP1 11s, STEP2 31s, STEP3 10s, STEP4 5.5s, Closing 4.5s)
+    let a1 = fadeWindow(time, inStart: 0.0, inEnd: 0.5, outStart: 7.5, outEnd: 8.2)
+    let a2 = fadeWindow(time, inStart: 7.8, inEnd: 8.4, outStart: 18.5, outEnd: 19.2)
+    let a3 = fadeWindow(time, inStart: 18.8, inEnd: 19.4, outStart: 49.5, outEnd: 50.2)
+    let a4 = fadeWindow(time, inStart: 49.8, inEnd: 50.4, outStart: 59.5, outEnd: 60.2)
+    let a5 = fadeWindow(time, inStart: 59.8, inEnd: 60.4, outStart: 65.0, outEnd: 65.7)
     let a6 = fadeWindow(time, inStart: 65.3, inEnd: 66.0, outStart: 69.2, outEnd: 70.0)
 
     if a1 > 0.001 { drawAct1(ctx, time: time, alpha: a1) }
@@ -2328,17 +2060,17 @@ func synthesizeStereoAudio() -> [Float] {
 
         var heliL = 0.0
         var heliR = 0.0
-        // Helicopter rotor thrum during Act 2 flight (9.3..21.0) & Act 5 drops
-        if t >= 9.2 && t <= 21.2 {
+        // Helicopter rotor thrum during Act 2 flight (8.2..19.2)
+        if t >= 8.2 && t <= 19.2 {
             let hEnv: Double
-            if t < 13.0 {
-                hEnv = fadeWindow(t, inStart: 9.2, inEnd: 9.8, outStart: 12.6, outEnd: 13.0) * 0.9
-            } else if t < 16.0 {
+            if t < 11.4 {
+                hEnv = fadeWindow(t, inStart: 8.2, inEnd: 8.8, outStart: 11.0, outEnd: 11.4) * 0.9
+            } else if t < 14.3 {
                 hEnv = 0.22 // idling on deck during refuel
             } else {
-                hEnv = fadeWindow(t, inStart: 15.8, inEnd: 16.5, outStart: 20.5, outEnd: 21.2) * 0.95
+                hEnv = fadeWindow(t, inStart: 14.1, inEnd: 14.8, outStart: 18.5, outEnd: 19.2) * 0.95
             }
-            let bladeRate = (t >= 13.0 && t < 16.0) ? 7.5 : 15.5
+            let bladeRate = (t >= 11.4 && t < 14.3) ? 7.5 : 15.5
             let chop = pow(0.5 + 0.5 * sin(2.0 * Double.pi * bladeRate * t), 2.4)
             let rotorTone = (sin(2.0 * Double.pi * 92.0 * t) * 0.55 + lpL * 2.4) * chop * 0.08 * hEnv
             heliL = rotorTone
@@ -2352,55 +2084,48 @@ func synthesizeStereoAudio() -> [Float] {
     }
 
     // 2. Synchronized Sound Effects
-    // Act 1: boot sonar ping & eruption alert
-    addSonarPing(&stereo, at: 1.0, freq: 1320.0, dur: 1.3, gain: 0.18)
-    addChime(&stereo, at: 3.6, freqs: [520.0, 440.0], dur: 0.42, gain: 0.14)
+    // Act 1 (0..8s): boot sonar ping
+    addSonarPing(&stereo, at: 0.9, freq: 1320.0, dur: 1.35, gain: 0.18)
 
-    // Act 2: Akitsushima refuel completion chime
-    addChime(&stereo, at: 15.8, freqs: [587.3, 880.0, 1174.7], dur: 0.45, gain: 0.16)
+    // Act 2 (8..19s): Akitsushima refuel completion chime (t = 6.2 -> time = 14.2s)
+    addChime(&stereo, at: 14.2, freqs: [587.3, 880.0, 1174.7], dur: 0.45, gain: 0.16)
 
-    // Act 3A: sonobuoy splash + first active sonar ping
-    addSplash(&stereo, at: 22.4, gain: 0.22)
-    addSonarPing(&stereo, at: 24.5, freq: 1480.0, dur: 1.35, gain: 0.24)
+    // Act 3A (19..26s): sonobuoy splash (20.5s) + 2 active sonar pings (22.5s, 24.2s)
+    addSplash(&stereo, at: 20.5, gain: 0.22)
+    addSonarPing(&stereo, at: 22.5, freq: 1480.0, dur: 1.35, gain: 0.24)
+    addSonarPing(&stereo, at: 24.2, freq: 1480.0, dur: 1.35, gain: 0.22)
 
-    // Act 3B: 4 distinct acoustic patterns!
-    // Pattern 1 (Direct hit): ping at 27.35 -> strong, fast, higher echo at 28.45 + lock chime
-    addSonarPing(&stereo, at: 27.35, freq: 1480.0, dur: 1.0, gain: 0.24)
-    addSonarPing(&stereo, at: 28.45, freq: 1760.0, dur: 1.05, gain: 0.26)
-    addChime(&stereo, at: 29.2, freqs: [880.0, 1318.5], dur: 0.35, gain: 0.14)
+    // Act 3B (26..50s): 4 distinct acoustic patterns — 6.0s EACH (2 clear cycles per pattern!)
+    // Pattern 1 (Direct hit, 26..32s): 2 ping -> fast strong echo cycles
+    addSonarPing(&stereo, at: 26.35, freq: 1480.0, dur: 1.0, gain: 0.24)
+    addSonarPing(&stereo, at: 27.35, freq: 1760.0, dur: 1.05, gain: 0.26)
+    addChime(&stereo, at: 28.1, freqs: [880.0, 1318.5], dur: 0.35, gain: 0.13)
+    addSonarPing(&stereo, at: 29.15, freq: 1480.0, dur: 1.0, gain: 0.22)
+    addSonarPing(&stereo, at: 30.15, freq: 1760.0, dur: 1.05, gain: 0.24)
 
-    // Pattern 2 (Adjacent): ping at 31.65 -> delayed, slightly softer echo at 33.45 (panned slightly right!)
-    addSonarPing(&stereo, at: 31.65, freq: 1480.0, dur: 1.05, gain: 0.24, pan: -0.15)
-    addSonarPing(&stereo, at: 33.45, freq: 1380.0, dur: 1.05, gain: 0.17, pan: 0.35)
+    // Pattern 2 (Adjacent, 32..38s): 2 ping -> delayed softer echo cycles (panned slightly right)
+    addSonarPing(&stereo, at: 32.35, freq: 1480.0, dur: 1.05, gain: 0.24, pan: -0.15)
+    addSonarPing(&stereo, at: 33.95, freq: 1380.0, dur: 1.05, gain: 0.17, pan: 0.35)
+    addSonarPing(&stereo, at: 35.15, freq: 1480.0, dur: 1.05, gain: 0.22, pan: -0.15)
+    addSonarPing(&stereo, at: 36.75, freq: 1380.0, dur: 1.05, gain: 0.16, pan: 0.35)
 
-    // Pattern 3 (No return): ping at 36.15 -> silence (no echo!)
-    addSonarPing(&stereo, at: 36.15, freq: 1480.0, dur: 1.25, gain: 0.22)
+    // Pattern 3 (No return, 38..44s): 2 pings -> silence (no echo!)
+    addSonarPing(&stereo, at: 38.35, freq: 1480.0, dur: 1.25, gain: 0.22)
+    addSonarPing(&stereo, at: 41.15, freq: 1480.0, dur: 1.25, gain: 0.20)
 
-    // Pattern 4 (Volcanic / thermal bubbles): ping at 40.15 -> swallowed by bubble noise 40.7..43.9
-    addSonarPing(&stereo, at: 40.15, freq: 1480.0, dur: 0.75, gain: 0.22)
-    addBubbleNoise(&stereo, from: 40.6, to: 44.0, gain: 0.20)
+    // Pattern 4 (Volcanic / thermal bubbles, 44..50s): pings swallowed by bubble noise
+    addSonarPing(&stereo, at: 44.35, freq: 1480.0, dur: 0.75, gain: 0.22)
+    addSonarPing(&stereo, at: 47.15, freq: 1480.0, dur: 0.75, gain: 0.20)
+    addBubbleNoise(&stereo, from: 44.8, to: 49.5, gain: 0.20)
 
-    // Act 4: 3x3 map scan ping
-    addSonarPing(&stereo, at: 46.3, freq: 1480.0, dur: 1.3, gain: 0.22)
+    // Act 4 (50..60s): 3x3 map scan pings (52.0s, 55.2s)
+    addSonarPing(&stereo, at: 52.0, freq: 1480.0, dur: 1.35, gain: 0.22)
+    addSonarPing(&stereo, at: 55.2, freq: 1480.0, dur: 1.35, gain: 0.20)
 
-    // Act 5A: rule contrast chime
-    addChime(&stereo, at: 52.6, freqs: [659.3, 987.8], dur: 0.35, gain: 0.14)
+    // Act 5 (60..65.5s): rule contrast chime
+    addChime(&stereo, at: 60.6, freqs: [659.3, 987.8], dur: 0.42, gain: 0.15)
 
-    // Act 5B: 3-step sequential drops (1 -> 2 -> 3)
-    // Buoy 1 drop + ping (no return)
-    addSplash(&stereo, at: 56.05, gain: 0.15)
-    addSonarPing(&stereo, at: 56.2, freq: 1480.0, dur: 1.0, gain: 0.20)
-    // Buoy 2 drop + ping + adjacent echo
-    addSplash(&stereo, at: 59.45, gain: 0.15)
-    addSonarPing(&stereo, at: 59.6, freq: 1480.0, dur: 0.9, gain: 0.20)
-    addSonarPing(&stereo, at: 60.45, freq: 1380.0, dur: 0.85, gain: 0.16, pan: 0.25)
-    // Buoy 3 drop + ping + strong direct echo + lock-on chime!
-    addSplash(&stereo, at: 62.85, gain: 0.15)
-    addSonarPing(&stereo, at: 63.0, freq: 1480.0, dur: 0.85, gain: 0.22)
-    addSonarPing(&stereo, at: 63.55, freq: 1760.0, dur: 1.0, gain: 0.25)
-    addChime(&stereo, at: 63.85, freqs: [880.0, 1174.7, 1568.0], dur: 0.45, gain: 0.18)
-
-    // Act 6: Closing "作戦開始" deep resonant ping
+    // Act 6 (65.5..70s): Closing "作戦開始" deep resonant ping
     addSonarPing(&stereo, at: 65.8, freq: 1174.7, dur: 2.6, gain: 0.24)
     addSonarPing(&stereo, at: 65.8, freq: 587.3, dur: 2.8, gain: 0.14)
 
@@ -2686,7 +2411,7 @@ if let idx = args.firstIndex(of: "--preview-frames"), idx + 1 < args.count {
     let (ctx, rawData, _) = createBitmapContext()
     defer { rawData.deallocate() }
 
-    let sampleTimes: [Double] = [6.5, 11.2, 14.8, 18.8, 25.4, 29.3, 33.9, 38.2, 42.6, 48.2, 53.6, 57.6, 60.8, 64.2, 67.8]
+    let sampleTimes: [Double] = [5.5, 13.5, 24.0, 28.5, 34.8, 41.0, 46.8, 55.5, 62.5, 67.8]
     for (i, t) in sampleTimes.enumerated() {
         ctx.saveGState()
         renderFrame(ctx, time: t)
