@@ -9,8 +9,8 @@
       "format": "md",
       "participantApp": false,
       "legacyUrl": null,
-      "bytes": 2129,
-      "sha256": "643697a2f868e614a345aa37c66762330c969da95d9b11892cfb56417e1d9f9b"
+      "bytes": 2330,
+      "sha256": "4bfdff985f75b659ee53f57aee0d9f5d564798c84a11996bac4c9f8fc1f39a53"
     },
     {
       "id": "material-02",
@@ -429,6 +429,17 @@
       "legacyUrl": "/pdfs/volcano-monitoring-maps-portrait.pdf",
       "bytes": 7224758,
       "sha256": "d8b0efe6a034acf7ec35ec601ec7d05cedb8785e7d6d3f023bfdb6704c80fcca"
+    },
+    {
+      "id": "material-57",
+      "path": "releases/videos/day3_sonobuoy_briefing.mp4",
+      "title": "【Day 3】鳥島沖 洋上ソノブイ索敵作戦 説明動画（洋上給油・アクティブソナー・3基順次投下）",
+      "kind": "release",
+      "format": "mp4",
+      "participantApp": false,
+      "legacyUrl": null,
+      "bytes": 14160637,
+      "sha256": "88e5816221d57f7cea582ba730b7fd6c0e6f542810bdac564f737f3e54856b2a"
     },
     {
       "id": "material-36",

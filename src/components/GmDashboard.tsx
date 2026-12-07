@@ -339,6 +339,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
   const [day1ViewMode, setDay1ViewMode] = useState<"investigation" | "tactical">("tactical");
   const [isFlowchartModalOpen, setIsFlowchartModalOpen] = useState(false);
   const [isGeoIntroVideoOpen, setIsGeoIntroVideoOpen] = useState(false);
+  const [isDay3BriefingVideoOpen, setIsDay3BriefingVideoOpen] = useState(false);
   const [isSnsTeaserVideoOpen, setIsSnsTeaserVideoOpen] = useState(false);
   const [snsTeaserVariant, setSnsTeaserVariant] = useState<"larp" | "talk_attraction">("larp");
   const [isDay7SonarVideoOpen, setIsDay7SonarVideoOpen] = useState(false);
@@ -356,6 +357,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
         setIsDay1ModalOpen(false);
         setIsFlowchartModalOpen(false);
         setIsGeoIntroVideoOpen(false);
+        setIsDay3BriefingVideoOpen(false);
         setIsSnsTeaserVideoOpen(false);
         setIsDay7SonarVideoOpen(false);
       }
@@ -809,6 +811,15 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
           >
             <Play className="h-3.5 w-3.5" />
             オープニング地理紹介動画
+          </button>
+
+          <button
+            onClick={() => setIsDay3BriefingVideoOpen(true)}
+            className="flex items-center gap-1.5 rounded-lg bg-cyan-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-cyan-500 transition shadow"
+            title="Day 3開始前に「あきつしま」での洋上給油・ソノブイ3基の順次投下・アクティブソナーの仕組みを説明する動画を表示します"
+          >
+            <Play className="h-3.5 w-3.5" />
+            Day 3 ソノブイ説明動画
           </button>
 
           <button
@@ -1665,11 +1676,21 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                 <div className="space-y-4 text-xs leading-relaxed">
                   {/* フェーズ1：鳥島沖海底大噴火 GMアナウンス */}
                   <div className="rounded-lg border border-amber-900/60 bg-amber-950/25 p-3.5 shadow-sm space-y-2.5">
-                    <div className="flex items-center gap-2">
-                      <Radio className="h-4 w-4 text-amber-400 animate-pulse" />
-                      <span className="font-bold text-amber-300">
-                        【フェーズ1：鳥島沖海底大噴火 ＆ 緊急洋上捜索命令】
-                      </span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Radio className="h-4 w-4 text-amber-400 animate-pulse" />
+                        <span className="font-bold text-amber-300">
+                          【フェーズ1：鳥島沖海底大噴火 ＆ 緊急洋上捜索命令】
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setIsDay3BriefingVideoOpen(true)}
+                        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-cyan-600 hover:bg-cyan-500 px-2.5 py-1 text-[11px] font-bold text-white transition shadow"
+                      >
+                        <Play className="h-3.5 w-3.5" />
+                        ソノブイ作戦説明動画を再生（70秒）
+                      </button>
                     </div>
                     <div className="rounded border border-teal-500/60 bg-teal-950/40 p-2.5 text-[11px] text-teal-100">
                       📢 <strong className="text-teal-300">GMからの開始描写（Day 3のみ小笠原現地4人全員がヘリコプターへ搭乗）</strong>：「Day 3を迎えました。本日（Day 3）のみ、小笠原現地チームの4人全員（坂凪・太刀魚・浪寄・初瀬）は父島の会議室を出て大型捜索ヘリコプターに乗り込み、途中の海域に展開する大型巡視船『あきつしま』で洋上給油を受けながら鳥島沖の現場上空へと向かいます。東京本部チームの3名（朝潮・貝浜・長津）は東京・霞が関の会議室におり、ヘリコプター内の4名と無線通信で常時繋がっています。」
@@ -3787,6 +3808,63 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                 preload="auto"
                 aria-label="オープニング地理紹介動画：小笠原諸島の位置と距離"
                 src={scenarioAssetUrl("releases/videos/ogasawara_geography_intro.mp4")}
+                className="w-full rounded-xl border border-slate-800 bg-slate-900 shadow-lg"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Day 3 開始前ガイド：鳥島沖 洋上ソノブイ索敵作戦 説明動画モーダル */}
+      {isDay3BriefingVideoOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          onClick={() => setIsDay3BriefingVideoOpen(false)}
+        >
+          <div
+            className="relative max-w-5xl w-full rounded-2xl border border-slate-700 bg-slate-950 p-6 shadow-2xl overflow-hidden flex flex-col max-h-[94vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-950 border border-cyan-700 text-cyan-300">
+                  <Radar className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-white">
+                    【Day 3】鳥島沖 洋上ソノブイ索敵作戦 説明動画
+                  </h3>
+                  <p className="text-[11px] text-slate-300">
+                    巡視船「あきつしま」での洋上給油・アクティブソナーの反響とノイズ妨害・ソノブイ3基を1基ずつ順番に投下する手順を解説する映像です。
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={scenarioAssetUrl("releases/videos/day3_sonobuoy_briefing.mp4")}
+                  download="day3_sonobuoy_briefing.mp4"
+                  className="flex items-center gap-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 px-3 py-1.5 text-xs font-bold text-white shadow transition"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  MP4保存
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsDay3BriefingVideoOpen(false)}
+                  className="flex items-center gap-1 rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition border border-slate-700"
+                >
+                  <X className="h-4 w-4" /> 閉じる
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-4 flex-1 overflow-y-auto">
+              <video
+                controls
+                autoPlay
+                preload="auto"
+                aria-label="【Day 3】鳥島沖 洋上ソノブイ索敵作戦 説明動画"
+                src={scenarioAssetUrl("releases/videos/day3_sonobuoy_briefing.mp4")}
                 className="w-full rounded-xl border border-slate-800 bg-slate-900 shadow-lg"
               />
             </div>
