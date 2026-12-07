@@ -113,7 +113,7 @@ const NAMETAG_ITEMS: NametagItem[] = [
     pcCode: "PC-1",
     name: "朝　潮",
     ruby: "あ さ し お",
-    profession: "海上保安庁東京本部 危機管理官",
+    profession: "海上保安庁東京本部\n危機管理官",
     location: "海上保安庁東京本部",
     locationBadge: "東京本部",
     accentColor: "#1e3a8a",
@@ -125,7 +125,7 @@ const NAMETAG_ITEMS: NametagItem[] = [
     pcCode: "PC-2",
     name: "貝　浜",
     ruby: "か い は ま",
-    profession: "情報通信・音響分析官（防衛省リエゾン）",
+    profession: "情報通信・音響分析官\n（防衛省リエゾン）",
     location: "海上保安庁東京本部",
     locationBadge: "東京本部",
     accentColor: "#334155",
@@ -137,7 +137,7 @@ const NAMETAG_ITEMS: NametagItem[] = [
     pcCode: "PC-3",
     name: "坂　凪",
     ruby: "さ か な ぎ",
-    profession: "海上保安庁小笠原支部 巡視船船長",
+    profession: "海上保安庁小笠原支部\n巡視船船長",
     location: "小笠原・現地救難隊",
     locationBadge: "小笠原現地",
     accentColor: "#0f766e",
@@ -149,7 +149,7 @@ const NAMETAG_ITEMS: NametagItem[] = [
     pcCode: "PC-4",
     name: "太刀魚",
     ruby: "た ち う お",
-    profession: "気象庁 小笠原観測所 観測員",
+    profession: "気象庁 小笠原観測所\n観測員",
     location: "小笠原・現地救難隊",
     locationBadge: "小笠原現地",
     accentColor: "#0284c7",
@@ -161,7 +161,7 @@ const NAMETAG_ITEMS: NametagItem[] = [
     pcCode: "PC-5",
     name: "浪　寄",
     ruby: "な み よ り",
-    profession: "海洋科学大学 小笠原研究所 准教授",
+    profession: "海洋科学大学 小笠原研究所\n准教授",
     location: "小笠原・現地救難隊",
     locationBadge: "小笠原現地",
     accentColor: "#4338ca",
@@ -173,7 +173,7 @@ const NAMETAG_ITEMS: NametagItem[] = [
     pcCode: "PC-6",
     name: "初　瀬",
     ruby: "は つ せ",
-    profession: "小笠原役場 救護担当",
+    profession: "小笠原役場\n救護担当",
     location: "小笠原・現地救難隊",
     locationBadge: "小笠原現地",
     accentColor: "#b45309",
@@ -185,7 +185,7 @@ const NAMETAG_ITEMS: NametagItem[] = [
     pcCode: "PC-7",
     name: "長　津",
     ruby: "な が つ",
-    profession: "海上保安庁東京本部 首席通信解析官",
+    profession: "海上保安庁東京本部\n総合オペレーター",
     location: "海上保安庁東京本部",
     locationBadge: "東京本部",
     accentColor: "#be123c",
@@ -197,7 +197,7 @@ const NAMETAG_ITEMS: NametagItem[] = [
     pcCode: "GM",
     name: "進行役",
     ruby: "ゲームマスター",
-    profession: "合同対策本部 統括進行",
+    profession: "合同対策本部\n統括進行",
     location: "司令統括デスク",
     locationBadge: "司令統括",
     accentColor: "#0f172a",
@@ -9805,9 +9805,9 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                           {/* 切り取り線の角マーカーガイド */}
                           <div className="absolute -top-1.5 -left-1.5 text-[8px] text-slate-400 font-mono no-print">✂</div>
 
-                          {/* ① 所属・役職（肩書き：テーブル越しにも一目でわかるよう大きく太字で配置） */}
+                          {/* ① 所属・役職（肩書き：所属と役職の間で意味区切り改行し、テーブル越しにも一目でわかるよう大きく太字で配置） */}
                           <div className="w-full px-2">
-                            <p className="text-[16px] sm:text-[17px] font-black text-slate-900 tracking-wide leading-snug break-words">
+                            <p className="text-[16px] sm:text-[17px] font-black text-slate-900 tracking-wide leading-snug whitespace-pre-line">
                               {item.profession}
                             </p>
                           </div>
