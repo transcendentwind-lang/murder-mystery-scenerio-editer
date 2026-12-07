@@ -7366,7 +7366,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                   </div>
                 ) : (
                   /* ------------------------------------------------------------
-                     🎙️ 長津（PC7）専用 フェーズ進行＆ミッション達成時 長津メモ一覧（全8枚・表紙／内容ページ分離・両面印刷対応・緑統一）
+                     🎙️ 長津（PC7）専用 フェーズ進行＆ミッション達成時 長津メモ一覧（全8枚・表紙／内容ページ分離・両面印刷対応・オレンジ統一）
                      ------------------------------------------------------------ */
                   <div className="space-y-6">
                     <div className="no-print border-b-2 border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-3">
@@ -7429,16 +7429,16 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                             className={`card-face-134mm rounded-md border-2 p-5 flex flex-col justify-between min-h-[380px] shadow-sm ${nc.id === activePhaseCardId ? "ring-2 ring-indigo-500 print:ring-0" : ""}`}
                             style={{
                               borderColor: nc.accentHex,
-                              backgroundColor: "#f0fdf4",
+                              backgroundColor: "#fff7ed",
                             }}
                           >
                             <div className="flex items-center justify-between text-xs">
                               <span
                                 className="rounded border px-2 py-0.5 font-bold"
                                 style={{
-                                  backgroundColor: "#dcfce7",
-                                  borderColor: "#86efac",
-                                  color: "#166534",
+                                  backgroundColor: "#ffedd5",
+                                  borderColor: "#fdba74",
+                                  color: "#9a3412",
                                 }}
                               >
                                 {nc.timingBadge}
@@ -7481,7 +7481,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
 
                             <div
                               className="border-t border-dashed pt-2 flex items-center justify-end"
-                              style={{ borderColor: "#86efac" }}
+                              style={{ borderColor: "#fdba74" }}
                             >
                               <span
                                 className="font-mono text-xs font-bold"
@@ -7529,9 +7529,9 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                                   <span
                                     className="rounded border px-2 py-0.5 font-bold"
                                     style={{
-                                      backgroundColor: "#dcfce7",
-                                      borderColor: "#86efac",
-                                      color: "#166534",
+                                      backgroundColor: "#ffedd5",
+                                      borderColor: "#fdba74",
+                                      color: "#9a3412",
                                     }}
                                   >
                                     {nc.timingBadge}
