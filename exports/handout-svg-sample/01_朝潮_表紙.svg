@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="182mm" height="257mm"
+     viewBox="0 0 515.906 728.504"
+     version="1.1">
+  <title>燃える海を渡る声 - B5ハンドアウト 1/3 表紙（朝潮）</title>
+  <g id="Layer_Background">
+    <rect x="0" y="0" width="515.906" height="728.504" fill="#ffffff"/>
+  </g>
+
+  <g id="Layer_Header">
+    <line x1="25.51" y1="56.68" x2="490.39" y2="56.68" stroke="#0f172a" stroke-width="1.8"/>
+    <text x="25.51" y="32.68" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="8" font-weight="700" letter-spacing="1.2" fill="#475569">合同対策本部 公式記録資料</text>
+    <text x="25.51" y="49.68" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="14" font-weight="900" fill="#0f172a">『燃える海を渡る声』</text>
+    <rect x="350.39" y="30.68" width="140" height="20" rx="3" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="0.8"/>
+    <text x="420.39" y="43.68" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="8.5" font-weight="700" fill="#1e293b">拠点：海上保安庁東京本部</text>
+  </g>
+  <g id="Layer_Cover_Frame">
+    <rect x="62.95" y="195.00" width="390.00" height="330.00" rx="6" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <rect x="69.95" y="202.00" width="376.00" height="316.00" rx="3" fill="none" stroke="#94a3b8" stroke-width="0.9"/>
+    <rect x="169.95" y="239.00" width="176" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.9"/>
+    <line x1="142.95" y1="437.00" x2="372.95" y2="437.00" stroke="#cbd5e1" stroke-width="1"/>
+  </g>
+  <g id="Layer_Cover_Texts">
+    <text x="257.95" y="253.50" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="9.5" font-weight="700" fill="#334155">海上保安庁東京本部</text>
+    <text x="257.95" y="301.00" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="13.5" font-weight="700" fill="#1e293b">海上保安庁東京本部の危機管理官</text>
+    <text x="257.95" y="347.00" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="11.5" font-weight="700" letter-spacing="3.5" fill="#475569">あ さ し お</text>
+    <text x="257.95" y="401.00" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="40" font-weight="900" letter-spacing="8" fill="#0f172a">朝潮</text>
+    <text x="257.95" y="467.00" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="9" font-weight="700" letter-spacing="0.8" fill="#475569">合同対策本部 構成員 // 『燃える海を渡る声』</text>
+  </g>
+  <g id="Layer_Footer">
+    <line x1="25.51" y1="691.83" x2="490.39" y2="691.83" stroke="#cbd5e1" stroke-width="0.75"/>
+    <text x="25.51" y="702.83" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.5" fill="#64748b">合同対策本部 記録 // JIS B5 規格ハンドアウト</text>
+    <text x="490.39" y="702.83" text-anchor="end" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.5" font-weight="700" fill="#64748b">B5 1/3 頁（表紙）</text>
+  </g>
+</svg>

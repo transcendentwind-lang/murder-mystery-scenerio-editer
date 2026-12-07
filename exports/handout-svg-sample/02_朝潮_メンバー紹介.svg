@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="182mm" height="257mm"
+     viewBox="0 0 515.906 728.504"
+     version="1.1">
+  <title>燃える海を渡る声 - B5ハンドアウト 2/3 メンバー紹介（朝潮）</title>
+  <g id="Layer_Background">
+    <rect x="0" y="0" width="515.906" height="728.504" fill="#ffffff"/>
+  </g>
+
+  <g id="Layer_Header">
+    <line x1="25.51" y1="56.68" x2="490.39" y2="56.68" stroke="#0f172a" stroke-width="1.8"/>
+    <text x="25.51" y="32.68" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="8" font-weight="700" letter-spacing="1.2" fill="#475569">合同対策本部 チーム編成</text>
+    <text x="25.51" y="49.68" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="14" font-weight="900" fill="#0f172a">『燃える海を渡る声』</text>
+    <rect x="282.39" y="30.68" width="208" height="20" rx="3" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.9"/>
+    <text x="386.39" y="43.68" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="8.2" font-weight="700" fill="#1e40af">【公開情報】対策本部 参加メンバー一覧（全7名）</text>
+  </g>
+  <g id="Layer_GuideBar">
+    <rect x="25.51" y="64.68" width="464.88" height="18" rx="3" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.75"/>
+    <text x="32.51" y="76.68" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.3" fill="#475569">※自己紹介フェーズや議論の際、各PCの役職や公開プロフィールを手元で確認できる一覧シートです</text>
+    <text x="483.39" y="76.68" text-anchor="end" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.3" font-weight="700" fill="#334155">（※灰色の枠は【あなた】です）</text>
+  </g>
+  <g id="Layer_Member_Frames">
+    <rect x="25.51" y="90.68" width="464.88" height="74.00" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+    <line x1="93.51" y1="97.68" x2="93.51" y2="157.68" stroke="#cbd5e1" stroke-width="0.7"/>
+    <rect x="33.51" y="101.68" width="50.00" height="15" rx="2.5" fill="#1e3a8a"/>
+    <rect x="33.51" y="120.68" width="50.00" height="14" rx="2.5" fill="#0f172a"/>
+    <line x1="101.51" y1="125.18" x2="480.39" y2="125.18" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="2,2"/>
+    <rect x="25.51" y="172.18" width="464.88" height="74.00" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+    <line x1="93.51" y1="179.18" x2="93.51" y2="239.18" stroke="#cbd5e1" stroke-width="0.7"/>
+    <rect x="33.51" y="183.18" width="50.00" height="15" rx="2.5" fill="#1e3a8a"/>
+    <line x1="101.51" y1="206.68" x2="480.39" y2="206.68" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="2,2"/>
+    <rect x="25.51" y="253.68" width="464.88" height="61.00" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+    <line x1="93.51" y1="260.68" x2="93.51" y2="307.68" stroke="#cbd5e1" stroke-width="0.7"/>
+    <rect x="33.51" y="264.68" width="50.00" height="15" rx="2.5" fill="#1e3a8a"/>
+    <line x1="101.51" y1="288.18" x2="480.39" y2="288.18" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="2,2"/>
+    <rect x="25.51" y="322.18" width="464.88" height="74.00" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+    <line x1="93.51" y1="329.18" x2="93.51" y2="389.18" stroke="#cbd5e1" stroke-width="0.7"/>
+    <rect x="33.51" y="333.18" width="50.00" height="15" rx="2.5" fill="#0f766e"/>
+    <line x1="101.51" y1="356.68" x2="480.39" y2="356.68" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="2,2"/>
+    <rect x="25.51" y="403.68" width="464.88" height="74.00" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+    <line x1="93.51" y1="410.68" x2="93.51" y2="470.68" stroke="#cbd5e1" stroke-width="0.7"/>
+    <rect x="33.51" y="414.68" width="50.00" height="15" rx="2.5" fill="#0f766e"/>
+    <line x1="101.51" y1="438.18" x2="480.39" y2="438.18" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="2,2"/>
+    <rect x="25.51" y="485.18" width="464.88" height="74.00" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+    <line x1="93.51" y1="492.18" x2="93.51" y2="552.18" stroke="#cbd5e1" stroke-width="0.7"/>
+    <rect x="33.51" y="496.18" width="50.00" height="15" rx="2.5" fill="#0f766e"/>
+    <line x1="101.51" y1="519.68" x2="480.39" y2="519.68" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="2,2"/>
+    <rect x="25.51" y="566.68" width="464.88" height="61.00" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/>
+    <line x1="93.51" y1="573.68" x2="93.51" y2="620.68" stroke="#cbd5e1" stroke-width="0.7"/>
+    <rect x="33.51" y="577.68" width="50.00" height="15" rx="2.5" fill="#0f766e"/>
+    <line x1="101.51" y1="601.18" x2="480.39" y2="601.18" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="2,2"/>
+  </g>
+  <g id="Layer_Member_Texts">
+    <text x="58.51" y="112.18" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">東京本部</text>
+    <text x="58.51" y="130.68" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">あなた</text>
+    <text x="114.01" y="105.18" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="6.2" font-weight="600" fill="#64748b">あさしお</text>
+    <text x="114.01" y="119.18" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="12.5" font-weight="900" fill="#0f172a">朝潮</text>
+    <text x="143.51" y="118.18" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="9.5" font-weight="700" fill="#334155">海上保安庁東京本部の危機管理官</text>
+    <text x="101.51" y="137.68" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="8.80" font-weight="400" font-style="normal" fill="#1e293b">
+      <tspan x="101.51" dy="0">海上保安庁東京本部の総指揮官。冷静沈着で状況の把握と適切な公的機関や協力者との連携を行</tspan>
+      <tspan x="101.51" dy="13.00">い、必要な判断を下す。災害などの緊急対応の経験を持つ。</tspan>
+      </text>
+    <text x="58.51" y="193.68" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">東京本部</text>
+    <text x="114.01" y="186.68" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="6.2" font-weight="600" fill="#64748b">かいはま</text>
+    <text x="114.01" y="200.68" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="12.5" font-weight="900" fill="#0f172a">貝浜</text>
+    <text x="143.51" y="199.68" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="9.5" font-weight="700" fill="#334155">情報通信・音響分析官（防衛省リエゾン）</text>
+    <text x="101.51" y="219.18" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="8.80" font-weight="400" font-style="normal" fill="#1e293b">
+      <tspan x="101.51" dy="0">海上保安庁東京本部の通信担当者。防衛省から出向しており、海上自衛隊との間の連絡役（リエ</tspan>
+      <tspan x="101.51" dy="13.00">ゾン）も受け持つ。</tspan>
+      </text>
+    <text x="58.51" y="275.18" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">東京本部</text>
+    <text x="114.01" y="268.18" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="6.2" font-weight="600" fill="#64748b">ながつ</text>
+    <text x="114.01" y="282.18" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="12.5" font-weight="900" fill="#0f172a">長津</text>
+    <text x="143.51" y="281.18" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="9.5" font-weight="700" fill="#334155">海上保安庁東京本部　総合オペレーター</text>
+    <text x="101.51" y="300.68" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="8.80" font-weight="400" font-style="normal" fill="#1e293b">
+      <tspan x="101.51" dy="0">海上保安庁東京本部の総合オペレーター。東京本部と小笠原現地を結ぶ司令室の要。</tspan>
+      </text>
+    <text x="58.51" y="343.68" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">小笠原現地</text>
+    <text x="114.01" y="336.68" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="6.2" font-weight="600" fill="#64748b">さかなぎ</text>
+    <text x="114.01" y="350.68" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="12.5" font-weight="900" fill="#0f172a">坂凪</text>
+    <text x="143.51" y="349.68" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="9.5" font-weight="700" fill="#334155">海上保安庁小笠原支部　巡視船船長</text>
+    <text x="101.51" y="369.18" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="8.80" font-weight="400" font-style="normal" fill="#1e293b">
+      <tspan x="101.51" dy="0">海上保安庁の巡視船船長。船長としての経験だけでなく、海難救助のプロフェッショナルでもあ</tspan>
+      <tspan x="101.51" dy="13.00">る。</tspan>
+      </text>
+    <text x="58.51" y="425.18" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">小笠原現地</text>
+    <text x="120.26" y="418.18" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="6.2" font-weight="600" fill="#64748b">たちうお</text>
+    <text x="120.26" y="432.18" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="12.5" font-weight="900" fill="#0f172a">太刀魚</text>
+    <text x="151.01" y="431.18" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="9.5" font-weight="700" fill="#334155">気象庁 小笠原観測所 職員</text>
+    <text x="101.51" y="450.68" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="8.80" font-weight="400" font-style="normal" fill="#1e293b">
+      <tspan x="101.51" dy="0">気象庁に所属する現場観測したデータを取得・分析する観測員。連携先とのコミュニケーション</tspan>
+      <tspan x="101.51" dy="13.00">を大事にしている。</tspan>
+      </text>
+    <text x="58.51" y="506.68" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">小笠原現地</text>
+    <text x="114.01" y="499.68" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="6.2" font-weight="600" fill="#64748b">なみより</text>
+    <text x="114.01" y="513.68" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="12.5" font-weight="900" fill="#0f172a">浪寄</text>
+    <text x="143.51" y="512.68" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="9.5" font-weight="700" fill="#334155">海洋科学大学 小笠原研究所 准教授</text>
+    <text x="101.51" y="532.18" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="8.80" font-weight="400" font-style="normal" fill="#1e293b">
+      <tspan x="101.51" dy="0">海洋科学大学 小笠原研究所の研究者。深海生物の生態学や海棲哺乳類の動物行動学のスペシャ</tspan>
+      <tspan x="101.51" dy="13.00">リスト。</tspan>
+      </text>
+    <text x="58.51" y="588.18" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.5" font-weight="700" fill="#ffffff">小笠原現地</text>
+    <text x="114.01" y="581.18" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="6.2" font-weight="600" fill="#64748b">はつせ</text>
+    <text x="114.01" y="595.18" text-anchor="middle" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="12.5" font-weight="900" fill="#0f172a">初瀬</text>
+    <text x="143.51" y="594.18" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="9.5" font-weight="700" fill="#334155">小笠原役場勤務（救護担当）</text>
+    <text x="101.51" y="613.68" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="8.80" font-weight="400" font-style="normal" fill="#1e293b">
+      <tspan x="101.51" dy="0">温和で献身的な救護担当者。島の伝統や神事にも詳しい。</tspan>
+      </text>
+  </g>
+  <g id="Layer_Footer">
+    <line x1="25.51" y1="691.83" x2="490.39" y2="691.83" stroke="#cbd5e1" stroke-width="0.75"/>
+    <text x="25.51" y="702.83" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.5" fill="#64748b">合同対策本部 記録 // JIS B5 規格ハンドアウト</text>
+    <text x="490.39" y="702.83" text-anchor="end" font-family="'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'YuGothic', sans-serif" font-size="7.5" font-weight="700" fill="#64748b">B5 2/3 頁（メンバー紹介）</text>
+  </g>
+</svg>
