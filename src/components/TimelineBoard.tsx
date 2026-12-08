@@ -1828,7 +1828,7 @@ export const TimelineBoard: React.FC<TimelineBoardProps> = ({
                   <div className="rounded-lg bg-amber-950/30 border border-amber-800/40 p-3 text-xs text-amber-200 space-y-1">
                     <div className="flex items-center gap-1.5 font-bold text-amber-300">
                       <Radio className="h-3.5 w-3.5 text-amber-400 animate-pulse" />
-                      【深海写真の受信と専門家2名への緊急諮問】
+                      【航空写真の受信と専門家2名への緊急諮問】
                     </div>
                     <p className="text-[11px] text-slate-300 leading-relaxed">
                       洋上ヘリが撮影した写真（海面下に潜む漆黒の巨大生物と20本以上の無数の触手群）を受け、合同対策本部は緊迫しています。<br />
