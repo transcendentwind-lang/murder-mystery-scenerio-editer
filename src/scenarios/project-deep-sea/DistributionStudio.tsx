@@ -3529,13 +3529,31 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
       break-before: page !important;
     }
     @media print {
+      ${
+        isDuplexCardSheet
+          ? `
+      body > div {
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        max-width: none !important;
+        box-shadow: none !important;
+      }
+      `
+          : ""
+      }
+      .duplex-sheet-block {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
       .duplex-a4-page {
         position: relative !important;
         width: 210mm !important;
         height: 297mm !important;
-        padding: 12mm 10mm !important;
+        padding: 12.5mm 10mm !important;
         margin: 0 auto !important;
         border: none !important;
+        border-radius: 0 !important;
         background: #ffffff !important;
         box-shadow: none !important;
         page-break-after: always !important;
@@ -3544,29 +3562,51 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
         break-inside: avoid !important;
         overflow: hidden !important;
       }
-      .duplex-a4-page:last-child {
+      .duplex-sheet-block:last-child .duplex-a4-page {
         page-break-after: auto !important;
         break-after: auto !important;
       }
-      .duplex-cut-guide-h {
+      .duplex-cut-guide-h-top,
+      .duplex-cut-guide-h,
+      .duplex-cut-guide-h-bottom {
         position: absolute !important;
-        top: 148.5mm !important;
         left: 3mm !important;
         right: 3mm !important;
         height: 0 !important;
-        border-top: 0.25mm dashed #cbd5e1 !important;
+        border-top: 0.25mm dashed #94a3b8 !important;
+        transform: translateY(-0.125mm) !important;
         pointer-events: none !important;
-        z-index: 0 !important;
+        z-index: 2 !important;
       }
-      .duplex-cut-guide-v {
+      .duplex-cut-guide-h-top {
+        top: 9.5mm !important;
+      }
+      .duplex-cut-guide-h {
+        top: 148.5mm !important;
+      }
+      .duplex-cut-guide-h-bottom {
+        top: 287.5mm !important;
+      }
+      .duplex-cut-guide-v-left,
+      .duplex-cut-guide-v,
+      .duplex-cut-guide-v-right {
         position: absolute !important;
-        left: 105mm !important;
         top: 3mm !important;
         bottom: 3mm !important;
         width: 0 !important;
-        border-left: 0.25mm dashed #cbd5e1 !important;
+        border-left: 0.25mm dashed #94a3b8 !important;
+        transform: translateX(-0.125mm) !important;
         pointer-events: none !important;
-        z-index: 0 !important;
+        z-index: 2 !important;
+      }
+      .duplex-cut-guide-v-left {
+        left: 7mm !important;
+      }
+      .duplex-cut-guide-v {
+        left: 105mm !important;
+      }
+      .duplex-cut-guide-v-right {
+        left: 203mm !important;
       }
       .duplex-card-grid {
         position: relative !important;
@@ -3575,9 +3615,9 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
         grid-template-columns: 92mm 92mm !important;
         grid-template-rows: 133mm 133mm !important;
         column-gap: 6mm !important;
-        row-gap: 7mm !important;
+        row-gap: 6mm !important;
         width: 190mm !important;
-        height: 273mm !important;
+        height: 272mm !important;
         margin: 0 auto !important;
       }
       .card-face-134mm {
@@ -6949,8 +6989,8 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                     </div>
 
                     <div className="no-print rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-950 leading-relaxed">
-                      <strong>🖨️ コンビニ・家庭用プリンタの両面印刷（長辺とじ）完全対応：</strong>
-                      奇数ページに<strong>「表紙のみ（4枚）」</strong>、偶数ページに<strong>「内容のみ（4枚・裏表が重なるよう左右反転配置）」</strong>が交互に並びます。そのまま1つのPDFとして<strong>「両面印刷（長辺とじ）」</strong>で出力し、中央の破線に沿って十字に4分割カットすると、表裏がピタッと一致します（※左メニューで「Day 7 配布(7)」を選ぶと、個別資料［Day 7 配布］7枚［東京＝青・坂凪＝紫・小笠原＝赤］だけを印刷できます）。
+                      <strong>🖨️ コンビニ・キンコーズ・家庭用プリンタの両面印刷（長辺とじ）完全対応：</strong>
+                      奇数ページに<strong>「表紙のみ（4枚）」</strong>、偶数ページに<strong>「内容のみ（4枚・裏表が重なるよう左右反転配置）」</strong>が交互に並びます。そのまま1つのPDFとして<strong>「倍率100％（等倍）・両面印刷（長辺とじ）」</strong>で出力し、表面（奇数ページ）に入った<strong>上下左右＋中央の破線（タテ3本・ヨコ3本）</strong>に沿ってカットすると、四辺すべて均等な3mm余白（98×139mm）で表裏がピタッと一致します（※裏面には切り取り線を入れないため、印刷のわずかなズレでも余計な線が残りません。左メニューで「Day 7 配布(7)」を選ぶと、個別資料［Day 7 配布］7枚［東京＝青・坂凪＝紫・小笠原＝赤］だけを印刷できます）。
                     </div>
 
                     {(() => {
@@ -7237,18 +7277,22 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                             return (
                               <React.Fragment key={`sp-sheet-${sheetIdx}`}>
                                 {/* 奇数ページ：表紙のみ 4枚 */}
-                                <div className="space-y-2 print:space-y-0">
+                                <div className="duplex-sheet-block space-y-2 print:space-y-0">
                                   <div className="no-print flex items-center justify-between rounded bg-slate-800 px-3 py-1.5 text-xs font-bold text-white">
                                     <span>
                                       📄 第{sheetIdx + 1}シート 表面（{frontPageNum}ページ目）：【表紙のみ】4枚配置
                                     </span>
                                     <span className="font-mono text-[11px] text-slate-300">
-                                      配置順：左上 ➔ 右上 ➔ 左下 ➔ 右下
+                                      配置順：左上 ➔ 右上 ➔ 左下 ➔ 右下（表面のみ切り取り線あり）
                                     </span>
                                   </div>
                                   <div className="duplex-a4-page rounded-lg border border-slate-200 bg-slate-50/40 p-4 relative">
+                                    <div className="duplex-cut-guide-h-top hidden print:block" />
                                     <div className="duplex-cut-guide-h hidden print:block" />
+                                    <div className="duplex-cut-guide-h-bottom hidden print:block" />
+                                    <div className="duplex-cut-guide-v-left hidden print:block" />
                                     <div className="duplex-cut-guide-v hidden print:block" />
+                                    <div className="duplex-cut-guide-v-right hidden print:block" />
                                     <div className="duplex-card-grid grid grid-cols-1 md:grid-cols-2 gap-5">
                                       {frontOrder.map((c, slotIdx) =>
                                         renderFrontFace(c, `sp-f-${sheetIdx}-${slotIdx}`)
@@ -7258,7 +7302,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                                 </div>
 
                                 {/* 偶数ページ：内容のみ 4枚（長辺とじ裏面合わせ左右反転） */}
-                                <div className="space-y-2 print:space-y-0">
+                                <div className="duplex-sheet-block space-y-2 print:space-y-0">
                                   <div className="no-print flex items-center justify-between rounded bg-indigo-900 px-3 py-1.5 text-xs font-bold text-white">
                                     <span>
                                       📄 第{sheetIdx + 1}シート 裏面（{backPageNum}ページ目）：【内容のみ】4枚配置
@@ -7268,8 +7312,6 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                                     </span>
                                   </div>
                                   <div className="duplex-a4-page rounded-lg border border-indigo-200 bg-indigo-50/20 p-4 relative">
-                                    <div className="duplex-cut-guide-h hidden print:block" />
-                                    <div className="duplex-cut-guide-v hidden print:block" />
                                     <div className="duplex-card-grid grid grid-cols-1 md:grid-cols-2 gap-5">
                                       {backOrder.map((c, slotIdx) =>
                                         renderBackFace(c, `sp-b-${sheetIdx}-${slotIdx}`)
@@ -7437,8 +7479,8 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                     </div>
 
                     <div className="no-print rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-950 leading-relaxed">
-                      <strong>🖨️ コンビニ・家庭用プリンタの両面印刷（長辺とじ）完全対応：</strong>
-                      奇数ページに<strong>「表紙のみ（4枚）」</strong>、偶数ページに<strong>「内容のみ（4枚・裏表が重なるよう左右反転配置）」</strong>が交互に並びます。そのまま1つのPDFとして<strong>「両面印刷（長辺とじ）」</strong>で出力し、中央の破線に沿って十字に4分割カットすると、表裏がピタッと一致します。
+                      <strong>🖨️ コンビニ・キンコーズ・家庭用プリンタの両面印刷（長辺とじ）完全対応：</strong>
+                      奇数ページに<strong>「表紙のみ（4枚）」</strong>、偶数ページに<strong>「内容のみ（4枚・裏表が重なるよう左右反転配置）」</strong>が交互に並びます。そのまま1つのPDFとして<strong>「倍率100％（等倍）・両面印刷（長辺とじ）」</strong>で出力し、表面（奇数ページ）に入った<strong>上下左右＋中央の破線（タテ3本・ヨコ3本）</strong>に沿ってカットすると、四辺すべて均等な3mm余白（98×139mm）で表裏がピタッと一致します（※裏面には切り取り線を入れないため、印刷のわずかなズレでも余計な線が残りません）。
                     </div>
 
                     {(() => {
@@ -7620,18 +7662,22 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                             return (
                               <React.Fragment key={`ng-sheet-${sheetIdx}`}>
                                 {/* 奇数ページ：表紙のみ 4枚 */}
-                                <div className="space-y-2 print:space-y-0">
+                                <div className="duplex-sheet-block space-y-2 print:space-y-0">
                                   <div className="no-print flex items-center justify-between rounded bg-slate-800 px-3 py-1.5 text-xs font-bold text-white">
                                     <span>
                                       📄 第{sheetIdx + 1}シート 表面（{frontPageNum}ページ目）：【表紙のみ】4枚配置
                                     </span>
                                     <span className="font-mono text-[11px] text-slate-300">
-                                      配置順：左上 ➔ 右上 ➔ 左下 ➔ 右下
+                                      配置順：左上 ➔ 右上 ➔ 左下 ➔ 右下（表面のみ切り取り線あり）
                                     </span>
                                   </div>
                                   <div className="duplex-a4-page rounded-lg border border-slate-200 bg-slate-50/40 p-4 relative">
+                                    <div className="duplex-cut-guide-h-top hidden print:block" />
                                     <div className="duplex-cut-guide-h hidden print:block" />
+                                    <div className="duplex-cut-guide-h-bottom hidden print:block" />
+                                    <div className="duplex-cut-guide-v-left hidden print:block" />
                                     <div className="duplex-cut-guide-v hidden print:block" />
+                                    <div className="duplex-cut-guide-v-right hidden print:block" />
                                     <div className="duplex-card-grid grid grid-cols-1 md:grid-cols-2 gap-5">
                                       {frontOrder.map((c, slotIdx) =>
                                         renderNagatsuFront(c, `ng-f-${sheetIdx}-${slotIdx}`)
@@ -7641,7 +7687,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                                 </div>
 
                                 {/* 偶数ページ：内容のみ 4枚（長辺とじ裏面合わせ左右反転） */}
-                                <div className="space-y-2 print:space-y-0">
+                                <div className="duplex-sheet-block space-y-2 print:space-y-0">
                                   <div className="no-print flex items-center justify-between rounded bg-indigo-900 px-3 py-1.5 text-xs font-bold text-white">
                                     <span>
                                       📄 第{sheetIdx + 1}シート 裏面（{backPageNum}ページ目）：【内容のみ】4枚配置
@@ -7651,8 +7697,6 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                                     </span>
                                   </div>
                                   <div className="duplex-a4-page rounded-lg border border-indigo-200 bg-indigo-50/20 p-4 relative">
-                                    <div className="duplex-cut-guide-h hidden print:block" />
-                                    <div className="duplex-cut-guide-v hidden print:block" />
                                     <div className="duplex-card-grid grid grid-cols-1 md:grid-cols-2 gap-5">
                                       {backOrder.map((c, slotIdx) =>
                                         renderNagatsuBack(c, `ng-b-${sheetIdx}-${slotIdx}`)
@@ -7699,8 +7743,8 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                   </div>
 
                   <div className="no-print rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-950 leading-relaxed">
-                    <strong>🖨️ コンビニ・家庭用プリンタの両面印刷（長辺とじ）完全対応：</strong>
-                    奇数ページに<strong>「表紙のみ（4枚）」</strong>、偶数ページに<strong>「内容のみ（4枚・裏表が重なるよう左右反転配置）」</strong>が交互に並びます。そのまま1つのPDFとして<strong>「両面印刷（長辺とじ）」</strong>で出力し、中央の破線に沿って十字に4分割カットすると、表裏がピタッと一致します。
+                    <strong>🖨️ コンビニ・キンコーズ・家庭用プリンタの両面印刷（長辺とじ）完全対応：</strong>
+                    奇数ページに<strong>「表紙のみ（4枚）」</strong>、偶数ページに<strong>「内容のみ（4枚・裏表が重なるよう左右反転配置）」</strong>が交互に並びます。そのまま1つのPDFとして<strong>「倍率100％（等倍）・両面印刷（長辺とじ）」</strong>で出力し、表面（奇数ページ）に入った<strong>上下左右＋中央の破線（タテ3本・ヨコ3本）</strong>に沿ってカットすると、四辺すべて均等な3mm余白（98×139mm）で表裏がピタッと一致します（※裏面には切り取り線を入れないため、印刷のわずかなズレでも余計な線が残りません）。
                   </div>
 
                   {(() => {
@@ -7915,18 +7959,22 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                           return (
                             <React.Fragment key={`ev-sheet-${sheetIdx}`}>
                               {/* 奇数ページ：表紙のみ 4枚 */}
-                              <div className="space-y-2 print:space-y-0">
+                              <div className="duplex-sheet-block space-y-2 print:space-y-0">
                                 <div className="no-print flex items-center justify-between rounded bg-slate-800 px-3 py-1.5 text-xs font-bold text-white">
                                   <span>
                                     📄 第{sheetIdx + 1}シート 表面（{frontPageNum}ページ目）：【表紙のみ】4枚配置
                                   </span>
                                   <span className="font-mono text-[11px] text-slate-300">
-                                    配置順：左上 ➔ 右上 ➔ 左下 ➔ 右下
+                                    配置順：左上 ➔ 右上 ➔ 左下 ➔ 右下（表面のみ切り取り線あり）
                                   </span>
                                 </div>
                                 <div className="duplex-a4-page rounded-lg border border-slate-200 bg-slate-50/40 p-4 relative">
+                                  <div className="duplex-cut-guide-h-top hidden print:block" />
                                   <div className="duplex-cut-guide-h hidden print:block" />
+                                  <div className="duplex-cut-guide-h-bottom hidden print:block" />
+                                  <div className="duplex-cut-guide-v-left hidden print:block" />
                                   <div className="duplex-cut-guide-v hidden print:block" />
+                                  <div className="duplex-cut-guide-v-right hidden print:block" />
                                   <div className="duplex-card-grid grid grid-cols-1 md:grid-cols-2 gap-5">
                                     {frontOrder.map((evItem, slotIdx) =>
                                       renderEvidenceFront(evItem, `ev-f-${sheetIdx}-${slotIdx}`)
@@ -7936,7 +7984,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                               </div>
 
                               {/* 偶数ページ：内容のみ 4枚（長辺とじ裏面合わせ左右反転） */}
-                              <div className="space-y-2 print:space-y-0">
+                              <div className="duplex-sheet-block space-y-2 print:space-y-0">
                                 <div className="no-print flex items-center justify-between rounded bg-indigo-900 px-3 py-1.5 text-xs font-bold text-white">
                                   <span>
                                     📄 第{sheetIdx + 1}シート 裏面（{backPageNum}ページ目）：【内容のみ】4枚配置
@@ -7946,8 +7994,6 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                                   </span>
                                 </div>
                                 <div className="duplex-a4-page rounded-lg border border-indigo-200 bg-indigo-50/20 p-4 relative">
-                                  <div className="duplex-cut-guide-h hidden print:block" />
-                                  <div className="duplex-cut-guide-v hidden print:block" />
                                   <div className="duplex-card-grid grid grid-cols-1 md:grid-cols-2 gap-5">
                                     {backOrder.map((evItem, slotIdx) =>
                                       renderEvidenceBack(evItem, `ev-b-${sheetIdx}-${slotIdx}`)
