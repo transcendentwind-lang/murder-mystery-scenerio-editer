@@ -999,7 +999,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     badgeLabel: "DAY 1 指令書",
     sheetCode: "COMMAND-BRIEFING-DAY01",
     timingNote: "Day 1 開始時配布",
-    title: "【Day 1】民間チャーター船の全電源喪失・漂流救難作戦",
+    title: "民間チャーター船の全電源喪失・漂流救難作戦",
     targetMinutes: 15,
     nagatsuBriefingTitle: "📡 長津からの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
@@ -1020,7 +1020,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     badgeLabel: "DAY 2 指令書",
     sheetCode: "COMMAND-BRIEFING-DAY02",
     timingNote: "Day 2 開始時配布",
-    title: "【Day 2】西之島沖の突発海底噴火と巨大潜航影の優先調査",
+    title: "西之島沖の突発海底噴火と巨大潜航影の優先調査",
     targetMinutes: 10,
     nagatsuBriefingTitle: "📡 長津からの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
@@ -1040,7 +1040,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     badgeLabel: "DAY 3 指令書",
     sheetCode: "COMMAND-BRIEFING-DAY03",
     timingNote: "Day 3 開始時配布",
-    title: "【Day 3】鳥島沖の海底噴火と洋上ソノブイ索敵作戦",
+    title: "鳥島沖の海底噴火と洋上ソノブイ索敵作戦",
     targetMinutes: 30,
     nagatsuBriefingTitle: "📡 長津からの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
@@ -1064,7 +1064,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     isMidDayAddition: true,
     linkedNagatsuCardCode: "NG-01・NG-02",
     timingNote: "ソノブイ索敵完了・深海写真提示時に配布（長津メモ NG-01・NG-02 と同時）",
-    title: "【Day 3 途中①】目標捕捉・北上速度報告と深海写真の受信・専門家2名への緊急諮問",
+    title: "目標捕捉・北上速度報告と深海写真の受信・専門家2名への緊急諮問",
     nagatsuBriefingTitle: "📡 長津からの緊急入電アナウンス（NG-01・NG-02）",
     nagatsuBriefingText:
       "「――洋上捜索ヘリより入電！ アクティブソナーにより鳥島沖の深海で巨大生物の現在位置を捕捉いたしました！ これまでの移動経路と時刻から算出すると、巨大生物は【時速約6km・日速約150km】のペースで北上を続けており、このまま進めば明日（Day 4）にはさらに北方の【明神礁（みょうじんしょう）周辺】へ到達する見込みです！\n　続けて洋上捜索ヘリより緊急入電！ 撮影した深海写真データをメインスクリーンへ展開します……海面下に潜む漆黒の巨大生物、そして20本以上の無数の触手群を確認！\n① 浪寄准教授、通常のダイオウイカ（10本）と明らかに異なる無数の触手と数百mの巨大生物について、生物学的な所見を提示してください。\n② 貝浜リエゾン、海上保安庁法20条に基づく警察比例の原則ではこの規模の目標に対処不可能です。法的に自衛隊の防衛出動、あるいは海上警備行動を要請すべきか、防衛省としての判断を求めます」",
@@ -1085,7 +1085,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     isMidDayAddition: true,
     linkedNagatsuCardCode: "NG-03",
     timingNote: "専門家2名の所見共有・優先調査の後に配布（長津メモ NG-03 と同時）",
-    title: "【Day 3 途中②】呼称（コードネーム）決定と指揮官最終決断の要請",
+    title: "呼称（コードネーム）決定と指揮官最終決断の要請",
     nagatsuBriefingTitle: "📡 長津からの緊急入電アナウンス（NG-03）",
     nagatsuBriefingText:
       "「――防衛省および内閣官房より至急諮問が入電！『今後の公式対処記録および部隊動員計画にあたり、この未確認巨大生物の公式呼称（コードネーム）を当合同対策本部で決定してほしい』とのことです。現在、上層部からは日本神話の古き海神に由来する【ワタツミ】、もしくは海洋古伝承の異形神に由来する【クスルフ】の2案が有力候補として提示されています（チーム独自の命名でも構いません）。呼称を決定のうえ、朝潮危機管理官、指揮官として自衛隊への防衛出動を要請するか、または海上警備行動を発令するか最終意思決定をお願いいたします！」",
@@ -1104,7 +1104,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     badgeLabel: "DAY 4 指令書",
     sheetCode: "COMMAND-BRIEFING-DAY04",
     timingNote: "Day 4 開始時配布",
-    title: "【Day 4】明神礁の海底噴火・即応総力体制への移行と進路予測",
+    title: "明神礁の海底噴火・即応総力体制への移行と進路予測",
     targetMinutes: 25,
     nagatsuBriefingTitle: "📡 長津からの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
@@ -1124,7 +1124,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     badgeLabel: "DAY 5 指令書",
     sheetCode: "COMMAND-BRIEFING-DAY05",
     timingNote: "Day 5 開始時配布（長津メモ NG-05 連動）",
-    title: "【Day 5】御蔵島沖の海底噴火・海上自衛隊の魚雷攻撃失敗（深海での復活）と防衛省からの緊急照会",
+    title: "御蔵島沖の海底噴火・海上自衛隊の魚雷攻撃失敗（深海での復活）と防衛省からの緊急照会",
     targetMinutes: 20,
     nagatsuBriefingTitle: "📡 長津からの緊急通信ブリーフィング（状況報告 ＆ NG-05）",
     nagatsuBriefingText:
@@ -1145,7 +1145,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     sheetCode: "COMMAND-BRIEFING-DAY05-MID1",
     isMidDayAddition: true,
     timingNote: "Day 5 途中① 配布",
-    title: "【Day 5 途中①】東京本部・小笠原現地 緊急調査ミッション（吉備津の捜索 ＆ 海野教授の研究の回収）",
+    title: "東京本部・小笠原現地 緊急調査ミッション\n（吉備津の捜索 ＆ 海野教授の研究の回収）",
     nagatsuBriefingTitle: "📡 長津からの広域捜索オペレーション通達",
     nagatsuBriefingText:
       "「――通常兵器である魚雷では巨大群体の再結合を止められない以上、小笠原に伝わるクジラの『盟約の祝詞』と『海野教授のクジラ言語研究』の解析が事態を打開する鍵になります！\n　朝潮危機管理官、海野教授の研究は小笠原父島の海洋科学研究所に残っていると考えられます。しかし、既に教授が亡くなっていることから研究がそのまま残っているとは思えません。一方で、小笠原神社の元神主の子どもである吉備津（きびつ）を探し出す必要があります。\n　ここはチームを二つに分けて調査するのはいかがでしょうか？\n　① 東京本部チームは吉備津という名前と『① 本人住所（江東区）』が判明しています。この人物を探し出しましょう。\n　② 小笠原現地チームは海野教授の研究を調査、回収する必要があります」",
@@ -1165,7 +1165,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     badgeLabel: "DAY 6 指令書",
     sheetCode: "COMMAND-BRIEFING-DAY06",
     timingNote: "Day 6 開始時配布",
-    title: "【Day 6】巨大生物の完全回復・北上再開と打開策の確立",
+    title: "巨大生物の完全回復・北上再開と打開策の確立",
     targetMinutes: 20,
     nagatsuBriefingTitle: "📡 長津からの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
@@ -1187,7 +1187,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     isMidDayAddition: true,
     linkedNagatsuCardCode: "SP-07",
     timingNote: "「新言語祝詞」の音声信号が完成した直後に配布（長津の個別資料 SP-07 連動）",
-    title: "【Day 6 途中①】防衛省 岸部運用企画局長への直通交渉",
+    title: "防衛省 岸部運用企画局長への直通交渉",
     nagatsuBriefingTitle: "📡 長津からの申し出アナウンス（SP-07連動）",
     nagatsuBriefingText:
       "「――クジラを呼び寄せる新言語祝詞の音声が完成しましたね！ しかし、防衛省の上層部は『さらなる魚雷の飽和攻撃』の準備を進めており、通常のルートで上申しても潜水艦で祝詞の音声を流すような作戦は到底承認されません。……朝潮危機管理官、皆さん、実は防衛省で自衛隊部隊の運用を統括する最高責任者・【運用企画局長の岸部（きしべ）】は私の親戚（叔父）にあたりまして、直通の連絡先を持っています。厳格な現実主義者ですが、科学的な根拠と計算に基づく進言であれば耳を傾けてくれるはずです。準備が整い次第、回線を繋ぎますので直接説得を頼みます！」",
@@ -1206,7 +1206,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     badgeLabel: "DAY 7 指令書",
     sheetCode: "COMMAND-BRIEFING-DAY07",
     timingNote: "Day 7 開始時配布",
-    title: "【Day 7】最終決戦の観測と合同対策本部の幕引き",
+    title: "最終決戦の観測と合同対策本部の幕引き",
     targetMinutes: 15,
     nagatsuBriefingTitle: "📡 長津からの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:

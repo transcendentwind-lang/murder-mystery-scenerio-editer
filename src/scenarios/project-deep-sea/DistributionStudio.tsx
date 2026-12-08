@@ -30,7 +30,10 @@ import {
   DAILY_COMMANDER_BRIEFINGS,
   SPECIAL_CHARACTER_CARDS,
   NAGATSU_PHASE_CARDS,
+  getCharactersForPlayerCount,
 } from "@/utils/initialProjectData";
+import { buildAllMaterialsSvgZipEntries } from "./svgExporter";
+import { triggerZipDownload } from "@/utils/zipBuilder";
 import { GM_DAY_FLOWCHARTS } from "@/utils/gmFlowchartData";
 import { GmOnePageFlowchart } from "@/components/GmOnePageFlowchart";
 import {
@@ -78,6 +81,7 @@ import {
   Maximize2,
   IdCard,
   Scissors,
+  Download,
 } from "lucide-react";
 
 interface DocumentDesignStudioProps {
@@ -2932,6 +2936,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
   const [saveStatus, setSaveStatus] = useState<"saved" | "error" | "just_saved">("saved");
   useEffect(() => { setSaveStatus(saveError ? "error" : "saved"); }, [saveError]);
   const [lastSavedTime, setLastSavedTime] = useState<string>("自動同期中");
+  const [svgZipStatus, setSvgZipStatus] = useState<"idle" | "exporting" | "done">("idle");
 
   // 印刷対象領域のRef
   const printableSheetRef = useRef<HTMLDivElement | null>(null);
@@ -5560,6 +5565,39 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
     }
   };
 
+  // 全資料をIllustrator編集可能なSVGファイル一式としてZIP一括ダウンロード
+  const handleDownloadAllMaterialsSvgZip = () => {
+    if (svgZipStatus === "exporting") return;
+    setSvgZipStatus("exporting");
+    setTimeout(() => {
+      try {
+        const allSevenCharacters = getCharactersForPlayerCount(7);
+        const entries = buildAllMaterialsSvgZipEntries({
+          projectTitle: project.title || initialProject.title,
+          characters: allSevenCharacters,
+          specialCards: SPECIAL_CHARACTER_CARDS,
+          briefings: DAILY_COMMANDER_BRIEFINGS,
+          nagatsuMemos: NAGATSU_PHASE_CARDS,
+          evidences: allEvidences,
+          goalBoards: GM_GOAL_BOARDS,
+          nametags: NAMETAG_ITEMS,
+          whaleClickCards: WHALE_CLICK_MTG_CARDS,
+          whaleJapaneseCards: WHALE_JAPANESE_MTG_CARDS,
+          whaleAbyssCard: WHALE_ABYSS_MTG_CARD,
+          whaleDay7Cards: WHALE_DAY7_ALL_MTG_CARDS,
+          coinTokenSections: GM_COIN_TOKEN_SECTIONS,
+        });
+        const safeTitle = (project.title || "全資料").replace(/[\\/:*?"<>|\r\n]+/g, "_");
+        triggerZipDownload(entries, `${safeTitle}_全資料SVG一式.zip`);
+        setSvgZipStatus("done");
+        setTimeout(() => setSvgZipStatus("idle"), 2800);
+      } catch (err) {
+        console.error("SVG ZIP export failed:", err);
+        setSvgZipStatus("idle");
+      }
+    }, 30);
+  };
+
   // 枠線スタイルのクラス計算
   const getBorderFrameClasses = () => {
     switch (currentDesign.borderStyle) {
@@ -5656,6 +5694,33 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
             <span className="rounded-full bg-slate-800/80 px-1.5 py-0.5 text-[10px] text-slate-300">
               目的・トークン・名札
             </span>
+          </button>
+        </div>
+
+        <div className="no-print flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadAllMaterialsSvgZip}
+            disabled={svgZipStatus === "exporting"}
+            title="個人HO・個別資料・指令書・長津メモ・証拠資料・GM事前準備の全資料を、Illustratorで編集可能なSVG一式（ZIP）で一括ダウンロードします"
+            className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold shadow-md transition ${
+              svgZipStatus === "done"
+                ? "border-emerald-500/60 bg-emerald-600 text-white"
+                : svgZipStatus === "exporting"
+                ? "cursor-wait border-amber-500/60 bg-amber-600/80 text-white"
+                : "border-emerald-500/40 bg-emerald-700/90 text-white hover:bg-emerald-600"
+            }`}
+          >
+            {svgZipStatus === "done" ? (
+              <Check className="h-4 w-4" />
+            ) : (
+              <Download className="h-4 w-4" />
+            )}
+            {svgZipStatus === "exporting"
+              ? "SVG一式を作成中..."
+              : svgZipStatus === "done"
+              ? "全資料SVG（ZIP）をDLしました"
+              : "全資料SVG一括DL（ZIP）"}
           </button>
         </div>
       </div>
@@ -7259,45 +7324,31 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                           }}
                         >
                           <div
-                            className="flex flex-wrap items-center justify-between gap-2 border-b-2 pb-2"
+                            className="flex items-start justify-between gap-2 border-b-2 pb-2"
                             style={{
                               borderColor: b.isMidDayAddition ? "#3730a3" : "#1e293b",
                             }}
                           >
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex items-start gap-2.5 flex-1 min-w-0">
                               <span
-                                className="rounded px-2.5 py-0.5 text-xs font-black text-white"
+                                className="mt-0.5 shrink-0 rounded px-2.5 py-0.5 text-xs font-black text-white whitespace-nowrap"
                                 style={{
                                   backgroundColor: b.isMidDayAddition ? "#3730a3" : "#0f172a",
                                 }}
                               >
                                 {b.badgeLabel}
                               </span>
-                              <h3 className="briefing-title-15px text-[15.5px] font-black text-slate-900">
+                              <h3 className="briefing-title-15px text-[15.5px] font-black text-slate-900 leading-snug whitespace-pre-line">
                                 {b.title}
                               </h3>
                             </div>
-                            <div className="flex items-center gap-2">
-                              {b.linkedNagatsuCardCode && (
-                                <span
-                                  className="rounded border px-2 py-0.5 text-[11px] font-bold"
-                                  style={{
-                                    backgroundColor: "#eef2ff",
-                                    borderColor: "#a5b4fc",
-                                    color: "#312e81",
-                                  }}
-                                >
-                                  {b.linkedNagatsuCardCode.startsWith("SP-")
-                                    ? `📑 個別資料 ${b.linkedNagatsuCardCode} 連動`
-                                    : `🎙️ 長津メモ ${b.linkedNagatsuCardCode} と同時配布`}
-                                </span>
-                              )}
-                              {b.targetMinutes && (
-                                <span className="text-xs font-bold text-slate-600 font-mono">
+                            {b.targetMinutes && (
+                              <div className="mt-0.5 flex items-center gap-2 shrink-0">
+                                <span className="text-xs font-bold text-slate-600 font-mono whitespace-nowrap">
                                   目標進行時間: {b.targetMinutes}分
                                 </span>
-                              )}
-                            </div>
+                              </div>
+                            )}
                           </div>
 
                           {/* 上段：長津からの緊急通信ブリーフィング / 途中アナウンス */}
@@ -7317,11 +7368,6 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                               >
                                 {b.nagatsuBriefingTitle}
                               </span>
-                              {b.timingNote && (
-                                <span className="text-[11px] font-semibold text-slate-500">
-                                  配布タイミング：{b.timingNote}
-                                </span>
-                              )}
                             </div>
                             {b.nagatsuBriefingRubyHtml ? (
                               <p
