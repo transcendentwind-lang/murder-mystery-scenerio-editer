@@ -122,22 +122,30 @@ function stripEmojiForIllustrator(text: string): string {
 }
 
 function charWidthEm(ch: string): number {
-  if (ch === " ") return 0.35;
-  if (ch === "　") return 1.0;
+  if (ch === " ") return 0.36;
+  if (ch === "　") return 1.02;
   const code = ch.charCodeAt(0);
   if (code <= 0x7f) {
-    if ("ilI1.,:;|!()[]'`".includes(ch)) return 0.42;
-    if ("mwMW".includes(ch)) return 0.78;
+    if ("ilI.,:;|!()[]'`".includes(ch)) return 0.42;
+    if ("mwMW".includes(ch)) return 0.84;
+    if (code >= 0x41 && code <= 0x5a) return 0.70; // A-Z
+    if (code >= 0x30 && code <= 0x39) return 0.62; // 0-9
     return 0.56;
   }
-  if (code >= 0xff61 && code <= 0xff9f) return 0.55;
-  return 1.0;
+  if (code >= 0xff61 && code <= 0xff9f) return 0.56;
+  return 1.02;
 }
 
-function measureTextPt(text: string, fontSize: number, letterSpacing = 0): number {
+function measureTextPt(
+  text: string,
+  fontSize: number,
+  letterSpacing = 0,
+  isBold = false
+): number {
+  const boldMul = isBold ? 1.08 : 1.0;
   let w = 0;
   for (const ch of text) {
-    w += charWidthEm(ch) * fontSize + letterSpacing;
+    w += charWidthEm(ch) * fontSize * boldMul + letterSpacing;
   }
   return w;
 }
@@ -170,9 +178,12 @@ function parseRichTextToAtoms(raw: string, enableColorHighlight: boolean): Inlin
   let inQuote = false;
 
   const pushPlainChars = (chunk: string) => {
-    for (const ch of chunk) {
+    let i = 0;
+    while (i < chunk.length) {
+      const ch = chunk[i];
       if (ch === "\n") {
         atoms.push({ text: "", style: "normal", isBreak: true });
+        i += 1;
         continue;
       }
       if (enableColorHighlight && ch === "【") {
@@ -185,12 +196,29 @@ function parseRichTextToAtoms(raw: string, enableColorHighlight: boolean): Inlin
         : inQuote
         ? "quote"
         : "normal";
+
+      // 英数字の単語（SOFAR, AED, 10,000km 等）は途中で改行されない1アトムにまとめる
+      if (/[A-Za-z0-9]/.test(ch)) {
+        let j = i + 1;
+        while (j < chunk.length && /[A-Za-z0-9.,%+-]/.test(chunk[j]) && j - i < 14) {
+          j += 1;
+        }
+        // 末尾のピリオド・カンマは単独句読点として残す
+        while (j > i + 1 && /[.,]/.test(chunk[j - 1])) {
+          j -= 1;
+        }
+        atoms.push({ text: chunk.slice(i, j), style });
+        i = j;
+        continue;
+      }
+
       atoms.push({ text: ch, style });
       if (enableColorHighlight && ch === "】") {
         inHighlight = false;
       } else if (enableColorHighlight && ch === "』") {
         inQuote = false;
       }
+      i += 1;
     }
   };
 
@@ -218,11 +246,17 @@ function parseRichTextToAtoms(raw: string, enableColorHighlight: boolean): Inlin
   return atoms;
 }
 
+function isBoldWeight(weight: string): boolean {
+  const n = Number(weight);
+  return (!Number.isNaN(n) && n >= 700) || weight === "bold";
+}
+
 function wrapAtoms(
   atoms: InlineAtom[],
   maxWidthPt: number,
   fontSize: number,
-  letterSpacing = 0
+  letterSpacing = 0,
+  defaultBold = false
 ): WrappedLine[] {
   const lines: WrappedLine[] = [];
   let curAtoms: InlineAtom[] = [];
@@ -241,14 +275,15 @@ function wrapAtoms(
       flush();
       continue;
     }
-    const w = measureTextPt(atom.text, fontSize, letterSpacing);
+    const atomBold = defaultBold || atom.style === "highlight" || atom.style === "quote";
+    const w = measureTextPt(atom.text, fontSize, letterSpacing, atomBold);
     if (curAtoms.length > 0 && curW + w > maxWidthPt) {
       // 行頭禁則処理：句読点・閉じ括弧が1文字だけはみ出す場合は前行末へ収める
       if (
         !atom.ruby &&
         atom.text.length === 1 &&
         KIN_HEAD.has(atom.text) &&
-        curW + w <= maxWidthPt + fontSize * 0.9
+        curW + w <= maxWidthPt + fontSize * 0.65
       ) {
         curAtoms.push(atom);
         curW += w;
@@ -337,12 +372,13 @@ function renderRichTextBlock(
     align = "left",
   } = opts;
 
+  const defaultBold = isBoldWeight(defaultWeight);
   const atoms = parseRichTextToAtoms(rawText, enableColorHighlight);
-  const lines = wrapAtoms(atoms, maxWidthPt, fontSize);
+  const lines = wrapAtoms(atoms, maxWidthPt, fontSize, 0, defaultBold);
 
   const svgParts: string[] = [];
   const rubyParts: string[] = [];
-  const rubyFontSize = Math.max(4.8, fontSize * 0.52);
+  const rubyFontSize = Math.max(4.8, fontSize * 0.50);
 
   let curY = yStartBaseline;
 
@@ -362,14 +398,27 @@ function renderRichTextBlock(
     // 同一スタイルの連続アトムを1つのtspanに結合（編集しやすいまとまりにする）
     const runs: { text: string; style: RunStyle }[] = [];
     let cursorX = lineStartX;
+    let lastRubyRightX = -Infinity;
 
     for (const atom of line.atoms) {
-      const atomW = measureTextPt(atom.text, fontSize);
+      const atomBold = defaultBold || atom.style === "highlight" || atom.style === "quote";
+      const atomW = measureTextPt(atom.text, fontSize, 0, atomBold);
       if (atom.ruby) {
-        const rubyCx = cursorX + atomW / 2;
-        const rubyY = curY - fontSize * 0.94;
+        let thisRubyFs = rubyFontSize;
+        let rubyW = measureTextPt(atom.ruby, thisRubyFs, 0, false);
+        // 親文字より大幅に長いルビが隣接する場合は、わずかに縮小＋最小1.5ptの間隔を確保して重なりを防ぐ
+        if (rubyW > atomW * 1.35) {
+          thisRubyFs = Math.max(4.4, rubyFontSize * 0.88);
+          rubyW = measureTextPt(atom.ruby, thisRubyFs, 0, false);
+        }
+        let rubyCx = cursorX + atomW / 2;
+        if (rubyCx - rubyW / 2 < lastRubyRightX + 1.5) {
+          rubyCx = lastRubyRightX + 1.5 + rubyW / 2;
+        }
+        lastRubyRightX = rubyCx + rubyW / 2;
+        const rubyY = curY - fontSize * 0.96;
         rubyParts.push(
-          `<text x="${rubyCx.toFixed(2)}" y="${rubyY.toFixed(2)}" text-anchor="middle" font-family="${fontFamily}" font-size="${rubyFontSize.toFixed(2)}" font-weight="600" fill="#475569">${escXml(atom.ruby)}</text>`
+          `<text x="${rubyCx.toFixed(2)}" y="${rubyY.toFixed(2)}" text-anchor="middle" font-family="${fontFamily}" font-size="${thisRubyFs.toFixed(2)}" font-weight="600" fill="#475569">${escXml(atom.ruby)}</text>`
         );
       }
       cursorX += atomW;
@@ -877,9 +926,9 @@ function buildStandardCardBackSvg(params: {
   const innerW = w - pad * 2;
   const { theme } = params;
 
-  const catW = Math.max(60, measureTextPt(params.categoryBadge, 7.6) + 12);
-  const timingW = Math.max(44, measureTextPt(params.timingBadge, 7.4) + 10);
-  const codeW = measureTextPt(params.codeText, 7.2) + 4;
+  const catW = Math.max(60, measureTextPt(params.categoryBadge, 7.6, 0, true) + 12);
+  const timingW = Math.max(46, measureTextPt(params.timingBadge, 7.4, 0, true) + 12);
+  const codeW = measureTextPt(params.codeText, 7.2, 0, true) + 6;
 
   // タイトル（1〜2行対応）
   const titleRes = renderRichTextBlock(params.title, {
@@ -957,7 +1006,7 @@ function buildStandardCardBackSvg(params: {
     enableColorHighlight: params.enableColorHighlight,
   });
 
-  const timingX = w - pad - codeW - 4 - timingW;
+  const timingX = w - pad - codeW - 5 - timingW;
 
   return `${svgDocOpen(92, 133, `${params.codeText} ${params.title}（裏面）`, theme.backBgHex)}
   <g id="Layer_Card_Frame">
@@ -1281,7 +1330,9 @@ function buildGoalBoardSvg(board: SvgGoalBoardItem, projectTitle: string): strin
   }
 
   if (lines2.length > 0) {
-    const divY = curY - lh * 0.35 + dividerGap / 2;
+    const line1Bottom = curY - lh + fs * 0.12;
+    const line2Top = curY + dividerGap - fs * 0.88;
+    const divY = (line1Bottom + line2Top) / 2;
     frames.push(
       `    <line x1="${(mx + 50).toFixed(2)}" y1="${divY.toFixed(2)}" x2="${(w - mx - 50).toFixed(2)}" y2="${divY.toFixed(2)}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="8,6"/>`
     );
