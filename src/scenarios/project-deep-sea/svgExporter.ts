@@ -1479,7 +1479,7 @@ function buildWhaleMtgSvg(card: SvgWhaleCardItem): string {
 
   const footerText = card.lockedBadge
     ? card.lockedBadge
-    : `${isClick ? "CLICK SOUND" : "JAPANESE MEANING"} / 88x63mm`;
+    : `${isClick ? "CLICK SOUND" : "JAPANESE MEANING"}`;
   const footerBadgeW = measureTextPt(footerText, 8) + 18;
 
   return `${svgDocOpen(88, 63, `${card.codeLabel} ${card.mainText.replace(/\n/g, " ")}`, bgHex)}

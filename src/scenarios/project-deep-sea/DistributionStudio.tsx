@@ -4655,29 +4655,29 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
 
     if (targetFilter === "all" || targetFilter === "click_sound") {
       pageGroups.push({
-        deckTitle: "【クジラクリック音】（全28枚 / MTG横長サイズ 88mm×63mm）",
+        deckTitle: "【クジラクリック音】（全28枚）",
         pages: chunkIntoPagesOf9(WHALE_CLICK_MTG_CARDS),
       });
     }
     if (targetFilter === "all") {
       pageGroups.push({
-        deckTitle: "【あてはめる日本語（29枚）＋ 狂気の深淵（1枚）】（全30枚 / MTG横長サイズ 88mm×63mm）",
+        deckTitle: "【あてはめる日本語（29枚）＋ 狂気の深淵（1枚）】（全30枚）",
         pages: chunkIntoPagesOf9([...WHALE_JAPANESE_MTG_CARDS, WHALE_ABYSS_MTG_CARD]),
       });
     } else if (targetFilter === "japanese_meaning") {
       pageGroups.push({
-        deckTitle: "【あてはめる日本語】（全29枚 / MTG横長サイズ 88mm×63mm）",
+        deckTitle: "【あてはめる日本語】（全29枚）",
         pages: chunkIntoPagesOf9(WHALE_JAPANESE_MTG_CARDS),
       });
     } else if (targetFilter === "abyss_only") {
       pageGroups.push({
-        deckTitle: "【Day 6 アナログ用】狂気の深淵（1枚 / MTG横長サイズ 88mm×63mm）",
+        deckTitle: "【Day 6 アナログ用】狂気の深淵（1枚）",
         pages: chunkIntoPagesOf9([WHALE_ABYSS_MTG_CARD]),
       });
     }
     if (targetFilter === "all" || targetFilter === "day7_only") {
       pageGroups.push({
-        deckTitle: "【Day 7 専用】クジラクリック音（4枚）＆ あてはめる日本語（4枚）別シート（全8枚 / MTG横長サイズ 88mm×63mm）",
+        deckTitle: "【Day 7 専用】クジラクリック音（4枚）＆ あてはめる日本語（4枚）別シート（全8枚）",
         pages: chunkIntoPagesOf9(WHALE_DAY7_ALL_MTG_CARDS),
       });
     }
@@ -4761,7 +4761,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                     }${escapeHtml(card.lockedBadge)}</span>`
                   : `<span class="mtg-footer-code" style="color: ${headerBg};">${
                       isClick ? "CLICK SOUND" : "JAPANESE MEANING"
-                    } / 88×63mm</span>`
+                    }</span>`
               }
             </div>
           </div>
@@ -4783,14 +4783,14 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                 <span>${escapeHtml(project.title)} ― ${escapeHtml(group.deckTitle)} （シート ${
               pIdx + 1
             }/${group.pages.length}）</span>
-                <span>✂ 外枠（横88mm × 縦63mm：MTG横長サイズ）に沿って切り抜いてください ［${globalPageIdx}/${totalPages}頁］</span>
+                <span>✂ 外枠の破線に沿って切り抜いてください ［${globalPageIdx}/${totalPages}頁］</span>
               </div>
               <div class="mtg-grid-9">
                 ${nineCards.map(renderMtgCardSlotHtml).join("")}
               </div>
               <div class="mtg-page-bottom-guide">
-                <span>※印刷時は「倍率100%（実際のサイズ）」を選択してください（市販のMTGレギュラーサイズスリーブ 88×63mm に適合）</span>
-                <span>A4 LANDSCAPE / 9-POCKET HORIZONTAL MTG GRID (264mm × 189mm)</span>
+                <span>※印刷時は倍率100%で出力し、破線に沿って切り抜いてご使用ください</span>
+                <span>${globalPageIdx} / ${totalPages} 頁</span>
               </div>
             </div>
           `;
@@ -4815,7 +4815,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <title>${escapeHtml(project.title)} - クジラクリック音・日本語 ＆ 狂気の深淵（MTG横長サイズ 88mm×63mm）</title>
+  <title>${escapeHtml(project.title)} - クジラクリック音・日本語 ＆ 狂気の深淵</title>
   <style>
     @page {
       size: A4 landscape;
@@ -9444,7 +9444,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                                       </span>
                                     ) : (
                                       <span className="font-mono text-[9px] font-extrabold text-sky-700/75 tracking-wider">
-                                        CLICK SOUND / 88×63mm
+                                        CLICK SOUND
                                       </span>
                                     )}
                                   </div>
@@ -9502,7 +9502,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                                       </span>
                                     ) : (
                                       <span className="font-mono text-[9px] font-extrabold text-amber-700/75 tracking-wider">
-                                        JAPANESE MEANING / 88×63mm
+                                        JAPANESE MEANING
                                       </span>
                                     )}
                                   </div>
