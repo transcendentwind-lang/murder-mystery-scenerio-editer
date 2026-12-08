@@ -121,19 +121,21 @@ function stripEmojiForIllustrator(text: string): string {
     .replace(/^\s+/, (m) => (m.includes("　") ? "　" : ""));
 }
 
-function charWidthEm(ch: string): number {
+function charWidthEm(ch: string, isBold = false): number {
   if (ch === " ") return 0.36;
-  if (ch === "　") return 1.02;
+  if (ch === "　") return 1.0;
   const code = ch.charCodeAt(0);
   if (code <= 0x7f) {
-    if ("ilI.,:;|!()[]'`".includes(ch)) return 0.42;
-    if ("mwMW".includes(ch)) return 0.84;
-    if (code >= 0x41 && code <= 0x5a) return 0.70; // A-Z
-    if (code >= 0x30 && code <= 0x39) return 0.62; // 0-9
-    return 0.56;
+    const boldAscii = isBold ? 1.06 : 1.0;
+    if ("ilI.,:;|!()[]'`".includes(ch)) return 0.40 * boldAscii;
+    if ("mwMW".includes(ch)) return 0.82 * boldAscii;
+    if (code >= 0x41 && code <= 0x5a) return 0.68 * boldAscii; // A-Z
+    if (code >= 0x30 && code <= 0x39) return 0.60 * boldAscii; // 0-9
+    return 0.55 * boldAscii;
   }
-  if (code >= 0xff61 && code <= 0xff9f) return 0.56;
-  return 1.02;
+  if (code >= 0xff61 && code <= 0xff9f) return 0.55;
+  // 日本語全角文字（ヒラギノ角ゴ）は通常・太字ともに等幅 1.00em
+  return 1.0;
 }
 
 function measureTextPt(
@@ -142,10 +144,9 @@ function measureTextPt(
   letterSpacing = 0,
   isBold = false
 ): number {
-  const boldMul = isBold ? 1.08 : 1.0;
   let w = 0;
   for (const ch of text) {
-    w += charWidthEm(ch) * fontSize * boldMul + letterSpacing;
+    w += charWidthEm(ch, isBold) * fontSize + letterSpacing;
   }
   return w;
 }
@@ -270,6 +271,9 @@ function wrapAtoms(
     curHasRuby = false;
   };
 
+  // ぶら下げ句読点を含めても右枠へ触れないよう、通常行の折り返し上限に0.5文字分の余白を確保
+  const wrapLimitPt = Math.max(fontSize * 4, maxWidthPt - fontSize * 0.5);
+
   for (const atom of atoms) {
     if (atom.isBreak) {
       flush();
@@ -277,8 +281,8 @@ function wrapAtoms(
     }
     const atomBold = defaultBold || atom.style === "highlight" || atom.style === "quote";
     const w = measureTextPt(atom.text, fontSize, letterSpacing, atomBold);
-    if (curAtoms.length > 0 && curW + w > maxWidthPt) {
-      // 行頭禁則処理：句読点・閉じ括弧が1文字だけはみ出す場合は前行末へ収める
+    if (curAtoms.length > 0 && curW + w > wrapLimitPt) {
+      // 行頭禁則処理：句読点・閉じ括弧は前行末へ収める（行頭孤立の防止）
       if (
         !atom.ruby &&
         atom.text.length === 1 &&
@@ -1174,8 +1178,20 @@ function buildDailyBriefingSvg(b: DailyCommanderBriefing, projectTitle: string):
     );
   }
 
-  // 指令書タイトル
-  const titleRes = renderRichTextBlock(b.title, {
+  // 指令書タイトル（1行に収まらない長文タイトルは意味の切れ目で明示改行し、途中改行を防ぐ）
+  let displayTitle = b.title;
+  if (!displayTitle.includes("\n") && measureTextPt(displayTitle, 13.5, 0, true) > cw - 13.5 * 0.5) {
+    const parenIdx = displayTitle.indexOf("（");
+    if (parenIdx >= 8 && parenIdx <= displayTitle.length - 6) {
+      displayTitle = `${displayTitle.slice(0, parenIdx)}\n${displayTitle.slice(parenIdx)}`;
+    } else {
+      const dotIdx = displayTitle.lastIndexOf("・", Math.floor(displayTitle.length * 0.65));
+      if (dotIdx >= 6) {
+        displayTitle = `${displayTitle.slice(0, dotIdx + 1)}\n${displayTitle.slice(dotIdx + 1)}`;
+      }
+    }
+  }
+  const titleRes = renderRichTextBlock(displayTitle, {
     x: mx,
     yStartBaseline: curY + 38,
     maxWidthPt: cw,
@@ -1220,7 +1236,38 @@ function buildDailyBriefingSvg(b: DailyCommanderBriefing, projectTitle: string):
   );
   texts.push(`    ${briefRes.svg}`);
 
-  curY += briefH + 16;
+  curY += briefH + 14;
+
+  // 上段後半：長津からの追加アナウンス（Day 5 開始時など・長津メモ連動）
+  if (b.secondaryBriefingTitle && b.secondaryBriefingText) {
+    const secHeading = stripEmojiForIllustrator(b.secondaryBriefingTitle);
+    const secContent = b.secondaryBriefingRubyHtml || b.secondaryBriefingText;
+    const secRes = renderRichTextBlock(secContent, {
+      x: mx + 14,
+      yStartBaseline: curY + 42,
+      maxWidthPt: cw - 28,
+      fontSize: 10.5,
+      lineHeight: 16.5,
+      rubyLineExtra: 3.8,
+      defaultFill: "#1e293b",
+      defaultWeight: "500",
+      enableColorHighlight: true,
+    });
+    const secH = 42 + secRes.heightPt + 16;
+
+    frames.push(
+      `    <rect x="${mx.toFixed(2)}" y="${curY.toFixed(2)}" width="${cw.toFixed(2)}" height="${secH.toFixed(2)}" rx="5" fill="#fff7ed" stroke="#fdba74" stroke-width="1.2"/>`
+    );
+    texts.push(
+      `    <text x="${(mx + 14).toFixed(2)}" y="${(curY + 19).toFixed(2)}" font-family="${FONT_SANS}" font-size="10.5" font-weight="900" fill="#9a3412">■ ${escXml(secHeading)}</text>`
+    );
+    frames.push(
+      `    <line x1="${(mx + 14).toFixed(2)}" y1="${(curY + 26).toFixed(2)}" x2="${(w - mx - 14).toFixed(2)}" y2="${(curY + 26).toFixed(2)}" stroke="#fdba74" stroke-width="0.8"/>`
+    );
+    texts.push(`    ${secRes.svg}`);
+
+    curY += secH + 14;
+  }
 
   // 下段：危機管理官 朝潮の指揮ミッション
   const missionHeading = b.isMidDayAddition
