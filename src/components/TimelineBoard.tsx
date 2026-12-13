@@ -4052,12 +4052,12 @@ export const TimelineBoard: React.FC<TimelineBoardProps> = ({
                   </div>
                 </div>
 
-                {/* ③ 海上自衛隊幹部からの直通電話（政治的思惑と最終選択の提示） */}
+                {/* ③ 防衛省 運用企画局長・岸部からの直通電話 ＆ 舟越（気象庁）からの太刀魚宛て緊急連絡 */}
                 <div className="rounded-xl border border-blue-900/80 bg-[#0d162b] p-4 space-y-2.5 shadow-md">
                   <div className="flex items-center justify-between border-b border-blue-900/40 pb-1.5">
                     <span className="font-bold text-blue-300 text-xs flex items-center gap-1.5">
                       <Shield className="h-4 w-4 text-blue-400" />
-                      ③ 📞 【海上自衛隊幹部からの直通電話（政治的思惑と最終選択の提示）】
+                      ③ 📞 【防衛省 運用企画局長・岸部からの直通電話 ＆ 舟越（気象庁）からの太刀魚宛て緊急連絡】
                     </span>
                   </div>
                   <div className="rounded bg-black/60 border border-blue-800/60 p-3.5 text-[11px] text-blue-100 space-y-2 font-mono">
@@ -4065,18 +4065,30 @@ export const TimelineBoard: React.FC<TimelineBoardProps> = ({
                       （長津の歓声が響く司令室。突如、防衛省直通のホットライン赤電話が鳴り響く）
                     </p>
                     <p className="italic leading-relaxed">
-                      （🎙️ 防衛省・自衛艦隊幹部）:「――朝潮君、貝浜君、聞こえるかね。<br />
+                      （🎙️ 防衛省 運用企画局長・岸部）:「――朝潮君、貝浜君、聞こえるかね。<br />
                       ……まずは、事態をここまで抑え込んだ君たちの尽力には感謝する。<br /><br />
                       だがね……自衛隊の出動まで閣議決定しておいて、自衛隊側は何の活動もしなかったというのは、世間にも国会にも説明ができないんでね。ここは、海上自衛隊の出動を決めた総理が国民に説明するために、少し稼働したいと言っている。<br /><br />
                       このあと、駿河湾沖合に向けて、自衛隊側から『害獣駆除の掃討攻撃（爆雷・魚雷投下）』を一斉に行わせる。そもそも、クジラの攻撃で相手が完全に消滅したという確固たる証拠があるわけでもないだろう？<br /><br />
                       世間には『海上自衛隊が役に立った』という証明にもなるし、総理も自分の決断に自信が持てる。<br /><br />
-                      <strong className="text-cyan-200 font-bold">君たちの功績を出さず、国家防衛上の機密として処理したい。だが、君たちの功績として発表し、海上自衛隊は何もせずに解決できたとすることも、今ならばできる。クジラの祝詞などの詳細は伏せるがね。機転を効かせたヒーローとしてメディアにも取り上げてもらうことになる。今、どちらを選ぶか決めてほしい。このあとの政府の発表内容に関わる</strong>」
+                      <strong className="text-cyan-200 font-bold">君たちの功績を出さず、国家防衛上の機密として処理したい。だが、君たちの功績として発表し、海上自衛隊は何もせずに解決できたとすることも、今ならばできる。クジラの祝詞などの詳細は伏せるがね。機転を効かせたヒーローとしてメディアにも取り上げてもらうことになる。どちらを選ぶか決めてほしい。このあとの政府の発表内容に関わるからな。少し私の方で時間を稼いでおく。また電話する</strong>」
                     </p>
                     <div className="rounded bg-blue-950/60 border border-blue-700/60 p-2 text-[10px] text-amber-300 font-bold">
-                      👉 ここで一度プレイヤーたちに、「①功績を出さず国家防衛上の機密として処理させるか」「②対策本部の功績として発表し自衛隊の活動を不要にするか」を判断・回答させます。
+                      👉 ここでDay 7個別資料（SP-08〜SP-14）を配布して議論の時間をとり、議論が始まってすぐに第2オペレーター・舟越（気象庁リエゾン）から太刀魚宛ての緊急連絡を入れます。
+                    </div>
+                    <div className="rounded bg-amber-950/50 border border-amber-700/70 p-2.5 space-y-1 text-amber-100">
+                      <strong className="text-amber-300 block font-bold text-[11px]">
+                        📞 追加の電話（議論開始直後・気象庁からの緊急連絡／第2オペレーター 舟越）
+                      </strong>
+                      <p className="italic leading-relaxed">
+                        「太刀魚さん、海上自衛隊からの連絡です。実は今、現場海域に展開している海上自衛隊の潜水艦部隊から、『ソナー上ではもはや撃つべき対象が確認できず、これ以上魚雷を撃つ必要性が本当にあるのか？』という確認と疑問の声が複数上がっているそうなんです。とはいえ命令ですから、彼らも逆らいにくいと思います。<br />
+                        　現場のクジラたちが先ほどから【同じクリック音】を何度も繰り返し発信しているそうです。音源を送りますので、太刀魚さんと合同対策本部の皆さんなら、このクジラの発信している音の意味が何なのか調べられませんか」
+                      </p>
+                      <p className="text-[10px] text-amber-200 font-bold">
+                        👉 全員にアプリ『コード入力』へ【last-mission】を入力させ、吉備津への連絡・岸部への報告を経て最終発表方法（①自衛隊の功績／②合同対策本部の功績）を回答させます。
+                      </p>
                     </div>
                     <p className="italic leading-relaxed pt-1">
-                      （🎙️ 防衛省・自衛艦隊幹部）:「……わかった。このあと、政府からの発表がある。<br />
+                      （🎙️ 防衛省 運用企画局長・岸部）:「……わかった。このあと、政府からの公式発表がある。<br />
                       <strong className="text-amber-300 text-xs font-bold">いずれにしても、君たちが正しかった。感謝する</strong>」
                     </p>
                     <p className="text-slate-400 text-[10px] italic">

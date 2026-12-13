@@ -309,7 +309,7 @@ const GM_GOAL_BOARDS: GmGoalBoardItem[] = [
     sheetNumber: 10,
     phaseBadge: "DAY 7",
     sidebarTitle: "Day 7：自衛隊の功績／合同対策本部の功績",
-    timingNote: "Day 7 フェーズ3（防衛省幹部からの直通電話・個別資料［Day 7 配布］配布時）に掲示",
+    timingNote: "Day 7 フェーズ3（防衛省 運用企画局長・岸部からの直通電話・個別資料［Day 7 配布］配布時）に掲示",
     line1: "自衛隊の功績／合同対策本部の功績",
   },
 ];
@@ -2087,7 +2087,7 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
     },
     {
       phaseNumber: "DAY 7 フェーズ 3",
-      phaseTitle: "防衛省幹部からの直通電話・個別資料（Day 7 配布）配布 ＆ 岸部からの小笠原班への緊急解析要請（last-mission ➔ 吉備津連絡）",
+      phaseTitle: "防衛省 運用企画局長・岸部からの直通電話・個別資料（Day 7 配布）配布 ＆ 舟越（気象庁）からの太刀魚宛て緊急連絡（last-mission ➔ 吉備津連絡）",
       startTrigger: "オペレーターの作戦成功アナウンス（NG-07-2）が完了し、対策本部に安堵が広がった直後",
       handoutBadges: [
         "🟦 SP-08〜SP-10：組織の論理（朝潮・貝浜・長津へ配布）",
@@ -2099,21 +2099,19 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
       gmAnnouncements: [
         {
           tone: "slate",
-          speakerLabel: "🎙️ NPC：防衛省・自衛艦隊幹部（GM）",
-          text: "「――朝潮君、貝浜君、聞こえるかね。\n……まずは、事態をここまで抑え込んだ君たちの尽力には感謝する。\nだがね……自衛隊の出動まで閣議決定しておいて、自衛隊側は何の活動もしなかったというのは、世間にも国会にも説明ができないんでね。ここは、海上自衛隊の出動を決めた総理が国民に説明するために、少し稼働したいと言っている。\nこのあと、駿河湾沖合に向けて、自衛隊側から『害獣駆除の掃討攻撃（爆雷・魚雷投下）』を一斉に行わせる。そもそも、クジラの攻撃で相手が完全に消滅したという確固たる証拠があるわけでもないだろう？\n世間には『海上自衛隊が役に立った』という証明にもなるし、総理も自分の決断に自信が持てる。\n君たちの功績を出さず、国家防衛上の機密として処理したい。だが、君たちの功績として発表し、海上自衛隊は何もせずに解決できたとすることも、今ならばできる。クジラの祝詞などの詳細は伏せるがね。機転を効かせたヒーローとしてメディアにも取り上げてもらうことになる。今、どちらを選ぶか決めてほしい。このあとの政府の発表内容に関わる」",
+          speakerLabel: "🎙️ NPC：防衛省 運用企画局長・岸部（GM）",
+          text: "「――朝潮君、貝浜君、聞こえるかね。\n……まずは、事態をここまで抑え込んだ君たちの尽力には感謝する。\nだがね……自衛隊の出動まで閣議決定しておいて、自衛隊側は何の活動もしなかったというのは、世間にも国会にも説明ができないんでね。ここは、海上自衛隊の出動を決めた総理が国民に説明するために、少し稼働したいと言っている。\nこのあと、駿河湾沖合に向けて、自衛隊側から『害獣駆除の掃討攻撃（爆雷・魚雷投下）』を一斉に行わせる。そもそも、クジラの攻撃で相手が完全に消滅したという確固たる証拠があるわけでもないだろう？\n世間には『海上自衛隊が役に立った』という証明にもなるし、総理も自分の決断に自信が持てる。\n君たちの功績を出さず、国家防衛上の機密として処理したい。だが、君たちの功績として発表し、海上自衛隊は何もせずに解決できたとすることも、今ならばできる。クジラの祝詞などの詳細は伏せるがね。機転を効かせたヒーローとしてメディアにも取り上げてもらうことになる。どちらを選ぶか決めてほしい。このあとの政府の発表内容に関わるからな。少し私の方で時間を稼いでおく。また電話する」",
           cardActionNote:
-            "👉 GM進行処理：ここで個別資料（Day 7 配布）全7枚（🟦青：SP-08朝潮・SP-09貝浜・SP-10長津 ／ 🟪紫：SP-11坂凪 ／ 🟥赤：SP-12太刀魚・SP-13初瀬・SP-14浪寄）を配布します（6名プレイ時はGMが長津としてSP-10の立場を発言）。\n・🟦東京本部組（朝潮・貝浜・長津）『組織の論理』：「上位の命令や、協力してくれた岸部局長の顔を立てるべき（クジラを巻き込んでの発砲もやむなし＝海自の戦果案）」\n・🟪坂凪（海保船長）『組織と現場の狭間』：「組織の論理も理解できるが、先頭の白いクジラ（姉と挨拶を交わし海野教授が『あの白いクジラがコーダだったんだ』と言い残した100頭に1頭のリーダー個体）が死ねば盟約が途切れる可能性があり板挟みとなる」\n・🟥太刀魚・初瀬『盟約断絶の危機』：「先頭の白いクジラは100頭に1頭のリーダー個体・コーダ（通訳者）であり、死ねば人間とクジラの盟約が途切れるため、クジラへの発砲など絶対にありえない」\n・🟥浪寄『海野研究の危険性』：「クジラ言語研究の公開は『クジラが高度な知的生物である』と証明し捕鯨推進派に不都合なため、海野教授があなたを守ろうとした真意を悟り、自分がヒーローになることを望まない」",
+            "👉 GM進行処理：ここで個別資料（Day 7 配布）全7枚（🟦青：SP-08朝潮・SP-09貝浜・SP-10長津 ／ 🟪紫：SP-11坂凪 ／ 🟥赤：SP-12太刀魚・SP-13初瀬・SP-14浪寄）を配布し、議論の時間をとります（6名プレイ時はGMが長津としてSP-10の立場を発言）。\n・🟦東京本部組（朝潮・貝浜・長津）『組織の論理』：「上位の命令や、協力してくれた岸部局長の顔を立てるべき（クジラを巻き込んでの発砲もやむなし＝海自の戦果案）」\n・🟪坂凪（海保船長）『組織と現場の狭間』：「組織の論理も理解できるが、先頭の白いクジラ（姉と挨拶を交わし海野教授が『あの白いクジラがコーダだったんだ』と言い残した100頭に1頭のリーダー個体）が死ねば盟約が途切れる可能性があり板挟みとなる」\n・🟥太刀魚・初瀬『盟約断絶の危機』：「先頭の白いクジラは100頭に1頭のリーダー個体・コーダ（通訳者）であり、死ねば人間とクジラの盟約が途切れるため、クジラへの発砲など絶対にありえない」\n・🟥浪寄『海野研究の危険性』：「クジラ言語研究の公開は『クジラが高度な知的生物である』と証明し捕鯨推進派に不都合なため、海野教授があなたを守ろうとした真意を悟り、自分がヒーローになることを望まない」",
         },
         {
-          branchBadge: "📞 追加の電話：岸部（運用企画局長）から小笠原現地メンバーへの緊急連絡 ＆ コード【last-mission】の案内",
+          branchBadge: "📞 追加の電話（議論が始まってすぐ）：気象庁からの緊急連絡（太刀魚指名） ＆ コード【last-mission】の案内",
           tone: "amber",
-          speakerLabel: "🎙️ NPC：防衛省 運用企画局長・岸部（GM）",
-          text: `「――待ってくれ、私だ、岸部だ！ 小笠原現地の諸君もそのまま聞いてくれ！
-　実は今、現場海域に展開している海上自衛隊の潜水艦部隊から、『ソナー上ではもはや撃つべき対象が確認できず、これ以上魚雷を撃つ必要性が本当にあるのか？』という確認と疑問の声が複数上がっている！
-　さらに、現場のクジラたちが先ほどから【同じコーダ（クリック音の信号）】を何度も繰り返し発信しているのだ。合同対策本部の諸君なら、このクジラの言葉の意味が分かるのではないか、と現場が確認を求めている。
-　特に小笠原現地メンバーの意見と解析結果を至急聞きたい！ 総理の最終判断については、私が少し時間を稼いでおく！」`,
+          speakerLabel: "🎙️ 第2オペレーター 舟越（気象庁リエゾン／GM）",
+          text: `「太刀魚さん、海上自衛隊からの連絡です。実は今、現場海域に展開している海上自衛隊の潜水艦部隊から、『ソナー上ではもはや撃つべき対象が確認できず、これ以上魚雷を撃つ必要性が本当にあるのか？』という確認と疑問の声が複数上がっているそうなんです。とはいえ命令ですから、彼らも逆らいにくいと思います。
+　現場のクジラたちが先ほどから【同じクリック音】を何度も繰り返し発信しているそうです。音源を送りますので、太刀魚さんと合同対策本部の皆さんなら、このクジラの発信している音の意味が何なのか調べられませんか」`,
           cardActionNote:
-            "👉 GM進行処理：\n1. 全員にアプリ画面右上の『コード入力』ボタンを押させ、コード【last-mission】を入力させます。",
+            "👉 GM進行処理：\n1. 議論が始まってすぐに、舟越（GM）が気象庁からの緊急連絡として太刀魚を指名して読み上げます。\n2. 全員にアプリ画面右上の『コード入力』ボタンを押させ、コード【last-mission】を入力させます。",
         },
         {
           branchBadge: "📞 吉備津（きびつ）へ連絡して未知のクジラ音声（ポ・ルル・トーン ／ タ・タン・ドーン）を尋ねた場合",
@@ -2414,17 +2412,16 @@ ${PRE_GAME_GM_ANNOUNCEMENT_PART2}
 　皆さん、やりました。我々と、クジラの勝利です」
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
-■ DAY 7 フェーズ3：防衛省幹部からの直通電話・個別資料（Day 7 配布）配布 ＆ 岸部からの小笠原班への緊急解析要請（last-mission ➔ 吉備津連絡）
+■ DAY 7 フェーズ3：防衛省 運用企画局長・岸部からの直通電話・個別資料（Day 7 配布）配布 ＆ 舟越（気象庁）からの太刀魚宛て緊急連絡（last-mission ➔ 吉備津連絡）
 ⏱️ 開始タイミング・条件：オペレーターの作戦成功アナウンス（NG-07-2）が完了した直後
 📦 配布：個別資料（Day 7 配布）全7枚（🟦SP-08朝潮・SP-09貝浜・SP-10長津 ／ 🟪SP-11坂凪 ／ 🟥SP-12太刀魚・SP-13初瀬・SP-14浪寄）
-【🎙️ NPC：防衛省・自衛艦隊幹部（GM）】：
-「――朝潮君、貝浜君、聞こえるかね。……まずは、事態をここまで抑え込んだ君たちの尽力には感謝する。だがね……自衛隊の出動まで閣議決定しておいて、自衛隊側は何の活動もしなかったというのは、世間にも国会にも説明ができないんでね。ここは、海上自衛隊の出動を決めた総理が国民に説明するために、少し稼働したいと言っている。このあと、駿河湾沖合に向けて、自衛隊側から『害獣駆除の掃討攻撃（爆雷・魚雷投下）』を一斉に行わせる。……君たちの功績を出さず、国家防衛上の機密として処理したい。だが、君たちの功績として発表し、海上自衛隊は何もせずに解決できたとすることも、今ならばできる。クジラの祝詞などの詳細は伏せるがね。機転を効かせたヒーローとしてメディアにも取り上げてもらうことになる。今、どちらを選ぶか決めてほしい。このあとの政府の発表内容に関わる」
+【🎙️ NPC：防衛省 運用企画局長・岸部（GM）】：
+「――朝潮君、貝浜君、聞こえるかね。……まずは、事態をここまで抑え込んだ君たちの尽力には感謝する。だがね……自衛隊の出動まで閣議決定しておいて、自衛隊側は何の活動もしなかったというのは、世間にも国会にも説明ができないんでね。ここは、海上自衛隊の出動を決めた総理が国民に説明するために、少し稼働したいと言っている。このあと、駿河湾沖合に向けて、自衛隊側から『害獣駆除の掃討攻撃（爆雷・魚雷投下）』を一斉に行わせる。……君たちの功績を出さず、国家防衛上の機密として処理したい。だが、君たちの功績として発表し、海上自衛隊は何もせずに解決できたとすることも、今ならばできる。クジラの祝詞などの詳細は伏せるがね。機転を効かせたヒーローとしてメディアにも取り上げてもらうことになる。どちらを選ぶか決めてほしい。このあとの政府の発表内容に関わるからな。少し私の方で時間を稼いでおく。また電話する」
+（※個別資料を配布し、議論の時間をとる）
 
-📞【続けて入る岸部（運用企画局長）からの緊急連絡】：
-「――待ってくれ、私だ、岸部だ！ 小笠原現地の諸君もそのまま聞いてくれ！
-　実は今、現場海域に展開している海上自衛隊の潜水艦部隊から、『ソナー上ではもはや撃つべき対象が確認できず、これ以上魚雷を撃つ必要性が本当にあるのか？』という確認と疑問の声が複数上がっている！
-　さらに、現場のクジラたちが先ほどから【同じコーダ（クリック音の信号）】を何度も繰り返し発信しているのだ。合同対策本部の諸君なら、このクジラの言葉の意味が分かるのではないか、と現場が確認を求めている。
-　特に小笠原現地メンバーの意見と解析結果を至急聞きたい！ 総理の最終判断については、私が少し時間を稼いでおく！」
+📞【追加の電話（議論が始まってすぐ）：気象庁からの緊急連絡（太刀魚指名）／第2オペレーター 舟越（GM）】：
+「太刀魚さん、海上自衛隊からの連絡です。実は今、現場海域に展開している海上自衛隊の潜水艦部隊から、『ソナー上ではもはや撃つべき対象が確認できず、これ以上魚雷を撃つ必要性が本当にあるのか？』という確認と疑問の声が複数上がっているそうなんです。とはいえ命令ですから、彼らも逆らいにくいと思います。
+　現場のクジラたちが先ほどから【同じクリック音】を何度も繰り返し発信しているそうです。音源を送りますので、太刀魚さんと合同対策本部の皆さんなら、このクジラの発信している音の意味が何なのか調べられませんか」
 
 🐋【last-mission の音声確認】：
 ・全員にアプリ画面右上の『コード入力』ボタンを押させ、コード【last-mission】を入力させます。
@@ -2510,7 +2507,7 @@ const DEFAULT_GM_CHECKPOINTS: Record<number, string[]> = {
   7: [
     "【Day 7 開始時】東京・霞が関の本部会議室（3名）と小笠原・父島の支部会議室（4名）を通信で繋ぎ、両会議室から固唾を呑んで駿河湾の状況を見守っている開始描写を行う。舟越（GM）が地図を示しながら夜明けの接近状況を報告し、朝潮へ『Day 7 ブリーフィング＆指揮官ミッションシート』を手渡し、祝詞に応えて夜通し泳いできたマッコウクジラ群の駿河湾到達・巨大生物の大捕食・富士山微動の完全停止へ繋げる（目標時間: 15分）",
     "オペレーターが作戦成功アナウンス（NG-07-1・NG-07-2：水中聴音網および深海ソナー・光学探知による一頭の白いクジラに続くクジラ100頭以上の集結・1,000頭近くの移動、巨大生物の消滅、富士山微動停止、全部隊攻撃中止）を報告する",
-    "防衛省幹部からの直通電話を演出し、個別資料（Day 7 配布）全7枚（🟦青：SP-08朝潮・SP-09貝浜・SP-10長津『組織の論理』 ／ 🟪紫：SP-11坂凪『組織と現場の狭間』 ／ 🟥赤：SP-12太刀魚・SP-13初瀬『盟約断絶の危機』・SP-14浪寄『海野研究の危険性』）を配布する。続けて【岸部から小笠原現地メンバーへの追加電話】を演出し、「海自の現場から『撃つべき対象が確認できず発射の必要性があるのか』と疑問が上がっていること、クジラが同じコーダを繰り返し発しており意味を解析してほしいこと（総理の判断は岸部が時間を稼ぐ）」を伝え、全員にアプリのコード入力で【last-mission】を入力させる",
+    "防衛省 運用企画局長・岸部からの直通電話を演出し（「少し私の方で時間を稼いでおく。また電話する」で締める）、個別資料（Day 7 配布）全7枚（🟦青：SP-08朝潮・SP-09貝浜・SP-10長津『組織の論理』 ／ 🟪紫：SP-11坂凪『組織と現場の狭間』 ／ 🟥赤：SP-12太刀魚・SP-13初瀬『盟約断絶の危機』・SP-14浪寄『海野研究の危険性』）を配布して議論の時間をとる。議論が始まってすぐ、【第2オペレーター・舟越（GM）から気象庁経由の緊急連絡として太刀魚を指名】し、海自潜水艦部隊の疑問とクジラが繰り返す同じクリック音の解析依頼を伝え、全員にアプリのコード入力で【last-mission】を入力させる",
     "【last-mission 4音声の確認 ➔ 吉備津への連絡】アプリで4つの音声（ド・ドーッカッカッ＝人間とクジラ、チ・トン・チ＝約束、ポ・ルル・トーン＝未知、タ・タン・ドーン＝未知）を確認させ、Day 5で入手した【吉備津の連絡先】へ連絡させる。吉備津から「その音ならわかります。クジラからの合図で、人間に対して『ありがとう』『ごちそうさま』、または『（約束が）完了した』という意味だ」と伝え、岸部へ報告させることで実弾魚雷の発射を完全中止させる。その上で総理への説明・公表方法を「選択肢A：自衛隊の作戦によって完全消滅した（自衛隊）」「選択肢B：合同対策本部の作戦が奏功し、完全消滅は自衛隊が確認できた（自分たち）」の2択から最終決断させる",
     "プレイヤーの選択に応じたテレビ臨時ニュース（パターンA：自衛隊の特命深海作戦により完全消滅を確認したとする報道［報道A］ ／ パターンB：合同対策本部の作戦が奏功し自衛隊が完全消滅を確認したとするヒーロー報道［報道B］）をGMが読み上げる",
     "朝潮の指揮で対策本部を解散し、エピローグの情景を読み上げてゲームを終了・感想戦へ移行する",
@@ -2624,7 +2621,7 @@ function getGmNoteForDay(project: MMProject, dayNumber: number): GmProgressionNo
       (dayNumber === 4 && (!existing.readAloudScript.includes("自由に閲覧可能") || !existing.readAloudScript.includes("SP-03") || !existing.readAloudScript.includes("特別措置法案") || existing.readAloudScript.includes("昨日ヘリコプターで鳥島沖へ出動していた"))) ||
       (dayNumber === 5 && (!existing.readAloudScript.includes("ダイブコンピュータ") || existing.readAloudScript.includes("SP-06") || existing.readAloudScript.includes("なぜ北上し、富士山を目指すのか") || existing.readAloudScript.includes("3つの研究内容") || !existing.readAloudScript.includes("クジラの尾びれの木彫り") || existing.readAloudScript.includes("構文のメモを取っていたよ"))) ||
       (dayNumber === 6 && (existing.readAloudScript.includes("目安15分") || !existing.readAloudScript.includes("SP-06") || existing.readAloudScript.includes("徹夜で回収した") || existing.readAloudScript.includes("EV-26"))) ||
-      (dayNumber === 7 && (!existing.readAloudScript.includes("SP-14") || !existing.readAloudScript.includes("last-mission") || !existing.readAloudScript.includes("海洋災害合同対策本部")));
+      (dayNumber === 7 && (!existing.readAloudScript.includes("SP-14") || !existing.readAloudScript.includes("last-mission") || !existing.readAloudScript.includes("海洋災害合同対策本部") || !existing.readAloudScript.includes("太刀魚さん、海上自衛隊からの連絡です")));
 
     const script = isOldDefaultScript ? defaultNarration : existing.readAloudScript;
 
@@ -2662,7 +2659,7 @@ function getGmNoteForDay(project: MMProject, dayNumber: number): GmProgressionNo
       (dayNumber === 4 && (!existing.gmCheckpoints.some((c) => c.includes("自由に閲覧可能")) || !existing.gmCheckpoints.some((c) => c.includes("SP-03")))) ||
       (dayNumber === 5 && (!existing.gmCheckpoints.some((c) => c.includes("ダイブコンピュータ")) || existing.gmCheckpoints.some((c) => c.includes("SP-06")) || existing.gmCheckpoints.some((c) => c.includes("富士山麓へ運ばれた約30kgの隕石")) || existing.gmCheckpoints[0].includes("目標時間: 25分") || existing.gmCheckpoints.some((c) => c.includes("長津カード")))) ||
       (dayNumber === 6 && (!existing.gmCheckpoints.some((c) => c.includes("SP-06")) || !existing.gmCheckpoints.some((c) => c.includes("心臓発作")) || existing.gmCheckpoints.some((c) => c.includes("作戦名")) || existing.gmCheckpoints[0].includes("目標時間: 30分"))) ||
-      (dayNumber === 7 && (!existing.gmCheckpoints.some((c) => c.includes("last-mission")) || existing.gmCheckpoints[0].includes("目標時間: 30分") || existing.gmCheckpoints.some((c) => c.includes("NG-09")))) ||
+      (dayNumber === 7 && (!existing.gmCheckpoints.some((c) => c.includes("last-mission")) || !existing.gmCheckpoints.some((c) => c.includes("太刀魚を指名")) || existing.gmCheckpoints[0].includes("目標時間: 30分") || existing.gmCheckpoints.some((c) => c.includes("NG-09")))) ||
       (dayNumber >= 1 && dayNumber <= 6 && dayNumber !== 5 && !existing.gmCheckpoints.some((c) => c.includes("個別資料")));
 
     const checkpoints = isOldCheckpoints ? defaultCheckpoints : existing.gmCheckpoints;
@@ -4643,7 +4640,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
 
       <div class="memo-box day7-memo">
         <div class="memo-head" style="color: #3730a3;">🐋 Day 7 専用（last-mission）アナログ対応：受信したクジラの4音声</div>
-        <div>岸部局長から「クジラが同じコーダを繰り返している」と連絡が入った際、Day 7 専用MTGシート（音声A〜D）を提示します。</div>
+        <div>舟越（気象庁からの緊急連絡・太刀魚指名）で「クジラが同じクリック音を繰り返している」と連絡が入った際、Day 7 専用MTGシート（音声A〜D）を提示します。</div>
         <table class="day7-table">
           <tbody>
             <tr>
@@ -5383,11 +5380,11 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                   <div class="rounded-lg border-2 border-slate-800 bg-white p-2.5 space-y-2">
                     <div class="print-no-split space-y-1.5">
                       <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-200 pb-1">
-                        <div class="flex items-center gap-2">
-                          <span class="rounded bg-slate-900 px-2.5 py-0.5 text-[12px] font-extrabold text-white">${escapeHtml(
+                        <div class="flex items-start gap-2">
+                          <span class="rounded bg-slate-900 px-2.5 py-0.5 text-[12px] font-extrabold text-white whitespace-nowrap shrink-0">${escapeHtml(
                             ph.phaseNumber
                           )}</span>
-                          <span class="text-[13px] font-extrabold text-slate-900">${escapeHtml(
+                          <span class="text-[13px] font-extrabold text-slate-900 leading-snug">${escapeHtml(
                             ph.phaseTitle
                           )}</span>
                         </div>
@@ -5414,9 +5411,11 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
             <div class="rounded-md p-3 bg-slate-900 text-white flex items-end justify-between gap-4">
               <div>
                 <span class="block text-[12px] uppercase tracking-wider text-slate-300">${dayLabel} 状況タイトル</span>
-                <h1 class="mt-0.5 text-base font-bold leading-tight">${escapeHtml(
+                <h1 class="mt-0.5 text-base font-bold leading-snug">${escapeHtml(
                   step.situationTitle
-                )}</h1>
+                )
+                  .replace(/ ＆ /g, "<br />＆ ")
+                  .replace(/(（[^）]+）)/g, '<span class="inline-block">$1</span>')}</h1>
               </div>
               <div class="flex items-center gap-4 text-[12px] shrink-0">
                 <div>
@@ -8932,11 +8931,11 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                             >
                               {/* フェーズ見出し */}
                               <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-200 pb-2">
-                                <div className="flex items-center gap-2">
-                                  <span className="rounded bg-slate-900 px-2.5 py-0.5 text-[12px] font-extrabold text-white">
+                                <div className="flex items-start gap-2">
+                                  <span className="rounded bg-slate-900 px-2.5 py-0.5 text-[12px] font-extrabold text-white whitespace-nowrap shrink-0">
                                     {ph.phaseNumber}
                                   </span>
-                                  <span className="text-[13px] font-extrabold text-slate-900">
+                                  <span className="text-[13px] font-extrabold text-slate-900 leading-snug">
                                     {ph.phaseTitle}
                                   </span>
                                 </div>
