@@ -147,7 +147,7 @@
     {
       "id": "material-19",
       "path": "releases/images/eruption_monitoring_chart_portrait_day0.svg",
-      "title": "【Day 0】伊豆・小笠原諸島 広域監視海図（白地図・プレイヤー書き込み用）",
+      "title": "【Day 0】伊豆・小笠原諸島 広域監視海図（白地図・GM進行提示用）",
       "kind": "release",
       "format": "svg",
       "participantApp": false,
@@ -246,7 +246,7 @@
     {
       "id": "material-39",
       "path": "releases/images/monitor-png/day0_eruption_monitoring_chart.png",
-      "title": "【高画質PNG】【Day 0】伊豆・小笠原諸島 広域監視海図（白地図・プレイヤー書き込み用）",
+      "title": "【高画質PNG】【Day 0】伊豆・小笠原諸島 広域監視海図（白地図・GM進行提示用）",
       "kind": "release",
       "format": "png",
       "participantApp": false,

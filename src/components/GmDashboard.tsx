@@ -1002,6 +1002,12 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                         <div className="font-bold text-cyan-300 text-[11px]">{briefing.nagatsuBriefingTitle}</div>
                         <p className="text-slate-300 leading-relaxed text-[11px] whitespace-pre-wrap">{briefing.nagatsuBriefingText}</p>
                       </div>
+                      {briefing.secondaryBriefingTitle && briefing.secondaryBriefingText && (
+                        <div className="rounded bg-orange-950/40 border border-orange-700/50 p-2.5 text-xs space-y-1">
+                          <div className="font-bold text-orange-300 text-[11px]">{briefing.secondaryBriefingTitle}</div>
+                          <p className="text-slate-200 leading-relaxed text-[11px] whitespace-pre-wrap">{briefing.secondaryBriefingText}</p>
+                        </div>
+                      )}
                       <div className="rounded bg-slate-950/80 border border-slate-800 p-2.5 text-xs space-y-1">
                         <div className="font-bold text-amber-300 text-[11px]">
                           🧭 {briefing.isMidDayAddition ? "危機管理官 朝潮（PC1）がこの局面で指揮・達成すべき追加ミッション:" : "危機管理官 朝潮（PC1）がこのDayで指揮・達成すべきミッション:"}
@@ -1092,7 +1098,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1.5">
                   <Radio className="h-3.5 w-3.5 text-cyan-400" />
-                  🎙️ GM演出用ナレーション（合同対策本部 総合オペレーター 長津）
+                  🎙️ GM演出用ナレーション（第2オペレーター 舟越［GM］ ／ 総合オペレーター 長津）
                 </h4>
                 <span className="rounded bg-cyan-950 px-2 py-0.5 text-[10px] font-mono font-bold text-cyan-300 border border-cyan-800">
                   CHIEF OPERATOR NAGATSU
@@ -1143,7 +1149,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
 {`ありがとうございます。それでは、皆様に選んでいただくキャラクターの紹介をしていきましょう。
 ・朝潮（あさしお）は、東京本部の司令塔、皆さんの頼れるリーダーです。この合同捜査本部外とのやりとりの代表になり、各種のミッションを進めていく役割です。
 ・貝浜（かいはま）は、東京本部の中でも特別な立ち位置で、海上保安庁と海上自衛隊をつなぐ橋渡し役、リエゾンという位置で、防衛省側の人間です。
-・長津（ながつ）は、朝潮を信頼するオペレーターで、各所からの連絡を受け持ちます。特に長津はゲーム内ではアナウンスを読み上げてもらうことが多くなります。
+・長津（ながつ）は、朝潮を信頼するオペレーターで、各所からの連絡を受け持ちます。Day 1の導入や、進行中の緊急入電アナウンスを読み上げてもらいます。
 ・坂凪（さかなぎ）は、海上保安庁の小笠原支部の人間で、巡視船やヘリコプターなどを手配可能な海難救助隊の現場リーダーです。
 ・太刀魚（たちうお）は、小笠原の父島にある気象庁小笠原観測所の職員です。気象や海流のデータを扱います。
 ・浪寄（なみより）は、小笠原にある海洋科学大学小笠原研究所の准教授で、深海生物の生態やクジラなどの動物行動学を専門にしています。
@@ -1403,7 +1409,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     </div>
                     <div className="rounded bg-slate-950/90 border border-slate-800 p-3 space-y-2">
                       <p className="text-slate-200 text-xs italic leading-relaxed">
-                        （🎙️ 総合オペレーター 長津）:「長津です。皆様、お疲れ様です。気象庁および上層部より緊急アラートを受信いたしました。西之島沖にて海底火山の突発噴火が発生。周辺船舶の避難誘導および火山活動の厳重監視を行う必要があるため、当チームを『海洋災害合同対策本部』へ格上げし、当面の間【即応体制を維持】せよとの通達です。現場海域の船舶の避難は完了していますが、新しい指示がでています。西之島周辺海域を中心として『火山性の地殻振動』が観測されており、同時に海中を移動する巨大な生物の目撃情報が相次いで寄せられています。すべての調査に一度に手を回す余裕はありませんので、優先度を決めて調査をお願いします。」
+                        （🎙️ 第2オペレーター 舟越［GM・気象庁リエゾン］）:「本日より気象庁と海上保安庁をつなぐ第2オペレーターとして合流します、気象庁の舟越（ふなこし）です。気象庁および上層部より緊急アラートが発出されました。西之島沖にて海底火山の突発噴火が発生。周辺船舶の避難誘導および火山活動の厳重監視を行う必要があるため、当チームを『海洋災害合同対策本部』へ格上げし、当面の間【即応体制を維持】せよとの通達です。西之島周辺海域を中心として『火山性の地殻振動』が観測されており、同時に海中を移動する巨大な生物の目撃情報が相次いで寄せられています。すべての調査に一度に手を回す余裕はありませんので、優先度を決めて調査をお願いします。」
                       </p>
                       <div className="pt-2 border-t border-slate-800/80 text-[11px] text-cyan-300/95 leading-relaxed font-medium">
                         🗣️ <strong>GMからの案内</strong>: 「今回の調査では、東京本部側では3つの調査項目から2つ、小笠原現地では4つの調査項目から2つを選ぶことができます。このタイミング以降では選択されなかった情報は、あとのタイミングの行動で調べることができます」
@@ -1704,7 +1710,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                       </p>
                     </div>
                     <p className="text-slate-300 italic whitespace-pre-line">
-                      （🎙️ 総合オペレーター 長津）:「気象庁より緊急アラートを受信いたしました。昨日の西之島での噴火に続き、本日はさらに北方に位置する【鳥島沖】にて海底火山の噴火が発生しました。周辺海域では昨日と同様の『火山性の地殻振動』とともに、再び巨大生物の目撃情報が寄せられており、上層部より『巨大生物の現在位置を特定し、可能であれば写真でその姿を捉えてほしい』との緊急要請が出ています。
+                      （🎙️ 第2オペレーター 舟越［GM・気象庁リエゾン］）:「気象庁より緊急アラートです。昨日の西之島での噴火に続き、本日はさらに北方に位置する【鳥島沖】にて海底火山の噴火が発生しました。周辺海域では昨日と同様の『火山性の地殻振動』とともに、再び巨大生物の目撃情報が寄せられており、上層部より『巨大生物の現在位置を特定し、可能であれば写真でその姿を捉えてほしい』との緊急要請が出ています。
 　これより小笠原基地から小笠原現地メンバーを乗せた大型捜索ヘリコプターが現場へ向かいますが、ヘリコプターでは鳥島沖まで航続距離に問題があるため、途中の海域に展開している大型巡視船『あきつしま』で洋上給油を受けて鳥島沖に展開してください。
 　現場海域ではアクティブソナー付きのソノブイ（計3基）を投下して巨大生物の現在位置を特定し、浮上してくることがあれば写真撮影を試みてください。また、午後にはヘリコプターは帰投できますので、索敵と並行して本日の優先調査も進めてください」
                     </p>
@@ -2155,7 +2161,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                         📢 【GM読み上げ台本：Day 4 開幕状況報告 ＆ 即応総力体制への移行】
                       </strong>
                       <p className="text-slate-200 text-xs italic leading-relaxed font-mono">
-                        （🎙️ 総合オペレーター 長津）:「――各員へ緊急報告です。未明、鳥島沖の北方に位置する【明神礁】周辺にて新たな海底噴火が発生。さらに八丈島および青ヶ島の地震計が、火山性微動を断続的に探知しています。防衛省の水中聴音網（パッシブソナー網）による潜航物体の位置と、この火山性微動の発生源は完全に一致しており、物体は【日速約150km】のペースで正確に北上を続けています。政府および防衛省より『この生物は一体どこへ向かい、何を引き起こす見立てなのか、対策本部の専門的予測を至急提出してほしい』との緊急照会が入っています。なお事態の緊迫化を受け、本日より当対策本部は調査枠制限を撤廃する【即応総力体制】へ移行します！」
+                        （🎙️ 第2オペレーター 舟越［GM・気象庁リエゾン］）:「未明、鳥島沖の北方に位置する【明神礁】周辺にて新たな海底噴火が発生。さらに八丈島および青ヶ島の地震計が火山性微動を断続的に探知しています。防衛省の水中聴音網（パッシブソナー網）による巨大生物の位置と火山性微動の発生源は完全に一致しており、巨大生物は【日速約150km】で正確に北上を続けています。政府および防衛省より『この巨大生物は一体どこへ向かい、何を引き起こす見立てなのか、合同対策本部の専門的予測を至急提出してほしい』との緊急照会が入っています。なお事態の緊迫化を受け、本日より当合同対策本部は調査枠制限を撤廃する【即応総力体制】へ移行します！」
                       </p>
                     </div>
 
@@ -2499,11 +2505,11 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                       【フェーズ1.5（Day 5 開始時）：危機到達まで残り48時間 ＆ 海上自衛隊の魚雷攻撃失敗・防衛省からの緊急照会（NG-05 ＆ DAY 5 指令書）】
                     </span>
                     <div className="rounded-lg bg-black/60 border border-red-700/80 p-3 text-[11px] text-red-200 space-y-2">
-                      <strong className="text-red-300 block font-bold">💥 【防衛省作戦本部より貝浜（PC2）への直通無線（GM読み上げ用台本）】</strong>
+                      <strong className="text-sky-300 block font-bold">📡 【前半：舟越（GM・気象庁リエゾン）からの状況報告（『DAY 5 指令書』上段前半）】</strong>
                       <p className="italic text-slate-200 leading-relaxed font-mono">
-                        （🎙️ 総合オペレーター 長津）:「――防衛省および火山噴火予知連絡会より連絡が入電！『駿河湾奥までの残距離は【約240km】、現在の巡航速度は【時速5km】であり、危機到達まで【残り48時間】と思われる』とのことです！<br />
-                        　続けて暗号ホットラインに着信！ 貝浜リエゾン（PC2）へ、防衛省作戦本部より直通無線が接続されました！」
+                        （🎙️ 第2オペレーター 舟越［GM・気象庁リエゾン］）:「伊豆諸島を北上する連続海底噴火を受け、気象庁は【富士山地下深部において微弱な火山性微動が観測された】と発表しました。駿河湾奥までの残距離は【約240km】、現在の巡航速度は【時速5km】であり、危機到達まで【残り48時間】と思われます。」
                       </p>
+                      <strong className="text-red-300 block font-bold pt-1">💥 【後半：長津からの緊急入電アナウンス（『DAY 5 指令書』上段後半・『長津メモ NG-05』と同文）】</strong>
                       {day4GmDestinationDecision === "tokyo" && (
                         <div className="rounded bg-amber-950/70 border border-amber-700/80 p-2 text-[10.5px] text-amber-200">
                           <strong>🟡 【Day 4で「東京湾」と結論づけていた場合の展開差分（ペナルティなし）】:</strong>
@@ -2513,7 +2519,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                         </div>
                       )}
                       <p className="italic text-slate-100 leading-relaxed font-mono">
-                        【防衛省作戦本部】:「――貝浜、防衛省作戦本部だ！ 八丈島〜御蔵島沖にて魚雷群が命中したと思われるが、目標の活動が停止しているかどうかは不明だ。目標特有の振動が起きておらず火山性微動も一時収まっているが、アクティブソナーでの確認では、【ゆっくりと深海に沈みこみながら、元の大きさに戻っている傾向】が確認できる。上層部ではさらに魚雷を投下する飽和攻撃で殲滅できると主張しているが、疑問が残る。浪寄准教授（PC5）の意見を確認しておいてくれ！ あいつらはどうして魚雷の命中後に復活してしまうのか？ 魚雷投下以外の方法があるか検討してほしい」
+                        （🎙️ 総合オペレーター 長津）:「――暗号ホットラインに着信！ 貝浜リエゾンへ、防衛省作戦本部より直通無線が接続されました！『魚雷群が命中したと思われるが、目標の活動が停止しているかどうかは不明だ。しかし、目標が発している特有の振動が起きておらず、それにあわせて火山性の周期的な微動が収まっていることを確認できている。アクティブソナーでの確認では、【ゆっくりと深海に沈みこみながら、元の大きさに戻っている傾向】が確認できる。上層部ではさらに魚雷を投下する飽和攻撃で殲滅できると主張しているが、疑問が残る。浪寄准教授の意見を確認しておいてくれ！ あいつらはどうして魚雷の命中後に復活してしまうのか？ 魚雷投下以外の方法があるか検討してほしい』とのことです！」
                       </p>
                       <div className="rounded bg-red-950/70 border border-red-800/80 p-2 text-[10px] text-amber-200 space-y-1">
                         <strong>🎯 GM聞き出しポイント（まずは全体目的シート「どうして復活する？（浪寄）／［A］と［B］を調査し、［C］を集める作戦が有効ではないか（誰でも）」を掲示して議論させる）:</strong>
@@ -2554,15 +2560,14 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     </div>
 
                     <div className="rounded-lg bg-black/50 border border-indigo-900/60 p-2.5 text-[11px] text-slate-200 space-y-1.5">
-                      <strong className="text-indigo-300 block font-bold">
-                        📢 【長津のアナウンス（『DAY 5 途中① 指令書』と同文）】:
+                      <strong className="text-sky-300 block font-bold">
+                        📢 【舟越（GM・気象庁リエゾン）のアナウンス（『DAY 5 途中① 指令書』と同文）】:
                       </strong>
                       <p className="italic leading-relaxed font-mono text-slate-100">
-                        （🎙️ 総合オペレーター 長津）:「――通常兵器である魚雷では巨大群体の再結合を止められない以上、小笠原に伝わるクジラの『盟約の祝詞』と『海野教授のクジラ言語研究』の解析が事態を打開する鍵になります！<br />
-                        　朝潮危機管理官、海野教授の研究は小笠原父島の海洋科学研究所に残っていると考えられます。しかし、既に教授が亡くなっていることから研究がそのまま残っているとは思えません。一方で、小笠原神社の元神主の子どもである吉備津（きびつ）を探し出す必要があります。<br />
+                        （🎙️ 第2オペレーター 舟越［GM・気象庁リエゾン］）:「――通常兵器である魚雷では巨大群体の再結合を止められない以上、小笠原に伝わるクジラの『盟約の祝詞』と『海野教授のクジラ言語研究』の解析が事態を打開する鍵になります！<br />
+                        　朝潮危機管理官、海野教授の研究は小笠原父島の海洋科学研究所に残っていると考えられます。しかし、既に教授が亡くなっていることから研究がそのまま残っているとは思えません。一方で、小笠原神社の元神主の子どもである吉備津を探し出す必要があります。この人物については吉備津という名前以外に、東京都江東区の本人住所が判明しています。<br />
                         　ここはチームを二つに分けて調査するのはいかがでしょうか？<br />
-                        　① 東京本部チームは吉備津という名前と『① 本人住所（江東区）』が判明しています。この人物を探し出しましょう。<br />
-                        　② 小笠原現地チームは海野教授の研究を調査、回収する必要があります」
+                        　東京本部チームは吉備津の捜索を行い、小笠原現地チームは海野教授の研究を調査、回収するのです」
                       </p>
                     </div>
 
@@ -2629,7 +2634,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     <div className="rounded bg-rose-950/50 border border-rose-900/60 p-2.5 text-[11px] space-y-1">
                       <strong className="text-rose-300 block">朝のブリーフィング（朝8時・巨大生物の回復と北上再開）:</strong>
                       <p className="italic text-rose-100 leading-relaxed font-mono">
-                        （🎙️ 総合オペレーター 長津）:「予想通りというべきか、本日の【朝8時】の時点で巨大生物がほとんど同じ大きさまで回復。駿河トラフ境界に向けて北上を再開しています。それにあわせて【富士山地下の火山性微動が再開】しました。駿河湾までは【24時間ほどで到達する見込み】で、防衛省からは速やかに対策をまとめるようにと指示がでています。」
+                        （🎙️ 第2オペレーター 舟越［GM・気象庁リエゾン］）:「予想通りというべきか、本日の【朝8時】の時点で巨大生物がほとんど同じ大きさまで回復。駿河トラフ境界に向けて北上を再開しています。それにあわせて【富士山地下の火山性微動が再開】しました。駿河湾までは【24時間ほどで到達する見込み】で、防衛省からは速やかに対策をまとめるようにと指示がでています。」
                       </p>
                     </div>
                   </div>
@@ -2967,7 +2972,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     <div className="rounded bg-black/50 border border-rose-950 p-2.5 text-[11px] text-slate-200 space-y-1.5">
                       <strong className="text-cyan-300 block font-bold">🌊 夜明けの接近報告 ＆ 深海での決着ナレーション（GM読み上げ用）:</strong>
                       <p className="italic leading-relaxed font-mono text-cyan-100">
-                        （🎙️ 総合オペレーター 長津）:「――夜明けを迎えました。現状、【富士山地下の火山性微動は継続】しており、目標は水深600〜1,000mを維持して【駿河湾付近まで接近】しています！ 周辺海域に展開する海上自衛隊の潜水艦部隊および水中聴音網（パッシブソナー網）より、順次リアルタイムの探知状況と気象庁の火山観測データが入電いたします！」
+                        （🎙️ 第2オペレーター 舟越［GM・気象庁リエゾン］）:「夜明けを迎えました。現状、【富士山地下の火山性微動は継続】しており、巨大生物は水深600〜1,000mを維持して【駿河湾付近まで接近】しています！ 周辺海域に展開する海上自衛隊の潜水艦部隊および水中聴音網（パッシブソナー網）より、順次リアルタイムの探知状況と気象庁の火山観測データが入電いたします！」
                       </p>
                       <p className="italic leading-relaxed font-mono">
                         「巨大生物が水深600〜1,000mを維持して駿河湾付近まで接近。周辺海域に陣取る海自潜水艦部隊は、昨夜の約束通り魚雷発射管を開きながらも『攻撃抑制』を死守し、固唾を呑んで待機します。直後――水中聴音網（パッシブソナー網）に無数のクリック音反響！ 昨夜から放流を続けた祝詞に応え、夜を徹して太平洋を泳いできたマッコウクジラ群が駿河湾深海へ到達！ クジラたちは自らの頭部から放つ生体ソナー（エコーロケーション）で巨大生物を探知し、本能のまま深海へ一斉潜航・大捕食を敢行！ 巨大生物の超群体は完全に呑み込まれ、富士山地下深部の火山性微動は完全停止！ 自衛隊の実弾は一発も撃たれず発射中止（スタンドダウン）となりました！」

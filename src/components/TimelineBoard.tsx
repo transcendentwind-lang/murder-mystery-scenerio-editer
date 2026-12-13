@@ -2359,14 +2359,14 @@ export const TimelineBoard: React.FC<TimelineBoardProps> = ({
                     </div>
                   </div>
 
-                  {/* 📢 【長津オペレーターからの状況報告】 */}
+                  {/* 📢 【第2オペレーター 舟越（GM）からの状況報告】 */}
                   <div className="rounded-lg bg-slate-950/90 border border-slate-800 p-3 space-y-1.5">
                     <strong className="text-amber-300 block font-bold text-xs flex items-center gap-1.5">
                       <Radio className="h-4 w-4 text-amber-400" />
-                      📢 【海上保安庁東京本部 状況アナウンス】
+                      📢 【海上保安庁東京本部 状況アナウンス（舟越［GM・気象庁リエゾン］）】
                     </strong>
                     <p className="text-slate-200 text-xs italic leading-relaxed font-mono">
-                      （🎙️ 総合オペレーター 長津）:「――各員へ緊急報告です。未明、鳥島沖の北方に位置する【明神礁】周辺にて新たな海底噴火が発生。さらに八丈島および青ヶ島の地震計が、火山性微動を断続的に探知しています。防衛省の水中聴音網（パッシブソナー網）による潜航物体の位置と、この火山性微動の発生源は完全に一致しており、物体は【日速約150km】のペースで正確に北上を続けています」
+                      （🎙️ 第2オペレーター 舟越［GM・気象庁リエゾン］）:「未明、鳥島沖の北方に位置する【明神礁】周辺にて新たな海底噴火が発生。さらに八丈島および青ヶ島の地震計が火山性微動を断続的に探知しています。防衛省の水中聴音網（パッシブソナー網）による巨大生物の位置と火山性微動の発生源は完全に一致しており、巨大生物は【日速約150km】で正確に北上を続けています」
                     </p>
                   </div>
 
@@ -2882,10 +2882,10 @@ export const TimelineBoard: React.FC<TimelineBoardProps> = ({
 
                   <div className="rounded-lg bg-black/60 border border-rose-900/60 p-3 text-xs text-slate-200 space-y-1.5">
                     <strong className="text-rose-300 block font-bold flex items-center gap-1.5">
-                      <Radio className="h-3.5 w-3.5 text-rose-400" /> 長津オペレーター緊急通信（防衛省・予知連からの電文）:
+                      <Radio className="h-3.5 w-3.5 text-rose-400" /> 第2オペレーター 舟越（GM・気象庁リエゾン）状況報告:
                     </strong>
                     <p className="italic leading-relaxed font-mono text-rose-100">
-                      （🎙️ 総合オペレーター 長津）:「――防衛省および火山噴火予知連絡会より至急指令が入電いたしました！『駿河湾奥・富士山地下マグマ溜まり直下までの残距離は<strong>【約240km】</strong>。巨大生物の現在の深海巡航速度は<strong>【時速5km】</strong>。もしこのまま直進した場合、富士山噴火の危機に至るまであとどのぐらいの猶予があるのか、おおよその時間を直ちに計算して報告せよ！』とのことです！ みなさん、至急計算をお願いします！」
+                      （🎙️ 第2オペレーター 舟越［GM・気象庁リエゾン］）:「伊豆諸島を北上する連続海底噴火を受け、気象庁は【富士山地下深部において微弱な火山性微動が観測された】と発表しました。駿河湾奥までの残距離は<strong>【約240km】</strong>、現在の巡航速度は<strong>【時速5km】</strong>であり、危機到達まで【残り48時間】と思われます。」
                     </p>
                   </div>
 
