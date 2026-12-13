@@ -1272,11 +1272,26 @@ function buildDailyBriefingSvg(b: DailyCommanderBriefing, projectTitle: string):
   // 下段：危機管理官 朝潮の指揮ミッション
   const missionHeading = b.isMidDayAddition
     ? "◆ 危機管理官 朝潮がこの局面で指揮・達成すべき追加ミッション"
-    : "◆ 危機管理官 朝潮がこのDayで指揮・達成すべきミッション";
+    : `◆ 危機管理官 朝潮がDay${b.dayNumber}で指揮・達成すべきミッション`;
 
   const missionItemsSvg: string[] = [];
   const missionBoxesSvg: string[] = [];
   let mY = curY + 38;
+  if (b.missionLeadText) {
+    const leadRes = renderRichTextBlock(b.missionLeadText, {
+      x: mx + 14,
+      yStartBaseline: mY,
+      maxWidthPt: cw - 28,
+      fontSize: 10.2,
+      lineHeight: 15.6,
+      rubyLineExtra: 3.5,
+      defaultFill: "#1e293b",
+      defaultWeight: "700",
+      enableColorHighlight: true,
+    });
+    missionItemsSvg.push(`    ${leadRes.svg}`);
+    mY += leadRes.heightPt + 16;
+  }
   for (const m of b.asashioMissions) {
     missionBoxesSvg.push(
       `    <rect x="${(mx + 14).toFixed(2)}" y="${(mY - 9).toFixed(2)}" width="11" height="11" rx="2" fill="#ffffff" stroke="#475569" stroke-width="1.1"/>`

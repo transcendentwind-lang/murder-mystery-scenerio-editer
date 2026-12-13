@@ -1010,8 +1010,11 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                       )}
                       <div className="rounded bg-slate-950/80 border border-slate-800 p-2.5 text-xs space-y-1">
                         <div className="font-bold text-amber-300 text-[11px]">
-                          🧭 {briefing.isMidDayAddition ? "危機管理官 朝潮（PC1）がこの局面で指揮・達成すべき追加ミッション:" : "危機管理官 朝潮（PC1）がこのDayで指揮・達成すべきミッション:"}
+                          🧭 {briefing.isMidDayAddition ? "危機管理官 朝潮（PC1）がこの局面で指揮・達成すべき追加ミッション:" : `危機管理官 朝潮（PC1）がDay${briefing.dayNumber}で指揮・達成すべきミッション:`}
                         </div>
+                        {briefing.missionLeadText && (
+                          <p className="text-[11px] font-semibold text-slate-200">{briefing.missionLeadText}</p>
+                        )}
                         <ul className="list-disc list-inside space-y-1 text-[11px] text-slate-200">
                           {briefing.asashioMissions.map((m, idx) => (
                             <li key={idx}>{m}</li>

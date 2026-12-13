@@ -7495,8 +7495,13 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                             >
                               {b.isMidDayAddition
                                 ? "🧭 危機管理官 朝潮がこの局面で指揮・達成すべき追加ミッション"
-                                : "🧭 危機管理官 朝潮がこのDayで指揮・達成すべきミッション"}
+                                : `🧭 危機管理官 朝潮がDay${b.dayNumber}で指揮・達成すべきミッション`}
                             </div>
+                            {b.missionLeadText && (
+                              <p className="briefing-body-13px text-[13px] leading-[1.72] text-slate-800 font-semibold">
+                                {renderColoredCardBody(b.missionLeadText)}
+                              </p>
+                            )}
                             <ul className="briefing-body-13px space-y-1.5 text-[13px] leading-[1.72] text-slate-800 list-none">
                               {b.asashioMissions.map((m, mIdx) => (
                                 <li key={mIdx} className="flex items-start gap-2">

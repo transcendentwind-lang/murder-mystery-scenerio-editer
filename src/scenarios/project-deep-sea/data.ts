@@ -993,6 +993,7 @@ export interface DailyCommanderBriefing {
   secondaryBriefingTitle?: string;
   secondaryBriefingText?: string;
   secondaryBriefingRubyHtml?: string;
+  missionLeadText?: string;
   asashioMissions: string[];
   gmHandoutNote: string;
 }
@@ -1006,7 +1007,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     timingNote: "Day 1 開始時配布",
     title: "民間チャーター船の全電源喪失・漂流救難作戦",
     targetMinutes: 15,
-    nagatsuBriefingTitle: "📡 長津からの緊急通信ブリーフィング（状況報告）",
+    nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       "「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン（総トン数約40t）』が突如全電源を喪失、AIS（自動船舶識別装置）も停波し、救難信号を発信した直後に通信が途絶いたしました。出港記録によると、同船は小笠原でスキューバダイビングの案内を行っており、船長1名と乗客のダイバー2名、計3名が乗船している模様です。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」",
     nagatsuBriefingRubyHtml:
@@ -1027,7 +1028,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     timingNote: "Day 2 開始時配布（舟越［GM］が地図を示して報告）",
     title: "西之島沖の突発海底噴火と巨大潜航影の優先調査",
     targetMinutes: 10,
-    nagatsuBriefingTitle: "📡 舟越（気象庁リエゾン）からの緊急通信ブリーフィング（状況報告）",
+    nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       "「本日より気象庁と海上保安庁をつなぐ第2オペレーターとして合流します、気象庁の舟越（ふなこし）です。気象庁および上層部より緊急アラートが発出されました。西之島沖にて海底火山の突発噴火が発生。周辺船舶の避難誘導および火山活動の厳重監視を行う必要があるため、当チームを『海洋災害合同対策本部』へ格上げし、当面の間【即応体制を維持】せよとの通達です。西之島周辺海域を中心として『火山性の地殻振動』が観測されており、同時に海中を移動する巨大な生物の目撃情報が相次いで寄せられています。すべての調査に一度に手を回す余裕はありませんので、優先度を決めて調査をお願いします。」",
     nagatsuBriefingRubyHtml:
@@ -1047,7 +1048,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     timingNote: "Day 3 開始時配布（舟越［GM］が地図を示して報告）",
     title: "鳥島沖の海底噴火と洋上ソノブイ索敵作戦",
     targetMinutes: 30,
-    nagatsuBriefingTitle: "📡 舟越（気象庁リエゾン）からの緊急通信ブリーフィング（状況報告）",
+    nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       `「気象庁より緊急アラートです。昨日の西之島での噴火に続き、本日はさらに北方に位置する【鳥島沖】にて海底火山の噴火が発生しました。周辺海域では昨日と同様の『火山性の地殻振動』とともに、再び巨大生物の目撃情報が寄せられており、上層部より『巨大生物の現在位置を特定し、可能であれば写真でその姿を捉えてほしい』との緊急要請が出ています。
 　これより小笠原基地から小笠原現地メンバーを乗せた大型捜索ヘリコプターが現場へ向かいますが、ヘリコプターでは鳥島沖まで航続距離に問題があるため、途中の海域に展開している大型巡視船『あきつしま』で洋上給油を受けて鳥島沖に展開してください。
@@ -1070,7 +1071,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     linkedNagatsuCardCode: "NG-01・NG-02",
     timingNote: "ソノブイ索敵完了・航空写真提示時に配布（長津メモ NG-01・NG-02 と同時）",
     title: "目標捕捉・北上速度報告と航空写真の受信・専門家2名への緊急諮問",
-    nagatsuBriefingTitle: "📡 長津からの緊急入電アナウンス（NG-01・NG-02）",
+    nagatsuBriefingTitle: "📡 オペレーターからの緊急入電アナウンス（NG-01・NG-02）",
     nagatsuBriefingText:
       "「――洋上捜索ヘリより入電！ アクティブソナーにより鳥島沖の深海で巨大生物の現在位置を捕捉いたしました！ これまでの移動経路と時刻から算出すると、巨大生物は【時速約6km・日速約150km】のペースで北上を続けており、このまま進めば明日（Day 4）にはさらに北方の【明神礁（みょうじんしょう）周辺】へ到達する見込みです！\n　続けて洋上捜索ヘリより緊急入電！ 撮影した航空写真データをメインスクリーンへ展開します……海面下に潜む漆黒の巨大生物、そして20本以上の無数の触手群を確認！\n① 浪寄准教授、通常のダイオウイカ（10本）と明らかに異なる無数の触手と数百mの巨大生物について、生物学的な所見を提示してください。\n② 貝浜リエゾン、海上保安庁法20条に基づく警察比例の原則ではこの規模の目標に対処不可能です。法的に自衛隊の防衛出動、あるいは海上警備行動を要請すべきか、防衛省としての判断を求めます」",
     nagatsuBriefingRubyHtml:
@@ -1091,7 +1092,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     linkedNagatsuCardCode: "NG-03",
     timingNote: "専門家2名の所見共有・優先調査の後に配布（長津メモ NG-03 と同時）",
     title: "呼称（コードネーム）決定と指揮官最終決断の要請",
-    nagatsuBriefingTitle: "📡 長津からの緊急入電アナウンス（NG-03）",
+    nagatsuBriefingTitle: "📡 オペレーターからの緊急入電アナウンス（NG-03）",
     nagatsuBriefingText:
       "「――防衛省および内閣官房より至急諮問が入電！『今後の公式対処記録および部隊動員計画にあたり、この未確認巨大生物の公式呼称（コードネーム）を当合同対策本部で決定してほしい』とのことです。現在、上層部からは日本神話の古き海神に由来する【ワタツミ】、もしくは海洋古伝承の異形神に由来する【クスルフ】の2案が有力候補として提示されています（チーム独自の命名でも構いません）。呼称を決定のうえ、朝潮危機管理官、指揮官として自衛隊への防衛出動を要請するか、または海上警備行動を発令するか最終意思決定をお願いいたします！」",
     nagatsuBriefingRubyHtml:
@@ -1111,7 +1112,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     timingNote: "Day 4 開始時配布（舟越［GM］が地図を示して報告）",
     title: "明神礁の海底噴火・即応総力体制への移行と進路予測",
     targetMinutes: 25,
-    nagatsuBriefingTitle: "📡 舟越（気象庁リエゾン）からの緊急通信ブリーフィング（状況報告）",
+    nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       "「未明、鳥島沖の北方に位置する【明神礁】周辺にて新たな海底噴火が発生。さらに八丈島および青ヶ島の地震計が火山性微動を断続的に探知しています。防衛省の水中聴音網（パッシブソナー網）による巨大生物の位置と火山性微動の発生源は完全に一致しており、巨大生物は【日速約150km】で正確に北上を続けています。政府および防衛省より『この巨大生物は一体どこへ向かい、何を引き起こす見立てなのか、合同対策本部の専門的予測を至急提出してほしい』との緊急照会が入っています。なお事態の緊迫化を受け、本日より当合同対策本部は調査枠制限を撤廃する【即応総力体制】へ移行します！」",
     nagatsuBriefingRubyHtml:
@@ -1132,12 +1133,12 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     timingNote: "Day 5 開始時配布（前半：舟越［GM］ ／ 後半：長津メモ NG-05 連動）",
     title: "御蔵島沖の海底噴火・海上自衛隊の魚雷攻撃失敗（深海での復活）と防衛省からの緊急照会",
     targetMinutes: 20,
-    nagatsuBriefingTitle: "📡 舟越（気象庁リエゾン）からの緊急通信ブリーフィング（状況報告）",
+    nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       "「伊豆諸島を北上する連続海底噴火を受け、気象庁は【富士山地下深部において微弱な火山性微動が観測された】と発表しました。駿河湾奥までの残距離は【約240km】、現在の巡航速度は【時速5km】であり、危機到達まで【残り48時間】と思われます。」",
     nagatsuBriefingRubyHtml:
       "「<ruby>伊豆<rt>いず</rt></ruby><ruby>諸島<rt>しょとう</rt></ruby>を北上する連続海底噴火を受け、気象庁は【富士山地下深部において微弱な<ruby>火山性<rt>かざんせい</rt></ruby><ruby>微動<rt>びどう</rt></ruby>が観測された】と発表しました。<ruby>駿河湾奥<rt>するがわんおく</rt></ruby>までの残距離は【約240km】、現在の<ruby>巡航<rt>じゅんこう</rt></ruby><ruby>速度<rt>そくど</rt></ruby>は【時速5km】であり、危機到達まで【残り48時間】と思われます。」",
-    secondaryBriefingTitle: "📡 長津からの緊急入電アナウンス（長津メモ NG-05 連動）",
+    secondaryBriefingTitle: "📡 オペレーターからの緊急入電アナウンス",
     secondaryBriefingText:
       "「――暗号ホットラインに着信！ 貝浜リエゾンへ、防衛省作戦本部より直通無線が接続されました！『魚雷群が命中したと思われるが、目標の活動が停止しているかどうかは不明だ。しかし、目標が発している特有の振動が起きておらず、それにあわせて火山性の周期的な微動が収まっていることを確認できている。アクティブソナーでの確認では、【ゆっくりと深海に沈みこみながら、元の大きさに戻っている傾向】が確認できる。上層部ではさらに魚雷を投下する飽和攻撃で殲滅できると主張しているが、疑問が残る。浪寄准教授の意見を確認しておいてくれ！ あいつらはどうして魚雷の命中後に復活してしまうのか？ 魚雷投下以外の方法があるか検討してほしい』とのことです！」",
     secondaryBriefingRubyHtml:
@@ -1157,13 +1158,14 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     isMidDayAddition: true,
     timingNote: "Day 5 途中① 配布（舟越［GM］が地図を広げて提案）",
     title: "東京本部・小笠原現地 緊急調査ミッション\n（吉備津の捜索 ＆ 海野教授の研究の回収）",
-    nagatsuBriefingTitle: "📡 舟越（気象庁リエゾン）からの広域捜索オペレーション提案",
+    nagatsuBriefingTitle: "📡 オペレーターからの広域捜索オペレーション提案",
     nagatsuBriefingText:
       "「――通常兵器である魚雷では巨大群体の再結合を止められない以上、小笠原に伝わるクジラの『盟約の祝詞』と『海野教授のクジラ言語研究』の解析が事態を打開する鍵になります！\n　朝潮危機管理官、海野教授の研究は小笠原父島の海洋科学研究所に残っていると考えられます。しかし、既に教授が亡くなっていることから研究がそのまま残っているとは思えません。一方で、小笠原神社の元神主の子どもである吉備津を探し出す必要があります。この人物については吉備津という名前以外に、東京都江東区の本人住所が判明しています。\n　ここはチームを二つに分けて調査するのはいかがでしょうか？\n　東京本部チームは吉備津の捜索を行い、小笠原現地チームは海野教授の研究を調査、回収するのです」",
     nagatsuBriefingRubyHtml:
       "「――通常兵器である魚雷では巨大<ruby>群体<rt>ぐんたい</rt></ruby>の再結合を止められない以上、<ruby>小笠原<rt>おがさわら</rt></ruby>に伝わるクジラの『盟約の<ruby>祝詞<rt>のりと</rt></ruby>』と『<ruby>海野<rt>うみの</rt></ruby>教授のクジラ言語研究』の解析が事態を<ruby>打開<rt>だかい</rt></ruby>する鍵になります！<br>　<ruby>朝潮<rt>あさしお</rt></ruby>危機管理官、海野教授の研究は小笠原<ruby>父島<rt>ちちじま</rt></ruby>の海洋科学研究所に残っていると考えられます。しかし、既に教授が亡くなっていることから研究がそのまま残っているとは思えません。一方で、小笠原神社の元神主の子どもである<ruby>吉備津<rt>きびつ</rt></ruby>を探し出す必要があります。この人物については吉備津という名前以外に、東京都<ruby>江東区<rt>こうとうく</rt></ruby>の本人住所が判明しています。<br>　ここはチームを二つに分けて調査するのはいかがでしょうか？<br>　東京本部チームは<ruby>吉備津<rt>きびつ</rt></ruby>の捜索を行い、<ruby>小笠原<rt>おがさわら</rt></ruby>現地チームは<ruby>海野<rt>うみの</rt></ruby>教授の研究を調査、回収するのです」",
-    asashioMissions: [
+    missionLeadText:
       "小笠原組と東京組に分かれて、それぞれのミッションを達成すること。",
+    asashioMissions: [
       "【東京本部ミッション】吉備津（きびつ）の足取り追跡",
       "【小笠原現地ミッション】海野教授の研究を回収",
     ],
@@ -1178,7 +1180,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     timingNote: "Day 6 開始時配布（舟越［GM］が地図を示して報告）",
     title: "巨大生物の完全回復・北上再開と打開策の確立",
     targetMinutes: 20,
-    nagatsuBriefingTitle: "📡 舟越（気象庁リエゾン）からの緊急通信ブリーフィング（状況報告）",
+    nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       "「予想通りというべきか、本日の【朝8時】の時点で巨大生物がほとんど同じ大きさまで回復。駿河トラフ境界に向けて北上を再開しています。それにあわせて【富士山地下の火山性微動が再開】しました。駿河湾までは【24時間ほどで到達する見込み】で、防衛省からは速やかに対策をまとめるようにと指示がでています。」",
     nagatsuBriefingRubyHtml:
@@ -1219,7 +1221,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     timingNote: "Day 7 開始時配布（舟越［GM］が地図を示して報告）",
     title: "最終決戦の観測と合同対策本部の幕引き",
     targetMinutes: 15,
-    nagatsuBriefingTitle: "📡 舟越（気象庁リエゾン）からの緊急通信ブリーフィング（状況報告）",
+    nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       "「夜明けを迎えました。現状、【富士山地下の火山性微動は継続】しており、巨大生物は水深600〜1,000mを維持して【駿河湾付近まで接近】しています！ 周辺海域に展開する海上自衛隊の潜水艦部隊および水中聴音網（パッシブソナー網）より、順次リアルタイムの探知状況と気象庁の火山観測データが入電いたします！」",
     nagatsuBriefingRubyHtml:
