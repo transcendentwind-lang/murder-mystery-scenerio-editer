@@ -6,3 +6,5 @@ README.md
 docs
 npm-debug.log*
 .DS_Store
+.local-projects
+public/local-projects.json
