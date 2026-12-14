@@ -269,7 +269,7 @@ export const TextExportView: React.FC<TextExportViewProps> = ({
                     プレイ人数: <strong>{project.playerCount}名</strong> ({project.hasGm ? "GMあり" : "GMなし"})
                   </span>
                   <span>
-                    想定時間: <strong>約{project.durationHours}時間</strong>
+                    想定時間: <strong>{project.durationHours > 0 ? `約${project.durationHours}時間` : "未定"}</strong>
                   </span>
                   <span>
                     {hasBuiltinScenarioFeatures(project) ? "ジャンル: 現代クトゥルフ × 災害対策本部 協力型LARP/マダミス" : "シナリオ企画書"}

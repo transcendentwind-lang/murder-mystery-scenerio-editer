@@ -322,8 +322,8 @@ export const ProjectManagerModal: React.FC<ProjectManagerModalProps> = ({
                             <span className="flex items-center gap-1 whitespace-nowrap">
                               <Clock className="h-3.5 w-3.5 text-cyan-400" />
                               {p.id === "project-deep-sea"
-                                ? `全${p.timeline?.length || 7}日間（約${p.durationHours}h）`
-                                : `全${p.timeline?.length || 4}フェーズ（約${p.durationHours}h）`}
+                                ? `全${p.timeline?.length || 7}日間（${p.durationHours > 0 ? `約${p.durationHours}h` : "時間未定"}）`
+                                : `全${p.timeline?.length || 4}フェーズ（${p.durationHours > 0 ? `約${p.durationHours}h` : "時間未定"}）`}
                             </span>
                             <span className="whitespace-nowrap">
                               {p.id === "project-deep-sea"

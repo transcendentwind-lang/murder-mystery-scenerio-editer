@@ -165,7 +165,7 @@ export const SynopsisModal: React.FC<SynopsisModalProps> = ({
                 </h3>
                 <div className="mt-2 flex items-center gap-4 text-xs text-indigo-200">
                   <span>プレイ人数: <strong>{project.playerCount}名</strong> (GM必須)</span>
-                  <span>想定時間: <strong>約{project.durationHours}時間</strong></span>
+                  <span>想定時間: <strong>{project.durationHours > 0 ? `約${project.durationHours}時間` : "未定"}</strong></span>
                   <span>ジャンル: 現代クトゥルフ × 災害対策本部 協力型LARP/マダミス</span>
                 </div>
               </div>

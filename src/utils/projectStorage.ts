@@ -386,9 +386,19 @@ export async function syncLocalPresetProjects(): Promise<MMProject[]> {
         updated.push(normalizedPreset);
         hasChanges = true;
       } else {
-        // 既存データに配列フィールドの欠損がある場合は安全に補完
         const existing = updated[existingIdx];
-        if (
+        const presetUpdatedMs = normalizedPreset.updatedAt ? Date.parse(normalizedPreset.updatedAt) : NaN;
+        const existingUpdatedMs = existing.updatedAt ? Date.parse(existing.updatedAt) : NaN;
+        const isPresetNewer =
+          Number.isFinite(presetUpdatedMs) &&
+          (!Number.isFinite(existingUpdatedMs) || presetUpdatedMs > existingUpdatedMs);
+
+        if (isPresetNewer) {
+          // ローカルプリセット側が新しい場合は最新内容へ更新する（ブラウザ側で後から編集されたものは上書きしない）
+          updated[existingIdx] = normalizedPreset;
+          hasChanges = true;
+        } else if (
+          // 既存データに配列フィールドの欠損がある場合は安全に補完
           !Array.isArray(existing.characters) ||
           !Array.isArray(existing.evidences) ||
           !Array.isArray(existing.timeline)

@@ -65,3 +65,35 @@ test("保存済みの不正データがあっても起動でき、別作品の�
   expect(JSON.parse(await readFile(await (await download).path(), "utf8"))).toEqual([invalid]);
   expect(errors).toEqual([]);
 });
+
+test("ローカルプリセットのupdatedAtが新しい場合は同期され、ブラウザ編集後の新しい内容は上書きされない", async ({ page }) => {
+  const older = {
+    ...createEmptyProject({ title: "旧ローカル作品" }),
+    id: "local-sync-test",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+  };
+  const newer = {
+    ...older,
+    title: "新ローカル作品",
+    updatedAt: "2026-01-02T00:00:00.000Z",
+  };
+
+  await page.route("**/local-projects.json", (route) => route.fulfill({ json: [newer] }));
+  await page.addInitScript(({ key, older }) => {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, JSON.stringify([older]));
+    localStorage.setItem("mm_workbench_active_project_id_v1", older.id);
+  }, { key: storageKey, older });
+
+  await Promise.all([page.waitForResponse("**/local-projects.json"), page.goto("/")]);
+  await expect(page.getByRole("heading", { name: newer.title, exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: older.title, exact: true })).toHaveCount(0);
+
+  await page.getByRole("heading", { name: newer.title, exact: true })
+    .locator("xpath=ancestor::div[contains(@class, 'group relative rounded-xl')]")
+    .getByRole("button", { name: "このシナリオで作業開始" }).click();
+  await page.locator('input[value^="第1フェーズ"]').first().fill("ブラウザ側で編集済み");
+
+  await Promise.all([page.waitForResponse("**/local-projects.json"), page.reload()]);
+  await expect(page.locator('input[value="ブラウザ側で編集済み"]')).toHaveCount(1);
+});
