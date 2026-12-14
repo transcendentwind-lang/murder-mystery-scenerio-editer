@@ -5,6 +5,7 @@ import { isProjectJson } from "./projectJson";
 
 const STORAGE_KEY_PROJECTS = "mm_workbench_projects_v1";
 const STORAGE_KEY_ACTIVE_ID = "mm_workbench_active_project_id_v1";
+const STORAGE_KEY_SYNCED_PRESETS = "mm_workbench_local_preset_synced_v1";
 
 export function getUnreadableStoredProjects(): unknown[] {
   if (typeof window === "undefined") return [];
@@ -377,13 +378,33 @@ export async function syncLocalPresetProjects(): Promise<MMProject[]> {
 
     let updated = [...currentProjects];
     let hasChanges = false;
+    let syncedMap: Record<string, string> = {};
+    let syncedMapChanged = false;
+    try {
+      const rawSynced = localStorage.getItem(STORAGE_KEY_SYNCED_PRESETS);
+      if (rawSynced) {
+        const parsedSynced = JSON.parse(rawSynced);
+        if (parsedSynced && typeof parsedSynced === "object" && !Array.isArray(parsedSynced)) {
+          syncedMap = parsedSynced as Record<string, string>;
+        }
+      }
+    } catch {
+      syncedMap = {};
+    }
+
+    const nowMs = Date.now();
 
     for (const preset of localPresets) {
-      if (!isProjectJson(preset) || !preset.id) continue;
+      if (!isProjectJson(preset) || typeof preset.id !== "string" || !preset.id) continue;
+      const presetId = preset.id;
       const normalizedPreset = normalizeProject(preset);
-      const existingIdx = updated.findIndex((p) => p && p.id === preset.id);
+      const existingIdx = updated.findIndex((p) => p && p.id === presetId);
       if (existingIdx < 0) {
         updated.push(normalizedPreset);
+        if (normalizedPreset.updatedAt) {
+          syncedMap[presetId] = normalizedPreset.updatedAt;
+          syncedMapChanged = true;
+        }
         hasChanges = true;
       } else {
         const existing = updated[existingIdx];
@@ -392,37 +413,69 @@ export async function syncLocalPresetProjects(): Promise<MMProject[]> {
         const isPresetNewer =
           Number.isFinite(presetUpdatedMs) &&
           (!Number.isFinite(existingUpdatedMs) || presetUpdatedMs > existingUpdatedMs);
+        const isExistingFuture =
+          Number.isFinite(existingUpdatedMs) &&
+          existingUpdatedMs > nowMs + 60_000 &&
+          (!Number.isFinite(presetUpdatedMs) || presetUpdatedMs <= nowMs + 60_000);
+        const lastSyncedAt = syncedMap[presetId];
+        const isUneditedPresetChanged = Boolean(
+          lastSyncedAt &&
+          existing.updatedAt === lastSyncedAt &&
+          normalizedPreset.updatedAt &&
+          normalizedPreset.updatedAt !== lastSyncedAt
+        );
 
-        if (isPresetNewer) {
-          // ローカルプリセット側が新しい場合は最新内容へ更新する（ブラウザ側で後から編集されたものは上書きしない）
+        if (isPresetNewer || isExistingFuture || isUneditedPresetChanged) {
+          // ローカルプリセット側が新しい場合、未来時刻で残っていた場合、または未編集プリセットが更新された場合は最新内容へ同期する
           updated[existingIdx] = normalizedPreset;
+          if (normalizedPreset.updatedAt) {
+            syncedMap[presetId] = normalizedPreset.updatedAt;
+            syncedMapChanged = true;
+          }
           hasChanges = true;
-        } else if (
-          // 既存データに配列フィールドの欠損がある場合は安全に補完
-          !Array.isArray(existing.characters) ||
-          !Array.isArray(existing.evidences) ||
-          !Array.isArray(existing.timeline)
-        ) {
-          updated[existingIdx] = normalizeProject({
-            ...normalizedPreset,
-            ...existing,
-            characters: Array.isArray(existing.characters)
-              ? existing.characters
-              : normalizedPreset.characters,
-            evidences: Array.isArray(existing.evidences)
-              ? existing.evidences
-              : normalizedPreset.evidences,
-            timeline: Array.isArray(existing.timeline)
-              ? existing.timeline
-              : normalizedPreset.timeline,
-          });
-          hasChanges = true;
+        } else {
+          if (
+            normalizedPreset.updatedAt &&
+            existing.updatedAt === normalizedPreset.updatedAt &&
+            !lastSyncedAt
+          ) {
+            syncedMap[presetId] = normalizedPreset.updatedAt;
+            syncedMapChanged = true;
+          }
+          if (
+            // 既存データに配列フィールドの欠損がある場合は安全に補完
+            !Array.isArray(existing.characters) ||
+            !Array.isArray(existing.evidences) ||
+            !Array.isArray(existing.timeline)
+          ) {
+            updated[existingIdx] = normalizeProject({
+              ...normalizedPreset,
+              ...existing,
+              characters: Array.isArray(existing.characters)
+                ? existing.characters
+                : normalizedPreset.characters,
+              evidences: Array.isArray(existing.evidences)
+                ? existing.evidences
+                : normalizedPreset.evidences,
+              timeline: Array.isArray(existing.timeline)
+                ? existing.timeline
+                : normalizedPreset.timeline,
+            });
+            hasChanges = true;
+          }
         }
       }
     }
 
     if (hasChanges) {
       writeStoredProjects(updated);
+    }
+    if (syncedMapChanged) {
+      try {
+        localStorage.setItem(STORAGE_KEY_SYNCED_PRESETS, JSON.stringify(syncedMap));
+      } catch {
+        // 同期履歴の保存失敗は致命的ではないため無視
+      }
     }
     return updated;
   } catch {

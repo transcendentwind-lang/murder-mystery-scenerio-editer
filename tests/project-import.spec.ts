@@ -97,3 +97,27 @@ test("ローカルプリセットのupdatedAtが新しい場合は同期され�
   await Promise.all([page.waitForResponse("**/local-projects.json"), page.reload()]);
   await expect(page.locator('input[value="ブラウザ側で編集済み"]')).toHaveCount(1);
 });
+
+test("ブラウザ側に未来時刻の古いプリセットが残っている場合も正しい現在版へ自動同期される", async ({ page }) => {
+  const futureStale = {
+    ...createEmptyProject({ title: "未来時刻の旧作品" }),
+    id: "local-future-sync-test",
+    updatedAt: "2099-01-01T00:00:00.000Z",
+  };
+  const currentValid = {
+    ...futureStale,
+    title: "正しい時刻の新作品",
+    updatedAt: "2026-01-02T00:00:00.000Z",
+  };
+
+  await page.route("**/local-projects.json", (route) => route.fulfill({ json: [currentValid] }));
+  await page.addInitScript(({ key, futureStale }) => {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, JSON.stringify([futureStale]));
+    localStorage.setItem("mm_workbench_active_project_id_v1", futureStale.id);
+  }, { key: storageKey, futureStale });
+
+  await Promise.all([page.waitForResponse("**/local-projects.json"), page.goto("/")]);
+  await expect(page.getByRole("heading", { name: currentValid.title, exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: futureStale.title, exact: true })).toHaveCount(0);
+});
