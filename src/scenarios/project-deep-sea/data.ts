@@ -986,7 +986,6 @@ export interface DailyCommanderBriefing {
   linkedNagatsuCardCode?: string;
   timingNote?: string;
   title: string;
-  targetMinutes?: number;
   nagatsuBriefingTitle: string;
   nagatsuBriefingText: string;
   nagatsuBriefingRubyHtml?: string;
@@ -1006,7 +1005,6 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     sheetCode: "COMMAND-BRIEFING-DAY01",
     timingNote: "Day 1 開始時配布",
     title: "民間チャーター船の全電源喪失・漂流救難作戦",
-    targetMinutes: 15,
     nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       "「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン（総トン数約40t）』が突如全電源を喪失、AIS（自動船舶識別装置）も停波し、救難信号を発信した直後に通信が途絶いたしました。出港記録によると、同船は小笠原でスキューバダイビングの案内を行っており、船長1名と乗客のダイバー2名、計3名が乗船している模様です。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」",
@@ -1027,7 +1025,6 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     sheetCode: "COMMAND-BRIEFING-DAY02",
     timingNote: "Day 2 開始時配布（舟越［GM］が地図を示して報告）",
     title: "西之島沖の突発海底噴火と巨大潜航影の優先調査",
-    targetMinutes: 10,
     nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       "「本日より気象庁と海上保安庁をつなぐ第2オペレーターとして合流します、気象庁の舟越（ふなこし）です。気象庁および上層部より緊急アラートが発出されました。西之島沖にて海底火山の突発噴火が発生。周辺船舶の避難誘導および火山活動の厳重監視を行う必要があるため、当チームを『海洋災害合同対策本部』へ格上げし、当面の間【即応体制を維持】せよとの通達です。西之島周辺海域を中心として『火山性の地殻振動』が観測されており、同時に海中を移動する巨大な生物の目撃情報が相次いで寄せられています。すべての調査に一度に手を回す余裕はありませんので、優先度を決めて調査をお願いします。」",
@@ -1047,7 +1044,6 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     sheetCode: "COMMAND-BRIEFING-DAY03",
     timingNote: "Day 3 開始時配布（舟越［GM］が地図を示して報告）",
     title: "鳥島沖の海底噴火と洋上ソノブイ索敵作戦",
-    targetMinutes: 30,
     nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       `「気象庁より緊急アラートです。昨日の西之島での噴火に続き、本日はさらに北方に位置する【鳥島沖】にて海底火山の噴火が発生しました。周辺海域では昨日と同様の『火山性の地殻振動』とともに、再び巨大生物の目撃情報が寄せられており、上層部より『巨大生物の現在位置を特定し、可能であれば写真でその姿を捉えてほしい』との緊急要請が出ています。
@@ -1111,7 +1107,6 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     sheetCode: "COMMAND-BRIEFING-DAY04",
     timingNote: "Day 4 開始時配布（舟越［GM］が地図を示して報告）",
     title: "明神礁の海底噴火・即応総力体制への移行と進路予測",
-    targetMinutes: 25,
     nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       "「未明、鳥島沖の北方に位置する【明神礁】周辺にて新たな海底噴火が発生。さらに八丈島および青ヶ島の地震計が火山性微動を断続的に探知しています。防衛省の水中聴音網（パッシブソナー網）による巨大生物の位置と火山性微動の発生源は完全に一致しており、巨大生物は【日速約150km】で正確に北上を続けています。政府および防衛省より『この巨大生物は一体どこへ向かい、何を引き起こす見立てなのか、合同対策本部の専門的予測を至急提出してほしい』との緊急照会が入っています。なお事態の緊迫化を受け、本日より当合同対策本部は調査枠制限を撤廃する【即応総力体制】へ移行します！」",
@@ -1131,8 +1126,7 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     sheetCode: "COMMAND-BRIEFING-DAY05",
     linkedNagatsuCardCode: "NG-05",
     timingNote: "Day 5 開始時配布（前半：舟越［GM］ ／ 後半：長津メモ NG-05 連動）",
-    title: "御蔵島沖の海底噴火・海上自衛隊の魚雷攻撃失敗（深海での復活）と防衛省からの緊急照会",
-    targetMinutes: 20,
+    title: "御蔵島沖の海底噴火・海上自衛隊の魚雷攻撃失敗（深海での復活）\nと防衛省からの緊急照会",
     nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       "「伊豆諸島を北上する連続海底噴火を受け、気象庁は【富士山地下深部において微弱な火山性微動が観測された】と発表しました。駿河湾奥までの残距離は【約240km】、現在の巡航速度は【時速5km】であり、危機到達まで【残り48時間】と思われます。」",
@@ -1179,7 +1173,6 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     sheetCode: "COMMAND-BRIEFING-DAY06",
     timingNote: "Day 6 開始時配布（舟越［GM］が地図を示して報告）",
     title: "巨大生物の完全回復・北上再開と打開策の確立",
-    targetMinutes: 20,
     nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       "「予想通りというべきか、本日の【朝8時】の時点で巨大生物がほとんど同じ大きさまで回復。駿河トラフ境界に向けて北上を再開しています。それにあわせて【富士山地下の火山性微動が再開】しました。駿河湾までは【24時間ほどで到達する見込み】で、防衛省からは速やかに対策をまとめるようにと指示がでています。」",
@@ -1220,7 +1213,6 @@ export const DAILY_COMMANDER_BRIEFINGS: DailyCommanderBriefing[] = [
     sheetCode: "COMMAND-BRIEFING-DAY07",
     timingNote: "Day 7 開始時配布（舟越［GM］が地図を示して報告）",
     title: "最終決戦の観測と合同対策本部の幕引き",
-    targetMinutes: 15,
     nagatsuBriefingTitle: "📡 オペレーターからの緊急通信ブリーフィング（状況報告）",
     nagatsuBriefingText:
       "「夜明けを迎えました。現状、【富士山地下の火山性微動は継続】しており、巨大生物は水深600〜1,000mを維持して【駿河湾付近まで接近】しています！ 周辺海域に展開する海上自衛隊の潜水艦部隊および水中聴音網（パッシブソナー網）より、順次リアルタイムの探知状況と気象庁の火山観測データが入電いたします！」",

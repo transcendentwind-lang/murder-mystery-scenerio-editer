@@ -7413,13 +7413,6 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                                 {b.title}
                               </h3>
                             </div>
-                            {b.targetMinutes && (
-                              <div className="mt-0.5 flex items-center gap-2 shrink-0">
-                                <span className="text-xs font-bold text-slate-600 font-mono whitespace-nowrap">
-                                  目標進行時間: {b.targetMinutes}分
-                                </span>
-                              </div>
-                            )}
                           </div>
 
                           {/* 上段：舟越または長津からの緊急通信ブリーフィング / 途中アナウンス */}

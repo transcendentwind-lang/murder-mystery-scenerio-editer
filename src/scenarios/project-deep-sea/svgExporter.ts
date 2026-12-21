@@ -1170,14 +1170,6 @@ function buildDailyBriefingSvg(b: DailyCommanderBriefing, projectTitle: string):
     `    <text x="${(mx + badgeW / 2).toFixed(2)}" y="${(curY + 13.5).toFixed(2)}" text-anchor="middle" font-family="${FONT_SANS}" font-size="10" font-weight="900" fill="#ffffff">${escXml(b.badgeLabel)}</text>`
   );
 
-  // 目標時間（右上）
-  if (b.targetMinutes) {
-    const tLabel = `目標進行時間: ${b.targetMinutes}分`;
-    texts.push(
-      `    <text x="${(w - mx).toFixed(2)}" y="${(curY + 13.5).toFixed(2)}" text-anchor="end" font-family="${FONT_SANS}" font-size="9" font-weight="700" fill="#475569">${escXml(tLabel)}</text>`
-    );
-  }
-
   // 指令書タイトル（1行に収まらない長文タイトルは意味の切れ目で明示改行し、途中改行を防ぐ）
   let displayTitle = b.title;
   if (!displayTitle.includes("\n") && measureTextPt(displayTitle, 13.5, 0, true) > cw - 13.5 * 0.5) {
