@@ -9,8 +9,8 @@
       "format": "md",
       "participantApp": false,
       "legacyUrl": null,
-      "bytes": 2330,
-      "sha256": "4bfdff985f75b659ee53f57aee0d9f5d564798c84a11996bac4c9f8fc1f39a53"
+      "bytes": 2546,
+      "sha256": "a881a08567d62e171df50f54fdb508b83937ebc8a22208c0672bc94089fd70bf"
     },
     {
       "id": "material-02",
@@ -451,6 +451,17 @@
       "legacyUrl": null,
       "bytes": 8452567,
       "sha256": "4980dbfa22847aec77757b51310869a785d23708598106860a2c0072c0cecef9"
+    },
+    {
+      "id": "material-58",
+      "path": "releases/videos/day7_whale_message_waveform.mp4",
+      "title": "【Day 7】海上自衛隊 受信クジラ音声 波形映像（文字なし・5回繰り返し）",
+      "kind": "release",
+      "format": "mp4",
+      "participantApp": false,
+      "legacyUrl": null,
+      "bytes": 6947493,
+      "sha256": "c32e42cbc8815bc29d0870bcb0df8d2d9bc8691d0e3f789671376c6e2f23cb6e"
     },
     {
       "id": "material-54",

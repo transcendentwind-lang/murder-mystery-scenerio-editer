@@ -343,6 +343,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
   const [isSnsTeaserVideoOpen, setIsSnsTeaserVideoOpen] = useState(false);
   const [snsTeaserVariant, setSnsTeaserVariant] = useState<"larp" | "talk_attraction">("larp");
   const [isDay7SonarVideoOpen, setIsDay7SonarVideoOpen] = useState(false);
+  const [isDay7WhaleVoiceVideoOpen, setIsDay7WhaleVoiceVideoOpen] = useState(false);
   // Day 1 漂流予測の失敗回数（0: 1発成功［証言2個］, 1: 1回失敗➔2回目成功［証言1個・1個Day2以降へ］, 2: 2回失敗➔自動成功［証言0個・2個ともDay2以降へ］）
   const [day1FailureCount, setDay1FailureCount] = useProjectProgress<0 | 1 | 2>(project.id, "gm.day1FailureCount", 0);
   const [day1SingleTestimonyId, setDay1SingleTestimonyId] = useProjectProgress<"ev-captain-testimony" | "ev-diver-box-photo">(project.id, "gm.day1SingleTestimonyId", "ev-captain-testimony");
@@ -360,6 +361,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
         setIsDay3BriefingVideoOpen(false);
         setIsSnsTeaserVideoOpen(false);
         setIsDay7SonarVideoOpen(false);
+        setIsDay7WhaleVoiceVideoOpen(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -829,6 +831,15 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
           >
             <Radar className="h-3.5 w-3.5" />
             Day 7 駿河湾ソナー動画
+          </button>
+
+          <button
+            onClick={() => setIsDay7WhaleVoiceVideoOpen(true)}
+            className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-500 transition shadow"
+            title="Day 7で海上自衛隊が受信したクジラ音声（文字なし・波形のみ・5回繰り返し）を再生します"
+          >
+            <Play className="h-3.5 w-3.5" />
+            Day 7 クジラ受信波形動画
           </button>
 
           <button
@@ -3039,9 +3050,19 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                       </div>
 
                       <div className="rounded bg-amber-950/50 border border-amber-700/70 p-2.5 space-y-1.5 text-amber-100">
-                        <strong className="text-amber-300 block font-bold text-xs">
-                          📞 【追加の電話（議論が始まってすぐ）：気象庁からの緊急連絡（太刀魚指名）／第2オペレーター 舟越（GM）】
-                        </strong>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <strong className="text-amber-300 block font-bold text-xs">
+                            📞 【追加の電話（議論が始まってすぐ）：気象庁からの緊急連絡（太刀魚指名）／第2オペレーター 舟越（GM）】
+                          </strong>
+                          <button
+                            type="button"
+                            onClick={() => setIsDay7WhaleVoiceVideoOpen(true)}
+                            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md bg-blue-600 hover:bg-blue-500 px-2.5 py-1 text-[11px] font-bold text-white font-sans shadow transition"
+                          >
+                            <Play className="h-3.5 w-3.5" />
+                            クジラ受信音声・波形動画を再生（5回繰り返し）
+                          </button>
+                        </div>
                         <p className="italic leading-relaxed">
                           （🎙️ 第2オペレーター 舟越［気象庁リエゾン］）:「太刀魚さん、海上自衛隊からの連絡です。実は今、現場海域に展開している海上自衛隊の潜水艦部隊から、『ソナー上ではもはや撃つべき対象が確認できず、これ以上魚雷を撃つ必要性が本当にあるのか？』という確認と疑問の声が複数上がっているそうなんです。とはいえ命令ですから、彼らも逆らいにくいと思います。<br />
                           　現場のクジラたちが先ほどから【同じクリック音】を何度も繰り返し発信しているそうです。音源を送りますので、太刀魚さんと合同対策本部の皆さんなら、このクジラの発信している音の意味が何なのか調べられませんか」
@@ -3931,6 +3952,63 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                 preload="auto"
                 aria-label="【Day 7】駿河湾口 統合ソナー監視映像（クジラ群集結・深海潜航）"
                 src={scenarioAssetUrl("releases/videos/day7_suruga_sonar_convergence.mp4")}
+                className="w-full rounded-xl border border-slate-800 bg-slate-900 shadow-lg"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Day 7 海上自衛隊受信音声：クジラからの未知の言語 波形動画モーダル（文字なし・5回繰り返し） */}
+      {isDay7WhaleVoiceVideoOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+          onClick={() => setIsDay7WhaleVoiceVideoOpen(false)}
+        >
+          <div
+            className="relative max-w-5xl w-full rounded-2xl border border-slate-700 bg-slate-950 p-6 shadow-2xl overflow-hidden flex flex-col max-h-[94vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+              <div className="flex items-center gap-3">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-950 border border-blue-700 text-blue-300">
+                  <Radar className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm text-white">
+                    【Day 7】海上自衛隊 受信クジラ音声 波形映像（文字なし・5回繰り返し）
+                  </h3>
+                  <p className="text-[11px] text-slate-300">
+                    海上自衛隊の潜水艦が現場海域で受信したクジラの繰り返しクリック音（4語連続・5回反復）を、文字情報なしのシンプルな波形モニターで再生する映像です。
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={scenarioAssetUrl("releases/videos/day7_whale_message_waveform.mp4")}
+                  download="day7_whale_message_waveform.mp4"
+                  className="flex items-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 px-3 py-1.5 text-xs font-bold text-white shadow transition"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  MP4保存
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsDay7WhaleVoiceVideoOpen(false)}
+                  className="flex items-center gap-1 rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition border border-slate-700"
+                >
+                  <X className="h-4 w-4" /> 閉じる
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-4 flex-1 overflow-y-auto">
+              <video
+                controls
+                autoPlay
+                preload="auto"
+                aria-label="【Day 7】海上自衛隊 受信クジラ音声 波形映像"
+                src={scenarioAssetUrl("releases/videos/day7_whale_message_waveform.mp4")}
                 className="w-full rounded-xl border border-slate-800 bg-slate-900 shadow-lg"
               />
             </div>
