@@ -40,6 +40,9 @@ import {
   Printer,
   Sparkles,
   PhoneCall,
+  ChevronLeft,
+  ChevronRight,
+  Monitor,
 } from "lucide-react";
 import { audioEngine } from "@/utils/audioSynth";
 import { DAILY_COMMANDER_BRIEFINGS, SPECIAL_CHARACTER_CARDS } from "@/utils/initialProjectData";
@@ -340,6 +343,8 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
   const [isFlowchartModalOpen, setIsFlowchartModalOpen] = useState(false);
   const [isGeoIntroVideoOpen, setIsGeoIntroVideoOpen] = useState(false);
   const [isDay3BriefingVideoOpen, setIsDay3BriefingVideoOpen] = useState(false);
+  const [isDay6GuideSlidesOpen, setIsDay6GuideSlidesOpen] = useState(false);
+  const [day6GuideSlideIndex, setDay6GuideSlideIndex] = useState<0 | 1 | 2>(0);
   const [isSnsTeaserVideoOpen, setIsSnsTeaserVideoOpen] = useState(false);
   const [snsTeaserVariant, setSnsTeaserVariant] = useState<"larp" | "talk_attraction">("larp");
   const [isDay7SonarVideoOpen, setIsDay7SonarVideoOpen] = useState(false);
@@ -348,7 +353,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
   const [day1FailureCount, setDay1FailureCount] = useProjectProgress<0 | 1 | 2>(project.id, "gm.day1FailureCount", 0);
   const [day1SingleTestimonyId, setDay1SingleTestimonyId] = useProjectProgress<"ev-captain-testimony" | "ev-diver-box-photo">(project.id, "gm.day1SingleTestimonyId", "ev-captain-testimony");
 
-  // ESCキーでモーダルを閉じる
+  // ESCキーでモーダルを閉じる／Day 6説明スライド表示中は左右キーでページ送り
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -359,14 +364,19 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
         setIsFlowchartModalOpen(false);
         setIsGeoIntroVideoOpen(false);
         setIsDay3BriefingVideoOpen(false);
+        setIsDay6GuideSlidesOpen(false);
         setIsSnsTeaserVideoOpen(false);
         setIsDay7SonarVideoOpen(false);
         setIsDay7WhaleVoiceVideoOpen(false);
+      } else if (isDay6GuideSlidesOpen && e.key === "ArrowRight") {
+        setDay6GuideSlideIndex((prev) => (prev < 2 ? ((prev + 1) as 0 | 1 | 2) : prev));
+      } else if (isDay6GuideSlidesOpen && e.key === "ArrowLeft") {
+        setDay6GuideSlideIndex((prev) => (prev > 0 ? ((prev - 1) as 0 | 1 | 2) : prev));
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [isDay6GuideSlidesOpen]);
 
   const handleToggleFieldAction = (id: string) => {
     setSelectedFieldActions((prev) => {
@@ -822,6 +832,18 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
           >
             <Play className="h-3.5 w-3.5" />
             Day 3 ソノブイ説明動画
+          </button>
+
+          <button
+            onClick={() => {
+              setDay6GuideSlideIndex(0);
+              setIsDay6GuideSlidesOpen(true);
+            }}
+            className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition shadow"
+            title="Day 6でQRコード・パスワード案内直後に会場モニターで投影する、クジラ音響解読アプリ使い方スライド（全3枚）を表示します"
+          >
+            <Monitor className="h-3.5 w-3.5" />
+            Day 6 アプリ説明スライド
           </button>
 
           <button
@@ -2729,7 +2751,17 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                       <span className="font-bold text-indigo-300 text-xs flex items-center gap-1.5">
                         <span>🐋 【フェーズ3：故・海野教授ノート 3段階開示 ＆ 5大コーダ実録テープ】</span>
                       </span>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          onClick={() => {
+                            setDay6GuideSlideIndex(0);
+                            setIsDay6GuideSlidesOpen(true);
+                          }}
+                          className="flex items-center gap-1 rounded bg-emerald-600 hover:bg-emerald-500 px-2 py-1 text-[10px] font-bold text-white transition shadow"
+                          title="QRコード・パスワード案内後に会場モニターで説明する3枚スライドを開きます"
+                        >
+                          <Monitor className="h-3 w-3" /> アプリ説明スライド（3枚）
+                        </button>
                         <button
                           onClick={() => handlePlayAudioCue("coda-tape")}
                           className="flex items-center gap-1 rounded bg-slate-800 hover:bg-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-200 transition"
@@ -3901,6 +3933,132 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
           </div>
         </div>
       )}
+
+      {/* Day 6 クジラ音響解読アプリ 使い方説明スライドモーダル（全3枚・大型画面投影用） */}
+      {isDay6GuideSlidesOpen && (() => {
+        const day6GuideSlides = [
+          {
+            num: 1,
+            label: "1 / 3：音を選んでシミュレーション",
+            path: "releases/images/monitor-png/day6_sonar_guide_slide_1.png",
+            downloadName: "day6_sonar_guide_slide_1.png",
+          },
+          {
+            num: 2,
+            label: "2 / 3：成功・失敗と日本語あてはめ",
+            path: "releases/images/monitor-png/day6_sonar_guide_slide_2.png",
+            downloadName: "day6_sonar_guide_slide_2.png",
+          },
+          {
+            num: 3,
+            label: "3 / 3：狂気の深淵（時間延長）",
+            path: "releases/images/monitor-png/day6_sonar_guide_slide_3.png",
+            downloadName: "day6_sonar_guide_slide_3.png",
+          },
+        ] as const;
+        const activeSlide = day6GuideSlides[day6GuideSlideIndex];
+
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
+            onClick={() => setIsDay6GuideSlidesOpen(false)}
+          >
+            <div
+              className="relative max-w-6xl w-full rounded-2xl border border-slate-700 bg-slate-950 p-5 shadow-2xl overflow-hidden flex flex-col max-h-[95vh]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-950 border border-emerald-700 text-emerald-300">
+                    <Monitor className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-sm text-white">
+                      【Day 6】クジラ音響解読アプリ 使い方スライド（全3枚・会場画面投影用）
+                    </h3>
+                    <p className="text-[11px] text-slate-300">
+                      QRコード・パスワード案内直後に、参加者の理解を確かめながら1枚ずつ進めて説明できます（キーボードの ← / → キーでも切替可能）。
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={scenarioAssetUrl("releases/pdfs/day6-sonar-app-guide-slides.pdf")}
+                    download="day6-sonar-app-guide-slides.pdf"
+                    className="flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-bold text-white shadow transition"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    3枚一括PDF保存
+                  </a>
+                  <a
+                    href={scenarioAssetUrl(activeSlide.path)}
+                    download={activeSlide.downloadName}
+                    className="flex items-center gap-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 text-xs font-bold text-slate-200 transition"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    スライド{activeSlide.num} PNG保存
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setIsDay6GuideSlidesOpen(false)}
+                    className="flex items-center gap-1 rounded-lg bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300 hover:text-white transition border border-slate-700"
+                  >
+                    <X className="h-4 w-4" /> 閉じる
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {day6GuideSlides.map((slide, idx) => (
+                    <button
+                      key={slide.num}
+                      type="button"
+                      onClick={() => setDay6GuideSlideIndex(idx as 0 | 1 | 2)}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-bold transition border ${
+                        day6GuideSlideIndex === idx
+                          ? "bg-emerald-600 text-white border-emerald-400 shadow"
+                          : "bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white"
+                      }`}
+                    >
+                      {slide.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={day6GuideSlideIndex === 0}
+                    onClick={() => setDay6GuideSlideIndex((prev) => (prev > 0 ? ((prev - 1) as 0 | 1 | 2) : prev))}
+                    className="flex items-center gap-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed px-3 py-1.5 text-xs font-bold text-white border border-slate-700 transition"
+                  >
+                    <ChevronLeft className="h-4 w-4" /> 前へ
+                  </button>
+                  <span className="text-xs font-mono font-bold text-emerald-300 px-1">
+                    {activeSlide.num} / 3
+                  </span>
+                  <button
+                    type="button"
+                    disabled={day6GuideSlideIndex === 2}
+                    onClick={() => setDay6GuideSlideIndex((prev) => (prev < 2 ? ((prev + 1) as 0 | 1 | 2) : prev))}
+                    className="flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed px-3 py-1.5 text-xs font-bold text-white transition"
+                  >
+                    次へ <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-3 flex-1 overflow-y-auto flex items-center justify-center">
+                <img
+                  src={scenarioAssetUrl(activeSlide.path)}
+                  alt={`【Day 6】クジラ音響解読アプリ 使い方スライド ${activeSlide.label}`}
+                  className="w-full max-h-[72vh] object-contain rounded-xl border border-slate-800 bg-slate-900 shadow-lg"
+                />
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Day 7 クライマックス演出：駿河湾口 深海ソナー監視動画モーダル */}
       {isDay7SonarVideoOpen && (

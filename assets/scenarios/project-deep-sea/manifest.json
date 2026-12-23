@@ -9,8 +9,8 @@
       "format": "md",
       "participantApp": false,
       "legacyUrl": null,
-      "bytes": 2546,
-      "sha256": "a881a08567d62e171df50f54fdb508b83937ebc8a22208c0672bc94089fd70bf"
+      "bytes": 2894,
+      "sha256": "d532a78aada90c3d2403ca0880365417bf4d42ddcfb156e685555800e5803079"
     },
     {
       "id": "material-02",
@@ -365,6 +365,39 @@
       "sha256": "5778bf2b121b66857f83bb9f266a60d39fc6ca2a12ff6f24691665e3e47a7a90"
     },
     {
+      "id": "material-59",
+      "path": "releases/images/monitor-png/day6_sonar_guide_slide_1.png",
+      "title": "【高画質PNG】【Day 6】クジラ音響解読アプリ 使い方スライド 1/3（音を選んでシミュレーション）",
+      "kind": "release",
+      "format": "png",
+      "participantApp": false,
+      "legacyUrl": null,
+      "bytes": 944808,
+      "sha256": "3d8261563082b3d14576e172b4b0333a5152c0d64515bfa39c299c0c307f00c5"
+    },
+    {
+      "id": "material-60",
+      "path": "releases/images/monitor-png/day6_sonar_guide_slide_2.png",
+      "title": "【高画質PNG】【Day 6】クジラ音響解読アプリ 使い方スライド 2/3（成功・失敗と日本語あてはめ）",
+      "kind": "release",
+      "format": "png",
+      "participantApp": false,
+      "legacyUrl": null,
+      "bytes": 797818,
+      "sha256": "31dd18a15e96068d3da2207745255c4f0505c66968cb55d938509c0b2cf2dc6a"
+    },
+    {
+      "id": "material-61",
+      "path": "releases/images/monitor-png/day6_sonar_guide_slide_3.png",
+      "title": "【高画質PNG】【Day 6】クジラ音響解読アプリ 使い方スライド 3/3（狂気の深淵・時間延長）",
+      "kind": "release",
+      "format": "png",
+      "participantApp": false,
+      "legacyUrl": null,
+      "bytes": 1069963,
+      "sha256": "27e0c7b516315840d82d414a5086abeb8b98a4b404ee0dd7cef3835cc6834f8d"
+    },
+    {
       "id": "material-27",
       "path": "releases/pdfs/daily-commander-briefings.pdf",
       "title": "フェーズ別指令書",
@@ -429,6 +462,17 @@
       "legacyUrl": "/pdfs/volcano-monitoring-maps-portrait.pdf",
       "bytes": 7224758,
       "sha256": "d8b0efe6a034acf7ec35ec601ec7d05cedb8785e7d6d3f023bfdb6704c80fcca"
+    },
+    {
+      "id": "material-62",
+      "path": "releases/pdfs/day6-sonar-app-guide-slides.pdf",
+      "title": "【Day 6】クジラ音響解読アプリ 使い方スライド（全3枚・大型画面投影用PDF）",
+      "kind": "release",
+      "format": "pdf",
+      "participantApp": false,
+      "legacyUrl": null,
+      "bytes": 2392698,
+      "sha256": "6231aead3f51f5ee9fe8fc71718395ad981edbd7a2dceca14dc8c981ff378cd0"
     },
     {
       "id": "material-57",
