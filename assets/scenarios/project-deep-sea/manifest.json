@@ -372,8 +372,8 @@
       "format": "png",
       "participantApp": false,
       "legacyUrl": null,
-      "bytes": 944808,
-      "sha256": "3d8261563082b3d14576e172b4b0333a5152c0d64515bfa39c299c0c307f00c5"
+      "bytes": 931379,
+      "sha256": "528941e863a14a22fab10ef2289604985365b88e9f95893971890dfb8895a363"
     },
     {
       "id": "material-60",
@@ -383,8 +383,8 @@
       "format": "png",
       "participantApp": false,
       "legacyUrl": null,
-      "bytes": 797818,
-      "sha256": "31dd18a15e96068d3da2207745255c4f0505c66968cb55d938509c0b2cf2dc6a"
+      "bytes": 786624,
+      "sha256": "a1cccfa975fe31e3bbcfba44260e3453ad90c4952266ef52b7aa67ce6d94a67e"
     },
     {
       "id": "material-61",
@@ -394,8 +394,8 @@
       "format": "png",
       "participantApp": false,
       "legacyUrl": null,
-      "bytes": 1069963,
-      "sha256": "27e0c7b516315840d82d414a5086abeb8b98a4b404ee0dd7cef3835cc6834f8d"
+      "bytes": 1098337,
+      "sha256": "5e639313697be63e552538558588024e2d47e82ef1dc1a42127a67eba4fb3969"
     },
     {
       "id": "material-27",
@@ -471,8 +471,8 @@
       "format": "pdf",
       "participantApp": false,
       "legacyUrl": null,
-      "bytes": 2392698,
-      "sha256": "6231aead3f51f5ee9fe8fc71718395ad981edbd7a2dceca14dc8c981ff378cd0"
+      "bytes": 2420835,
+      "sha256": "0bf98106798ffff0964097c61c893fbe50b25199ef6a104e867f90294093fc39"
     },
     {
       "id": "material-57",

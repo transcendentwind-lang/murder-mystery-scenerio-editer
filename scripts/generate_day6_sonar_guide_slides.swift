@@ -318,26 +318,30 @@ func renderSlide1(_ ctx: CGContext) {
     let rightX = 764.0
     let rightW = 1092.0
 
-    let stepData: [(String, String, String, String, CGColor)] = [
+    let stepData: [(String, String, [String], CGColor)] = [
         (
             "1",
             "音1・音2の「この音を選択する」をタップ",
-            "一覧から試したい音の「＋ この音を選択する」を順番に押します。",
-            "※ 音だけ確認したいときは、各カード右上の「試聴」をタップします。",
+            [
+                "一覧から試したい音の「＋ この音を選択する」を順番に押します。"
+            ],
             rgba(14, 165, 233, 0.95)
         ),
         (
             "2",
             "再生予約バー（発信パターン）に並ぶ",
-            "選んだ音が上の「発信するクリック音パターン」に自動で追加されます。",
-            "※「1つ戻す」「クリア」で修正可能。下へスクロールしても「TOPへ戻る」ですぐ戻れます。",
+            [
+                "選んだ音が「発信するクリック音パターン」に自動で追加されます。",
+                "「1つ戻す」「クリア」で修正でき、「TOPへ戻る」ですぐ戻れます。"
+            ],
             rgba(99, 102, 241, 0.95)
         ),
         (
             "3",
             "「シミュレーション開始」ボタンを押す",
-            "音が再生予約されると「シミュレーション開始」ボタンが押せるようになります。",
-            "※ 押すと選んだ音が連続再生され、クジラの反応が画面上部に表示されます。",
+            [
+                "音が再生予約されると「シミュレーション開始」ボタンが押せるようになります。"
+            ],
             rgba(16, 185, 129, 0.95)
         )
     ]
@@ -349,28 +353,29 @@ func renderSlide1(_ ctx: CGContext) {
             rect: CGRect(x: rightX, y: cy, width: rightW, height: 264),
             radius: 20,
             fill: rgba(9, 24, 46, 0.95),
-            stroke: st.4.copy(alpha: 0.72),
+            stroke: st.3.copy(alpha: 0.72),
             lineWidth: 2.4,
             shadowColor: rgba(0, 0, 0, 0.4),
             shadowBlur: 18
         )
 
         // Left colored accent bar inside card
-        fillRoundedRect(ctx, rect: CGRect(x: rightX + 20, y: cy + 28, width: 8, height: 208), radius: 4, fill: st.4)
+        fillRoundedRect(ctx, rect: CGRect(x: rightX + 20, y: cy + 28, width: 8, height: 208), radius: 4, fill: st.3)
 
         // Step badge
-        fillRoundedRect(ctx, rect: CGRect(x: rightX + 48, y: cy + 32, width: 132, height: 48), radius: 10, fill: st.4.copy(alpha: 0.24) ?? st.4, stroke: st.4, lineWidth: 2.0)
-        drawText(ctx, "STEP \(st.0)", x: rightX + 114, y: cy + 56, font: makeMonoFont(size: 24, bold: true), color: rgba(255, 255, 255, 1.0), align: .center)
+        fillRoundedRect(ctx, rect: CGRect(x: rightX + 48, y: cy + 36, width: 132, height: 48), radius: 10, fill: st.3.copy(alpha: 0.24) ?? st.3, stroke: st.3, lineWidth: 2.0)
+        drawText(ctx, "STEP \(st.0)", x: rightX + 114, y: cy + 60, font: makeMonoFont(size: 24, bold: true), color: rgba(255, 255, 255, 1.0), align: .center)
 
         // Title
-        drawText(ctx, st.1, x: rightX + 202, y: cy + 56, font: makeHeavyFont(size: 34), color: rgba(255, 255, 255, 1.0))
+        drawText(ctx, st.1, x: rightX + 202, y: cy + 60, font: makeHeavyFont(size: 34), color: rgba(255, 255, 255, 1.0))
 
-        // Main description
-        drawText(ctx, st.2, x: rightX + 52, y: cy + 132, font: makeFont(size: 27, bold: true), color: rgba(224, 242, 254, 1.0))
-
-        // Sub-note pill
-        fillRoundedRect(ctx, rect: CGRect(x: rightX + 52, y: cy + 178, width: rightW - 92, height: 54), radius: 10, fill: rgba(15, 23, 42, 0.85), stroke: rgba(51, 65, 85, 0.8), lineWidth: 1.2)
-        drawText(ctx, st.3, x: rightX + 74, y: cy + 205, font: makeFont(size: 22, bold: false), color: rgba(186, 230, 253, 0.95))
+        // Main description lines (uniform normal body size across all steps)
+        if st.2.count == 1 {
+            drawText(ctx, st.2[0], x: rightX + 52, y: cy + 166, font: makeFont(size: 27, bold: true), color: rgba(224, 242, 254, 1.0))
+        } else {
+            drawText(ctx, st.2[0], x: rightX + 52, y: cy + 144, font: makeFont(size: 27, bold: true), color: rgba(224, 242, 254, 1.0))
+            drawText(ctx, st.2[1], x: rightX + 52, y: cy + 198, font: makeFont(size: 27, bold: true), color: rgba(224, 242, 254, 1.0))
+        }
     }
 }
 
@@ -438,10 +443,10 @@ func renderSlide2(_ ctx: CGContext) {
     drawText(ctx, "・意味をなさない組み合わせでは、クジラの行動は変わらない", x: rx + 40, y: ty + 306, font: makeFont(size: 26, bold: true), color: rgba(241, 245, 249, 1.0))
     drawText(ctx, "・語順が逆のときも反応しないため、順番を入れ替えて試そう", x: rx + 40, y: ty + 362, font: makeFont(size: 25, bold: false), color: rgba(203, 213, 225, 0.95))
 
-    // BOTTOM HALF: Wide Feature Card — 日本語をあてはめる (y: 594..1026)
-    let by = 594.0
+    // BOTTOM HALF: Wide Feature Card — 日本語をあてはめる (y: 598..1016)
+    let by = 598.0
     let bw = 1792.0
-    let bh = 434.0
+    let bh = 418.0
     fillRoundedRect(
         ctx,
         rect: CGRect(x: 64, y: by, width: bw, height: bh),
@@ -454,23 +459,23 @@ func renderSlide2(_ ctx: CGContext) {
     )
 
     // Header
-    fillRoundedRect(ctx, rect: CGRect(x: 98, y: by + 26, width: 326, height: 48), radius: 10, fill: rgba(67, 56, 202, 0.85), stroke: rgba(165, 180, 252, 0.9), lineWidth: 1.6)
-    drawText(ctx, "未知の音を整理する機能", x: 261, y: by + 50, font: makeHeavyFont(size: 23), color: rgba(255, 255, 255, 1.0), align: .center)
-    drawText(ctx, "わかった音は「日本語をあてはめる」ボタンから記録できる", x: 452, y: by + 50, font: makeHeavyFont(size: 32), color: rgba(255, 255, 255, 1.0))
+    fillRoundedRect(ctx, rect: CGRect(x: 98, y: by + 30, width: 326, height: 48), radius: 10, fill: rgba(67, 56, 202, 0.85), stroke: rgba(165, 180, 252, 0.9), lineWidth: 1.6)
+    drawText(ctx, "未知の音を整理する機能", x: 261, y: by + 54, font: makeHeavyFont(size: 23), color: rgba(255, 255, 255, 1.0), align: .center)
+    drawText(ctx, "わかった音は「日本語をあてはめる」ボタンから記録できる", x: 452, y: by + 54, font: makeHeavyFont(size: 32), color: rgba(255, 255, 255, 1.0))
 
     // 3-step visual flow inside bottom card
-    let boxY = by + 104.0
-    let boxH = 236.0
+    let boxY = by + 114.0
+    let boxH = 264.0
     let boxW = 524.0
 
     // Box 1: Unknown Card + Button
     let b1x = 98.0
     fillRoundedRect(ctx, rect: CGRect(x: b1x, y: boxY, width: boxW, height: boxH), radius: 16, fill: rgba(15, 23, 42, 0.95), stroke: rgba(99, 102, 241, 0.65), lineWidth: 1.8)
-    drawText(ctx, "1. 未知の音のカードを確認", x: b1x + 26, y: boxY + 36, font: makeFont(size: 23, bold: true), color: rgba(199, 210, 254, 1.0))
-    fillRoundedRect(ctx, rect: CGRect(x: b1x + 26, y: boxY + 66, width: boxW - 52, height: 146), radius: 12, fill: rgba(7, 15, 30, 0.96), stroke: rgba(71, 85, 105, 0.8), lineWidth: 1.4)
-    drawText(ctx, "音 #03　　【未解明：？？？】", x: b1x + 48, y: boxY + 102, font: makeFont(size: 21, bold: true), color: rgba(148, 163, 184, 0.95))
-    fillRoundedRect(ctx, rect: CGRect(x: b1x + 48, y: boxY + 138, width: boxW - 96, height: 54), radius: 10, fill: rgba(79, 70, 229, 0.92), stroke: rgba(199, 210, 254, 0.98), lineWidth: 2.2)
-    drawText(ctx, "日本語をあてはめる", x: b1x + boxW * 0.5, y: boxY + 165, font: makeHeavyFont(size: 23), color: rgba(255, 255, 255, 1.0), align: .center)
+    drawText(ctx, "1. 未知の音のカードを確認", x: b1x + 26, y: boxY + 40, font: makeFont(size: 24, bold: true), color: rgba(199, 210, 254, 1.0))
+    fillRoundedRect(ctx, rect: CGRect(x: b1x + 26, y: boxY + 74, width: boxW - 52, height: 162), radius: 12, fill: rgba(7, 15, 30, 0.96), stroke: rgba(71, 85, 105, 0.8), lineWidth: 1.4)
+    drawText(ctx, "音 #03　　【未解明：？？？】", x: b1x + 48, y: boxY + 114, font: makeFont(size: 22, bold: true), color: rgba(148, 163, 184, 0.95))
+    fillRoundedRect(ctx, rect: CGRect(x: b1x + 48, y: boxY + 154, width: boxW - 96, height: 58), radius: 10, fill: rgba(79, 70, 229, 0.92), stroke: rgba(199, 210, 254, 0.98), lineWidth: 2.2)
+    drawText(ctx, "日本語をあてはめる", x: b1x + boxW * 0.5, y: boxY + 183, font: makeHeavyFont(size: 24), color: rgba(255, 255, 255, 1.0), align: .center)
 
     // Arrow 1 -> 2
     drawText(ctx, "▶", x: b1x + boxW + 38, y: boxY + boxH * 0.5, font: makeHeavyFont(size: 38), color: rgba(129, 140, 248, 0.95), align: .center)
@@ -478,16 +483,16 @@ func renderSlide2(_ ctx: CGContext) {
     // Box 2: Candidate selection list
     let b2x = b1x + boxW + 76.0
     fillRoundedRect(ctx, rect: CGRect(x: b2x, y: boxY, width: boxW, height: boxH), radius: 16, fill: rgba(15, 23, 42, 0.95), stroke: rgba(99, 102, 241, 0.65), lineWidth: 1.8)
-    drawText(ctx, "2. 候補一覧から意味を選ぶ", x: b2x + 26, y: boxY + 36, font: makeFont(size: 23, bold: true), color: rgba(199, 210, 254, 1.0))
+    drawText(ctx, "2. 候補一覧から意味を選ぶ", x: b2x + 26, y: boxY + 40, font: makeFont(size: 24, bold: true), color: rgba(199, 210, 254, 1.0))
     let cands = ["候補A", "候補B", "候補C", "候補D"]
     for (i, c) in cands.enumerated() {
         let col = i % 2
         let row = i / 2
         let cx = b2x + 28.0 + Double(col) * 238.0
-        let cy = boxY + 72.0 + Double(row) * 72.0
+        let cy = boxY + 84.0 + Double(row) * 78.0
         let isPicked = (i == 1)
-        fillRoundedRect(ctx, rect: CGRect(x: cx, y: cy, width: 222, height: 56), radius: 10, fill: isPicked ? rgba(79, 70, 229, 0.85) : rgba(30, 41, 59, 0.9), stroke: isPicked ? rgba(199, 210, 254, 0.95) : rgba(71, 85, 105, 0.8), lineWidth: isPicked ? 2.2 : 1.2)
-        drawText(ctx, isPicked ? "✓ \(c)（選択）" : c, x: cx + 111, y: cy + 28, font: makeFont(size: 20, bold: true), color: rgba(255, 255, 255, isPicked ? 1.0 : 0.78), align: .center)
+        fillRoundedRect(ctx, rect: CGRect(x: cx, y: cy, width: 222, height: 60), radius: 10, fill: isPicked ? rgba(79, 70, 229, 0.85) : rgba(30, 41, 59, 0.9), stroke: isPicked ? rgba(199, 210, 254, 0.95) : rgba(71, 85, 105, 0.8), lineWidth: isPicked ? 2.2 : 1.2)
+        drawText(ctx, isPicked ? "✓ \(c)（選択）" : c, x: cx + 111, y: cy + 30, font: makeFont(size: 21, bold: true), color: rgba(255, 255, 255, isPicked ? 1.0 : 0.78), align: .center)
     }
 
     // Arrow 2 -> 3
@@ -496,16 +501,12 @@ func renderSlide2(_ ctx: CGContext) {
     // Box 3: Recorded card with Japanese label
     let b3x = b2x + boxW + 76.0
     fillRoundedRect(ctx, rect: CGRect(x: b3x, y: boxY, width: boxW, height: boxH), radius: 16, fill: rgba(8, 36, 46, 0.96), stroke: rgba(52, 211, 153, 0.85), lineWidth: 2.2)
-    drawText(ctx, "3. 意味がカードに記録される！", x: b3x + 26, y: boxY + 36, font: makeFont(size: 23, bold: true), color: rgba(167, 243, 208, 1.0))
-    fillRoundedRect(ctx, rect: CGRect(x: b3x + 26, y: boxY + 66, width: boxW - 52, height: 146), radius: 12, fill: rgba(6, 20, 34, 0.96), stroke: rgba(16, 185, 129, 0.75), lineWidth: 1.6)
-    drawText(ctx, "音 #03", x: b3x + 48, y: boxY + 100, font: makeMonoFont(size: 20, bold: true), color: rgba(125, 211, 252, 1.0))
-    fillRoundedRect(ctx, rect: CGRect(x: b3x + 144, y: boxY + 80, width: 250, height: 42), radius: 8, fill: rgba(6, 95, 70, 0.88), stroke: rgba(52, 211, 153, 0.95), lineWidth: 1.6)
-    drawText(ctx, "あてはめた日本語", x: b3x + 269, y: boxY + 101, font: makeHeavyFont(size: 21), color: rgba(236, 253, 245, 1.0), align: .center)
-    drawText(ctx, "選択バーにも日本語が表示され、見直しが楽に！", x: b3x + 48, y: boxY + 152, font: makeFont(size: 19, bold: true), color: rgba(224, 242, 254, 0.95))
-    drawText(ctx, "（※後から「日本語を変更する」で修正可能）", x: b3x + 48, y: boxY + 186, font: makeFont(size: 17, bold: false), color: rgba(167, 243, 208, 0.85))
-
-    // Bottom footer note inside bottom card
-    drawText(ctx, "※ チームで相談しながら、判明した音の意味を自分のスマホにどんどん記録して整理しましょう。", x: 960, y: by + 388, font: makeFont(size: 24, bold: true), color: rgba(199, 210, 254, 0.95), align: .center)
+    drawText(ctx, "3. 意味がカードに記録される！", x: b3x + 26, y: boxY + 40, font: makeFont(size: 24, bold: true), color: rgba(167, 243, 208, 1.0))
+    fillRoundedRect(ctx, rect: CGRect(x: b3x + 26, y: boxY + 74, width: boxW - 52, height: 162), radius: 12, fill: rgba(6, 20, 34, 0.96), stroke: rgba(16, 185, 129, 0.75), lineWidth: 1.6)
+    drawText(ctx, "音 #03", x: b3x + 48, y: boxY + 118, font: makeMonoFont(size: 21, bold: true), color: rgba(125, 211, 252, 1.0))
+    fillRoundedRect(ctx, rect: CGRect(x: b3x + 144, y: boxY + 96, width: 256, height: 46), radius: 8, fill: rgba(6, 95, 70, 0.88), stroke: rgba(52, 211, 153, 0.95), lineWidth: 1.6)
+    drawText(ctx, "あてはめた日本語", x: b3x + 272, y: boxY + 119, font: makeHeavyFont(size: 22), color: rgba(236, 253, 245, 1.0), align: .center)
+    drawText(ctx, "選択バーにも日本語が表示され、見直しが楽に！", x: b3x + 48, y: boxY + 188, font: makeFont(size: 19, bold: true), color: rgba(224, 242, 254, 0.95))
 }
 
 // MARK: - SLIDE 3 / 3: "Abyss of Madness" Button (Time Extension & Deeper Understanding — NO Auto-Fill Spoiler!)
@@ -587,56 +588,58 @@ func renderSlide3(_ ctx: CGContext) {
     // Numbered pin on Abyss button
     drawNumberPin(ctx, cx: Double(phoneRect.maxX) - 6, cy: 471, num: "!", fill: rgba(220, 38, 38, 0.98))
 
-    // Right Column: 3 Large Point Cards (x: 764..1856)
+    // Right Column: 2 Large, Clean Point Cards (x: 764..1856)
     let rightX = 764.0
     let rightW = 1092.0
 
-    let points: [(String, String, String, String, CGColor)] = [
+    let points: [(String, String?, [String], CGColor)] = [
         (
             "POINT 1",
-            "画面の一番下にある赤いボタン",
-            "クリック音一覧を最下部までスクロールすると、",
-            "赤い「狂気の深淵」ボタンが配置されています。",
+            nil,
+            [
+                "画面の一番下の赤いボタンから",
+                "「狂気の深淵」を覗ける"
+            ],
             rgba(239, 68, 68, 0.95)
         ),
         (
             "POINT 2",
             "検討時間を延長し、理解を深める",
-            "このボタンを押すことで検討時間を延長でき、",
-            "クジラの言語をより深く理解できるようになります。",
+            [
+                "このボタンを押すことで検討時間を延長でき、",
+                "クジラの言語をより深く理解できるようになります。"
+            ],
             rgba(249, 115, 22, 0.95)
-        ),
-        (
-            "POINT 3",
-            "使うときは必ず GM にもお知らせください",
-            "誤押し防止の確認画面（「戻る」／「覗く」）が出るので安心です。",
-            "※ 検討時間の延長を行うため、使用時は GM へ声をかけてください。",
-            rgba(56, 189, 248, 0.95)
         )
     ]
 
     for (idx, pt) in points.enumerated() {
-        let cy = 148.0 + Double(idx) * 296.0
+        let cardH = 340.0
+        let cy = 196.0 + Double(idx) * 394.0
         fillRoundedRect(
             ctx,
-            rect: CGRect(x: rightX, y: cy, width: rightW, height: 264),
-            radius: 20,
+            rect: CGRect(x: rightX, y: cy, width: rightW, height: cardH),
+            radius: 22,
             fill: rgba(16, 18, 32, 0.95),
-            stroke: pt.4.copy(alpha: 0.72),
-            lineWidth: 2.4,
+            stroke: pt.3.copy(alpha: 0.72),
+            lineWidth: 2.6,
             shadowColor: rgba(0, 0, 0, 0.45),
             shadowBlur: 18
         )
 
-        fillRoundedRect(ctx, rect: CGRect(x: rightX + 20, y: cy + 28, width: 8, height: 208), radius: 4, fill: pt.4)
+        fillRoundedRect(ctx, rect: CGRect(x: rightX + 22, y: cy + 32, width: 8, height: cardH - 64), radius: 4, fill: pt.3)
 
-        fillRoundedRect(ctx, rect: CGRect(x: rightX + 48, y: cy + 32, width: 152, height: 48), radius: 10, fill: pt.4.copy(alpha: 0.22) ?? pt.4, stroke: pt.4, lineWidth: 2.0)
-        drawText(ctx, pt.0, x: rightX + 124, y: cy + 56, font: makeMonoFont(size: 22, bold: true), color: rgba(255, 255, 255, 1.0), align: .center)
+        fillRoundedRect(ctx, rect: CGRect(x: rightX + 52, y: cy + 38, width: 158, height: 52), radius: 10, fill: pt.3.copy(alpha: 0.22) ?? pt.3, stroke: pt.3, lineWidth: 2.0)
+        drawText(ctx, pt.0, x: rightX + 131, y: cy + 64, font: makeMonoFont(size: 24, bold: true), color: rgba(255, 255, 255, 1.0), align: .center)
 
-        drawText(ctx, pt.1, x: rightX + 222, y: cy + 56, font: makeHeavyFont(size: 34), color: rgba(255, 255, 255, 1.0))
-
-        drawText(ctx, pt.2, x: rightX + 52, y: cy + 136, font: makeFont(size: 27, bold: true), color: rgba(248, 250, 252, 1.0))
-        drawText(ctx, pt.3, x: rightX + 52, y: cy + 190, font: makeFont(size: 26, bold: true), color: idx == 2 ? rgba(186, 230, 253, 1.0) : rgba(254, 202, 202, 1.0))
+        if let heading = pt.1 {
+            drawText(ctx, heading, x: rightX + 234, y: cy + 64, font: makeHeavyFont(size: 36), color: rgba(255, 255, 255, 1.0))
+            drawText(ctx, pt.2[0], x: rightX + 56, y: cy + 168, font: makeFont(size: 30, bold: true), color: rgba(248, 250, 252, 1.0))
+            drawText(ctx, pt.2[1], x: rightX + 56, y: cy + 232, font: makeFont(size: 30, bold: true), color: rgba(254, 202, 202, 1.0))
+        } else {
+            drawText(ctx, pt.2[0], x: rightX + 56, y: cy + 162, font: makeHeavyFont(size: 40), color: rgba(255, 255, 255, 1.0))
+            drawText(ctx, pt.2[1], x: rightX + 56, y: cy + 232, font: makeHeavyFont(size: 40), color: rgba(254, 202, 202, 1.0))
+        }
     }
 }
 
