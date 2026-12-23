@@ -406,15 +406,17 @@ func renderSlide2(_ ctx: CGContext) {
     drawText(ctx, "○  成功した場合（成立）", x: lx + 231, y: ty + 57, font: makeHeavyFont(size: 27), color: rgba(236, 253, 245, 1.0), align: .center)
 
     // Mini Monitor Preview (Success)
-    fillRoundedRect(ctx, rect: CGRect(x: lx + 34, y: ty + 106, width: cardW - 68, height: 146), radius: 14, fill: rgba(4, 15, 28, 0.96), stroke: rgba(16, 185, 129, 0.7), lineWidth: 2.0)
-    fillRoundedRect(ctx, rect: CGRect(x: lx + 58, y: ty + 126, width: 256, height: 34), radius: 8, fill: rgba(6, 78, 59, 0.85), stroke: rgba(52, 211, 153, 0.8), lineWidth: 1.4)
-    drawText(ctx, "クジラのアクション", x: lx + 186, y: ty + 143, font: makeFont(size: 19, bold: true), color: rgba(167, 243, 208, 1.0), align: .center)
-    drawText(ctx, "音と波形が再生され、クジラの具体的な行動が表示される！", x: lx + 58, y: ty + 196, font: makeHeavyFont(size: 25), color: rgba(255, 255, 255, 1.0))
-    drawText(ctx, "（例：特定の方向へ動く・群れで反応を見せる 等）", x: lx + 58, y: ty + 230, font: makeFont(size: 20, bold: false), color: rgba(167, 243, 208, 0.9))
+    fillRoundedRect(ctx, rect: CGRect(x: lx + 34, y: ty + 100, width: cardW - 68, height: 140), radius: 14, fill: rgba(4, 15, 28, 0.96), stroke: rgba(16, 185, 129, 0.7), lineWidth: 2.0)
+    fillRoundedRect(ctx, rect: CGRect(x: lx + 58, y: ty + 118, width: 256, height: 34), radius: 8, fill: rgba(6, 78, 59, 0.85), stroke: rgba(52, 211, 153, 0.8), lineWidth: 1.4)
+    drawText(ctx, "クジラのアクション", x: lx + 186, y: ty + 135, font: makeFont(size: 19, bold: true), color: rgba(167, 243, 208, 1.0), align: .center)
+    drawText(ctx, "音と波形が再生され、クジラの具体的な行動が表示される！", x: lx + 58, y: ty + 186, font: makeHeavyFont(size: 25), color: rgba(255, 255, 255, 1.0))
+    drawText(ctx, "（例：特定の方向へ動く・群れで反応を見せる 等）", x: lx + 58, y: ty + 219, font: makeFont(size: 20, bold: false), color: rgba(167, 243, 208, 0.9))
 
     // Key points
-    drawText(ctx, "・正しい組み合わせと語順だと、音とともにクジラが行動する", x: lx + 40, y: ty + 306, font: makeFont(size: 26, bold: true), color: rgba(236, 253, 245, 1.0))
-    drawText(ctx, "・表示された行動を手がかりに、未知の音の意味を推理しよう", x: lx + 40, y: ty + 362, font: makeFont(size: 25, bold: false), color: rgba(186, 230, 253, 0.95))
+    drawText(ctx, "・正しい語順と組み合わせだと、", x: lx + 40, y: ty + 278, font: makeFont(size: 26, bold: true), color: rgba(236, 253, 245, 1.0))
+    drawText(ctx, "　音に反応したクジラの行動がわかる", x: lx + 40, y: ty + 314, font: makeFont(size: 26, bold: true), color: rgba(236, 253, 245, 1.0))
+    drawText(ctx, "・過去の音と行動の記録であり、", x: lx + 40, y: ty + 364, font: makeFont(size: 25, bold: false), color: rgba(186, 230, 253, 0.95))
+    drawText(ctx, "　実際にクジラが行動するわけではありません", x: lx + 40, y: ty + 400, font: makeFont(size: 25, bold: false), color: rgba(186, 230, 253, 0.95))
 
     // Right Card: FAILURE (失敗した場合)
     let rx = 980.0

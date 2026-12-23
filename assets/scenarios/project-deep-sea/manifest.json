@@ -383,8 +383,8 @@
       "format": "png",
       "participantApp": false,
       "legacyUrl": null,
-      "bytes": 786624,
-      "sha256": "a1cccfa975fe31e3bbcfba44260e3453ad90c4952266ef52b7aa67ce6d94a67e"
+      "bytes": 802264,
+      "sha256": "af10fec80bf1e7ce03f6ee2717196dfa41d6e21c172229a7c994a4b9e279e517"
     },
     {
       "id": "material-61",
@@ -471,8 +471,8 @@
       "format": "pdf",
       "participantApp": false,
       "legacyUrl": null,
-      "bytes": 2420835,
-      "sha256": "0bf98106798ffff0964097c61c893fbe50b25199ef6a104e867f90294093fc39"
+      "bytes": 2430118,
+      "sha256": "bfb6a743bd6bd5bd59d77f1f6c412a68e983ea9f416584e9b88d33ba39c17c13"
     },
     {
       "id": "material-57",
