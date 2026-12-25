@@ -855,9 +855,13 @@ function buildStandardCardFrontSvg(params: {
   categoryBadge: string;
   codeText: string;
   theme: CardVisualTheme;
+  orientation?: "portrait" | "landscape";
 }): string {
-  const w = 92 * MM;  // 260.787 pt
-  const h = 133 * MM; // 377.008 pt
+  const isLandscape = params.orientation === "landscape";
+  const wMm = isLandscape ? 133 : 92;
+  const hMm = isLandscape ? 92 : 133;
+  const w = wMm * MM;
+  const h = hMm * MM;
   const pad = 12;
   const cx = w / 2;
   const { theme } = params;
@@ -895,12 +899,12 @@ function buildStandardCardFrontSvg(params: {
   });
   const dividerY = blockTopY + 26 + titlePlaced.heightPt + 10;
 
-  return `${svgDocOpen(92, 133, `${params.codeText} ${params.title}（表面）`, theme.frontBgHex)}
+  return `${svgDocOpen(wMm, hMm, `${params.codeText} ${params.title}（表面）`, theme.frontBgHex)}
   <g id="Layer_Card_Frame">
     <rect x="2" y="2" width="${(w - 4).toFixed(2)}" height="${(h - 4).toFixed(2)}" rx="5" fill="${theme.frontBgHex}" stroke="${theme.borderHex}" stroke-width="2"/>
     <rect x="${pad}" y="${pad}" width="${timingW.toFixed(2)}" height="17" rx="3" fill="${theme.dayBgHex}" stroke="${theme.dayBorderHex}" stroke-width="0.9"/>
     <rect x="${(w - pad - catW).toFixed(2)}" y="${pad}" width="${catW.toFixed(2)}" height="17" rx="3" fill="${theme.badgeBgHex}"/>
-    <line x1="${(w * 0.12).toFixed(2)}" y1="${dividerY.toFixed(2)}" x2="${(w * 0.88).toFixed(2)}" y2="${dividerY.toFixed(2)}" stroke="${theme.dividerHex}" stroke-width="1.5"/>
+    <line x1="${(w * (isLandscape ? 0.2 : 0.12)).toFixed(2)}" y1="${dividerY.toFixed(2)}" x2="${(w * (isLandscape ? 0.8 : 0.88)).toFixed(2)}" y2="${dividerY.toFixed(2)}" stroke="${theme.dividerHex}" stroke-width="1.5"/>
     <line x1="${pad}" y1="${(h - 28).toFixed(2)}" x2="${(w - pad).toFixed(2)}" y2="${(h - 28).toFixed(2)}" stroke="${theme.dayBorderHex}" stroke-width="0.8" stroke-dasharray="3,2"/>
   </g>
   <g id="Layer_Card_Texts">
@@ -923,9 +927,13 @@ function buildStandardCardBackSvg(params: {
   codeText: string;
   theme: CardVisualTheme;
   enableColorHighlight?: boolean;
+  orientation?: "portrait" | "landscape";
 }): string {
-  const w = 92 * MM;  // 260.787 pt
-  const h = 133 * MM; // 377.008 pt
+  const isLandscape = params.orientation === "landscape";
+  const wMm = isLandscape ? 133 : 92;
+  const hMm = isLandscape ? 92 : 133;
+  const w = wMm * MM;
+  const h = hMm * MM;
   const pad = 11;
   const innerW = w - pad * 2;
   const { theme } = params;
@@ -1012,7 +1020,7 @@ function buildStandardCardBackSvg(params: {
 
   const timingX = w - pad - codeW - 5 - timingW;
 
-  return `${svgDocOpen(92, 133, `${params.codeText} ${params.title}（裏面）`, theme.backBgHex)}
+  return `${svgDocOpen(wMm, hMm, `${params.codeText} ${params.title}（裏面）`, theme.backBgHex)}
   <g id="Layer_Card_Frame">
     <rect x="2" y="2" width="${(w - 4).toFixed(2)}" height="${(h - 4).toFixed(2)}" rx="5" fill="${theme.backBgHex}" stroke="${theme.borderHex}" stroke-width="2"/>
     <rect x="${pad}" y="${pad}" width="${catW.toFixed(2)}" height="15" rx="2.5" fill="${theme.badgeBgHex}"/>
@@ -1734,7 +1742,7 @@ export function buildAllMaterialsSvgZipEntries(
     });
   });
 
-  // 4. 長津メモ（NG-01〜NG-07-2 表裏・オレンジ統一）
+  // 4. 長津メモ（NG-01〜NG-08-2 表裏・横長133mm×92mm・オレンジ統一）
   const ngTotal = String(input.nagatsuMemos.length).padStart(2, "0");
   const ngTheme = getNagatsuOrangeTheme();
   input.nagatsuMemos.forEach((nc) => {
@@ -1749,6 +1757,7 @@ export function buildAllMaterialsSvgZipEntries(
         categoryBadge: "長津メモ",
         codeText,
         theme: ngTheme,
+        orientation: "landscape",
       }),
     });
     entries.push({
@@ -1761,6 +1770,7 @@ export function buildAllMaterialsSvgZipEntries(
         codeText,
         theme: ngTheme,
         enableColorHighlight: true,
+        orientation: "landscape",
       }),
     });
   });

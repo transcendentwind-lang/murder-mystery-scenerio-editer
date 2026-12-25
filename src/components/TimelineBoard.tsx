@@ -1615,7 +1615,7 @@ export const TimelineBoard: React.FC<TimelineBoardProps> = ({
 
                   <div className="rounded border border-amber-800/40 bg-slate-950/80 p-3 text-[11px] text-amber-200">
                     <span className="font-semibold text-white block mb-1">
-                      🎙️ オペレーターからのアナウンス（NG-01 ／ Day 3 途中①指令書）:
+                      🎙️ オペレーターからのアナウンス（NG-02 ／ Day 3 途中①指令書）:
                     </span>
                     <p className="italic text-slate-200 leading-relaxed pl-2 border-l-2 border-amber-500">
                       「――洋上捜索ヘリより入電！ アクティブソナーにより鳥島沖の深海で巨大生物の現在位置を捕捉いたしました！ これまでの移動経路と時刻から算出すると、巨大生物は【時速約6km・日速約150km】のペースで北上を続けており、このまま進めば明日にはさらに北方の【明神礁周辺】へ到達する見込みです！」
@@ -4019,12 +4019,12 @@ export const TimelineBoard: React.FC<TimelineBoardProps> = ({
                   </button>
                 </div>
 
-                {/* ② 長津オペレーターの作戦成功アナウンス（NG-08） */}
+                {/* ② 長津オペレーターの作戦成功アナウンス（NG-08-1・NG-08-2） */}
                 <div className="rounded-xl border border-cyan-800/80 bg-[#091e24] p-4 space-y-2.5 shadow-md">
                   <div className="flex items-center justify-between border-b border-cyan-800/40 pb-1.5">
                     <span className="font-bold text-cyan-300 text-xs flex items-center gap-1.5">
                       <Radio className="h-4 w-4 text-cyan-400 animate-pulse" />
-                      <span>② 📢 【オペレーター 作戦成功アナウンス（NG-07-1・NG-07-2）】</span>
+                      <span>② 📢 【オペレーター 作戦成功アナウンス（NG-08-1・NG-08-2）】</span>
                     </span>
                   </div>
                   <div className="space-y-2 bg-black/60 p-3.5 rounded border border-cyan-950 text-slate-100 font-mono text-[11px] leading-relaxed">

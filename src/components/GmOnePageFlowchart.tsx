@@ -348,7 +348,7 @@ export const GmOnePageFlowchart: React.FC<GmOnePageFlowchartProps> = ({
           <div className="col-span-9 p-2 bg-slate-50/70 flex items-center text-[10.5px]">
             <div className="w-full space-y-0.5">
               <div className="font-bold text-slate-900">
-                🔵【共通進行】オペレーターより残距離240km・時速5kmで【残り48時間】と報告 ／ 魚雷命中後も深海で元の大きさに戻る傾向（NG-05・Day 5 開始時）
+                🔵【共通進行】オペレーターより残距離240km・時速5kmで【残り48時間】と報告 ／ 魚雷命中後も深海で元の大きさに戻る傾向（NG-06・Day 5 開始時）
               </div>
             </div>
           </div>

@@ -1223,7 +1223,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                         📡 【オペレーターからの案内】（※『DAY 1 指令書』と同文）
                       </div>
                       <p className="text-slate-200 font-semibold">
-                        「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン（総トン数約40t）』が突如全電源を喪失、AIS（自動船舶識別装置）も停波し、救難信号を発信した直後に通信が途絶いたしました。出港記録によると、同船は小笠原でスキューバダイビングの案内を行っており、船長1名と乗客のダイバー2名、計3名が乗船している模様です。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」
+                        「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン』が突如全電源を喪失、自動船舶識別装置も停波し、救難信号を発信した直後に通信が途絶いたしました。出港記録によると、同船は小笠原でスキューバダイビングの案内を行っており、船長1名と乗客のダイバー2名、計3名が乗船している模様です。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」
                       </p>
                     </div>
                     <p className="text-[11px] text-slate-300">
@@ -1904,7 +1904,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
 
                     <div className="rounded bg-slate-950/80 border border-amber-900/40 p-3 text-[11px] text-amber-200">
                       <p className="font-semibold text-white mb-1">
-                        🎙️ 総合オペレーターからのアナウンス（NG-01 ／ Day 3 途中①指令書）:
+                        🎙️ 総合オペレーターからのアナウンス（NG-02 ／ Day 3 途中①指令書）:
                       </p>
                       <blockquote className="border-l-2 border-amber-500 pl-3 py-1 text-slate-200 italic leading-relaxed">
                         「――洋上捜索ヘリより入電！ アクティブソナーにより鳥島沖の深海で巨大生物の現在位置を捕捉いたしました！ これまでの移動経路と時刻から算出すると、巨大生物は【時速約6km・日速約150km】のペースで北上を続けており、このまま進めば明日にはさらに北方の【明神礁周辺】へ到達する見込みです！」
@@ -2534,18 +2534,18 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     </div>
                   </div>
 
-                  {/* フェーズ1.5：魚雷攻撃失敗（深海での復活）＆ 防衛省作戦本部からの緊急入電（NG-05 ＆ DAY 5 指令書） */}
+                  {/* フェーズ1.5：魚雷攻撃失敗（深海での復活）＆ 防衛省作戦本部からの緊急入電（NG-06 ＆ DAY 5 指令書） */}
                   <div className="rounded-xl border border-red-800 bg-[#1e0d14] p-3.5 space-y-2.5 shadow-lg">
                     <span className="font-bold text-red-400 text-xs flex items-center gap-1.5 border-b border-red-900/50 pb-1.5">
                       <ShieldAlert className="h-4 w-4 text-red-400 animate-pulse" />
-                      【フェーズ1.5（Day 5 開始時）：危機到達まで残り48時間 ＆ 海上自衛隊の魚雷攻撃失敗・防衛省からの緊急照会（NG-05 ＆ DAY 5 指令書）】
+                      【フェーズ1.5（Day 5 開始時）：危機到達まで残り48時間 ＆ 海上自衛隊の魚雷攻撃失敗・防衛省からの緊急照会（NG-06 ＆ DAY 5 指令書）】
                     </span>
                     <div className="rounded-lg bg-black/60 border border-red-700/80 p-3 text-[11px] text-red-200 space-y-2">
                       <strong className="text-sky-300 block font-bold">📡 【前半：舟越（GM・気象庁リエゾン）からの状況報告（『DAY 5 指令書』上段前半）】</strong>
                       <p className="italic text-slate-200 leading-relaxed font-mono">
                         （🎙️ 第2オペレーター 舟越［GM・気象庁リエゾン］）:「伊豆諸島を北上する連続海底噴火を受け、気象庁は【富士山地下深部において微弱な火山性微動が観測された】と発表しました。駿河湾奥までの残距離は【約240km】、現在の巡航速度は【時速5km】であり、危機到達まで【残り48時間】と思われます。」
                       </p>
-                      <strong className="text-red-300 block font-bold pt-1">💥 【後半：長津からの緊急入電アナウンス（『DAY 5 指令書』上段後半・『長津メモ NG-05』と同文）】</strong>
+                      <strong className="text-red-300 block font-bold pt-1">💥 【後半：長津からの緊急入電アナウンス（『DAY 5 指令書』上段後半・『長津メモ NG-06』と同文）】</strong>
                       {day4GmDestinationDecision === "tokyo" && (
                         <div className="rounded bg-amber-950/70 border border-amber-700/80 p-2 text-[10.5px] text-amber-200">
                           <strong>🟡 【Day 4で「東京湾」と結論づけていた場合の展開差分（ペナルティなし）】:</strong>
@@ -2955,7 +2955,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     <div className="flex items-center justify-between border-b border-cyan-800/40 pb-1.5">
                       <span className="font-bold text-cyan-300 text-xs flex items-center gap-1.5">
                         <Sparkles className="h-4 w-4 text-cyan-400" />
-                        【フェーズ4.5：深夜の潜水艦SOFAR層での人工音源・大出力放流開始（NG-06）】
+                        【フェーズ4.5：深夜の潜水艦SOFAR層での人工音源・大出力放流開始（NG-07）】
                       </span>
                       <span className="text-[10px] text-cyan-300 font-mono bg-cyan-950 px-2 py-0.5 rounded border border-cyan-800">
                         潜水艦SOFAR放流開始
@@ -2963,7 +2963,7 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     </div>
                     <div className="rounded-lg bg-black/60 border border-cyan-900/60 p-2.5 text-[11px] text-slate-200 space-y-1.5">
                       <strong className="text-cyan-300 block font-bold">
-                        📢 【深夜潜水艦放流開始アナウンス（GM読み上げ用 ／ 長津メモ NG-06）】:
+                        📢 【深夜潜水艦放流開始アナウンス（GM読み上げ用 ／ 長津メモ NG-07）】:
                       </strong>
                       <p className="italic leading-relaxed font-mono text-cyan-100">
                         （🎙️ 総合オペレーター 長津）:「――海上自衛隊の潜水艦が水深1,000mの深海SOFAR層へ到達！ 水中スピーカーより、作成したクジラ言語音源の大出力での放流を開始いたしました！ 音波はSOFAR層に乗って、太平洋全域へと急速に拡散しています！ あとは夜明けの決戦までに、マッコウクジラの大群が駿河湾へ集結してくれるのを祈りましょう！」
@@ -3026,12 +3026,12 @@ export const GmDashboard: React.FC<GmDashboardProps> = ({ project, onNavigateToC
                     </div>
                   </div>
 
-                  {/* フェーズ2：長津オペレーターの作戦成功アナウンス（NG-08） */}
+                  {/* フェーズ2：長津オペレーターの作戦成功アナウンス（NG-08-1・NG-08-2） */}
                   <div className="rounded-xl border border-cyan-800/80 bg-[#091e24] p-3.5 space-y-2.5 shadow-md">
                     <div className="flex items-center justify-between border-b border-cyan-800/40 pb-1.5">
                       <span className="font-bold text-cyan-300 text-xs flex items-center gap-1.5">
                         <Radio className="h-4 w-4 text-cyan-400 animate-pulse" />
-                        <span>📢 【フェーズ2：オペレーター 作戦成功アナウンス（NG-07-1・NG-07-2）】</span>
+                        <span>📢 【フェーズ2：オペレーター 作戦成功アナウンス（NG-08-1・NG-08-2）】</span>
                       </span>
                     </div>
                     <div className="space-y-2 bg-black/50 p-3 rounded border border-cyan-950 text-slate-100 font-mono text-[11px] leading-relaxed">

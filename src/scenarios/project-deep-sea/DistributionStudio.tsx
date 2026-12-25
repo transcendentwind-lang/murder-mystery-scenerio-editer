@@ -1532,18 +1532,19 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
       startTrigger: "ゲーム開始時（全員がキャラクターハンドアウトを読み終えた時点）",
       handoutBadges: [
         "SP-01：黒い小さな隕石のかけら（朝潮へ配布）",
+        "長津メモ NG-01（Day 1 開始時：7名時は長津へ配布）",
         "DAY 1 指令書（朝潮へ配布 ※7名時は長津経由）",
       ],
       gmOpeningDescription:
         "「これより本編を開始します。現在、東京・霞が関にある海上保安庁本部の会議室には朝潮・貝浜・長津（6名時はGMが担当）の3名が、約1,000km離れた小笠原諸島・父島にある海上保安庁支部の会議室には坂凪・太刀魚・浪寄・初瀬の4名が集まっており、両会議室が通信回線で結ばれています。」",
       nagatsuAnnouncements: [
         {
-          sourceLabel: "『DAY 1 指令書』と同文",
-          text: "「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン（総トン数約40t）』が突如全電源を喪失、AIS（自動船舶識別装置）も停波し、救難信号を発信した直後に通信が途絶いたしました。出港記録によると、同船は小笠原でスキューバダイビングの案内を行っており、船長1名と乗客のダイバー2名、計3名が乗船している模様です。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」",
+          sourceLabel: "『DAY 1 指令書』および『長津メモ NG-01』と同文",
+          text: "「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン』が突如全電源を喪失、自動船舶識別装置も停波し、救難信号を発信した直後に通信が途絶いたしました。出港記録によると、同船は小笠原でスキューバダイビングの案内を行っており、船長1名と乗客のダイバー2名、計3名が乗船している模様です。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」",
         },
       ],
       gmGuides: [
-        "朝潮（PC1）へ『DAY 1 指令書』を手渡し（7名プレイ時は長津が上段を読み上げてから朝潮へ手渡し）、ミッション①に従ってメンバー全員の点呼・自己紹介（氏名・所属・専門分野）を行わせ、最後に朝潮から「それではこれより合同海難救助チームを設立する」とまとめさせます。",
+        "朝潮（PC1）へ『DAY 1 指令書』を手渡し（7名プレイ時は長津へ『長津メモ NG-01』を渡して読み上げてもらい、朝潮へ指令書を手渡し）、ミッション①に従ってメンバー全員の点呼・自己紹介（氏名・所属・専門分野）を行わせ、最後に朝潮から「それではこれより合同海難救助チームを設立する」とまとめさせます。",
       ],
     },
     {
@@ -1677,14 +1678,14 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
       phaseTitle: "目標捕捉・北上速度報告 ＆ 航空写真の受信・専門家2名（浪寄・貝浜）への緊急諮問",
       startTrigger: "ソノブイ索敵によって鳥島沖の巨大生物の現在位置（セクターB-3）を特定（または失敗時に広域残響から位置を捕捉）した直後",
       handoutBadges: [
-        "長津メモ NG-01・NG-02",
+        "長津メモ NG-02・NG-03",
         "DAY 3 途中① 指令書（朝潮へ配布）",
         "全体提示（索敵成功時）：洋上ソナー索敵撮影写真（近接浮上・索敵成功時）",
         "全体提示（索敵失敗時）：洋上ソナー索敵撮影写真（遠距離・索敵失敗時）＋ 浪寄へ『EV-22：撮影した画像の分析』を自動公開（現地調査1枠を消費）",
       ],
       nagatsuAnnouncements: [
         {
-          sourceLabel: "『DAY 3 途中① 指令書』および『長津メモ NG-01・NG-02』と同文",
+          sourceLabel: "『DAY 3 途中① 指令書』および『長津メモ NG-02・NG-03』と同文",
           text: "「――洋上捜索ヘリより入電！ アクティブソナーにより鳥島沖の深海で巨大生物の現在位置を捕捉いたしました！ これまでの移動経路と時刻から算出すると、巨大生物は【時速約6km・日速約150km】のペースで北上を続けており、このまま進めば明日にはさらに北方の【明神礁周辺】へ到達する見込みです！\n　続けて洋上捜索ヘリより緊急入電！ 撮影した航空写真データをメインスクリーンへ展開します……海面下に潜む漆黒の巨大生物、そして20本以上の無数の触手群を確認！\n２つの確認事項があります。\nまず浪寄准教授、通常のダイオウイカは10本の足です。それとは明らかに異なる無数の触手と数百mの巨大生物について、生物学的な所見をお願いします。\n次に、貝浜リエゾン、海上保安庁法20条に基づく警察比例の原則ではこの規模の目標に対処不可能です。法的に自衛隊の防衛出動、あるいは海上警備行動を要請すべきか、防衛省としての判断を求めます」",
         },
       ],
@@ -1701,12 +1702,12 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
       phaseTitle: "公式呼称（コードネーム）決定 ＆ 指揮官の最終決断",
       startTrigger: "専門家2名の所見共有およびDay 3の優先調査資料の共有が完了した時点（Day 3終盤）",
       handoutBadges: [
-        "長津メモ NG-03",
+        "長津メモ NG-04",
         "DAY 3 途中② 指令書（朝潮へ配布）",
       ],
       nagatsuAnnouncements: [
         {
-          sourceLabel: "『DAY 3 途中② 指令書』および『長津メモ NG-03（Day 3 達成時）』と同文",
+          sourceLabel: "『DAY 3 途中② 指令書』および『長津メモ NG-04（Day 3 達成時）』と同文",
           text: "「――防衛省および内閣官房より至急諮問が入電！『今後の公式対処記録および部隊動員計画にあたり、この未確認巨大生物のコードネームを当合同対策本部で決定してほしい』とのことです。現在、上層部からは日本神話の古き海神に由来する【ワタツミ】、もしくは海洋古伝承の異形神に由来する【クスルフ】の2案が有力候補として提示されています。もし、合同対策本部からの提案があればそれを優先するそうです。呼称を決定のうえ、朝潮危機管理官、指揮官として自衛隊への防衛出動を要請するか、または海上警備行動を発令するか最終意思決定をお願いいたします！」",
         },
       ],
@@ -1786,10 +1787,10 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
       phaseNumber: "DAY 4 フェーズ 3",
       phaseTitle: "防衛省「害獣駆除」方針による海上自衛隊の動員通達",
       startTrigger: "対策本部が最終到達予測地点（富士山または東京湾）を報告した直後（Day 4終盤）",
-      handoutBadges: ["長津メモ NG-04"],
+      handoutBadges: ["長津メモ NG-05"],
       nagatsuAnnouncements: [
         {
-          sourceLabel: "『長津メモ NG-04（Day 4 達成時）』と同文",
+          sourceLabel: "『長津メモ NG-05（Day 4 達成時）』と同文",
           text: "「――防衛省より至急通達が入電！ 内閣法制局の見解により武力侵略に対する『防衛出動』は見送られましたが、国民への重大危機を看過できない防衛省は内閣の合意を取り付け、【害獣駆除】という方針に基づき、海上自衛隊の動員を正式決定いたしました！ 八丈島〜御蔵島沖にて魚雷などの通常兵器による一斉駆除作戦を敢行します！」",
         },
       ],
@@ -1803,7 +1804,7 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
       startTrigger: "Day 4が終了し、Day 5へ移行した時点",
       handoutBadges: [
         "DAY 5 指令書（朝潮へ配布 ※前半：舟越 ／ 後半：長津）",
-        "長津メモ NG-05（Day 5 開始時：長津へ配布）",
+        "長津メモ NG-06（Day 5 開始時：長津へ配布）",
         "全体提示：Day 5 御蔵島沖噴火・富士山微動監視海図",
       ],
       gmOpeningDescription:
@@ -1816,12 +1817,12 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
         },
         {
           speakerType: "nagatsu",
-          sourceLabel: "『DAY 5 指令書』上段後半および『長津メモ NG-05』と同文（長津が読み上げ）",
+          sourceLabel: "『DAY 5 指令書』上段後半および『長津メモ NG-06』と同文（長津が読み上げ）",
           text: "「――暗号ホットラインに着信！ 貝浜リエゾンへ、防衛省作戦本部より直通無線が接続されました！『魚雷群が命中したと思われるが、目標の活動が停止しているかどうかは不明だ。しかし、目標が発している特有の振動が起きておらず、それにあわせて火山性の周期的な微動が収まっていることを確認できている。アクティブソナーでの確認では、【ゆっくりと深海に沈みこみながら、元の大きさに戻っている傾向】が確認できる。上層部ではさらに魚雷を投下する飽和攻撃で殲滅できると主張しているが、疑問が残る。浪寄准教授の意見を確認しておいてくれ！ あいつらはどうして魚雷の命中後に復活してしまうのか？ 魚雷投下以外の方法があるか検討してほしい』とのことです！」",
         },
       ],
       gmGuides: [
-        "まずは舟越（GM）が地図を示しながら前半（富士山地下の火山性微動・残り48時間）を報告し、続けて長津（PC7）に『長津メモ NG-05』を読み上げてもらったうえで朝潮へ『DAY 5 指令書』を手渡します。",
+        "まずは舟越（GM）が地図を示しながら前半（富士山地下の火山性微動・残り48時間）を報告し、続けて長津（PC7）に『長津メモ NG-06』を読み上げてもらったうえで朝潮へ『DAY 5 指令書』を手渡します。",
         "全体目的シート（DAY 5）を掲示し、防衛省作戦本部からの緊急照会に対し「①単一の生物ではなく多数のダイオウイカの超群体（コロニー）であるため、魚雷で一部を砕いても深海で再結合して元の大きさに戻ってしまうこと（浪寄）」を回答させます。",
         "続いて「②［A］神社の盟約の祝詞と［B］海野教授の研究を調査し、天敵である［C］マッコウクジラを集める作戦が有効ではないか（誰でも）」という共通認識・合意をプレイヤー同士の議論から引き出し、固まり次第フェーズ2（東京×小笠原の分断・同時進行マップ捜索ミッション）へ進みます。",
       ],
@@ -2037,10 +2038,10 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
       phaseNumber: "DAY 6 フェーズ 5",
       phaseTitle: "深海SOFAR層での新言語祝詞・大出力放流開始",
       startTrigger: "岸部運用企画局長の説得に成功し、第1潜水隊群への緊急出動命令が下った直後（Day 6終盤）",
-      handoutBadges: ["長津メモ NG-06"],
+      handoutBadges: ["長津メモ NG-07"],
       nagatsuAnnouncements: [
         {
-          sourceLabel: "『長津メモ NG-06（Day 6 達成時）』と同文",
+          sourceLabel: "『長津メモ NG-07（Day 6 達成時）』と同文",
           text: "「――海上自衛隊の潜水艦が水深1,000mの深海SOFAR層へ到達！ 水中スピーカーより、作成したクジラ言語音源の大出力での放流を開始いたしました！ 音波はSOFAR層に乗って、太平洋全域へと急速に拡散しています！ あとは夜明けの決戦までに、マッコウクジラの大群が駿河湾へ集結してくれるのを祈りましょう！」",
         },
       ],
@@ -2071,16 +2072,16 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
       phaseTitle: "マッコウクジラ大群の集結・深海大捕食 ＆ 富士山噴火危機の完全停止",
       startTrigger: "フェーズ1の開始ブリーフィングに続けて、深海ソナー探知および気象庁の火山観測データが入電した時点",
       handoutBadges: [
-        "長津メモ NG-07-1",
-        "長津メモ NG-07-2",
+        "長津メモ NG-08-1",
+        "長津メモ NG-08-2",
       ],
       nagatsuAnnouncements: [
         {
-          sourceLabel: "『長津メモ NG-07-1（Day 7 達成時①）』と同文",
+          sourceLabel: "『長津メモ NG-08-1（Day 7 達成時①）』と同文",
           text: "「長津です。パッシブソナーによる水中聴音網および海自潜水艦の光学探知から、一頭の白いマッコウクジラに続いて、クジラと思われる生物が100頭以上、駿河湾付近に集結しています。昨夜からの呼びかけに応えたものと考えられます。さらに太平洋全域から、後続の1,000頭近くが駿河湾への移動を示しています。\n　先ほどから、クジラが深海へと潜水を開始。水深1,000m付近の巨大生物への複数回の接触が見られます。大量のクジラが一斉に巨大生物に喰らいついていると考えられます。\n　潜水艦からのソナー探知の結果、巨大生物は急激にその大きさが縮小しており、さきほどクジラとの区別がつかなくなりました。同時に、この巨大生物から発せられていた特有の振動も完全に停止しています」",
         },
         {
-          sourceLabel: "『長津メモ NG-07-2（Day 7 達成時②）』と同文",
+          sourceLabel: "『長津メモ NG-08-2（Day 7 達成時②）』と同文",
           text: "「――気象庁火山監視課より緊急入電！ 富士山地下深部における火山性微動、急激に減衰しており、さきほど完全に停止が確認できました！\n　防衛省・自衛艦隊司令部より全潜水艦へ通達入電、『目標の完全消滅を確認。魚雷発射管閉鎖、全部隊攻撃中止』の命令がありました！\n　このあと引き続き巨大生物が復活してこないか継続監視を行うようですが、現状クジラたちが、太古からの盟約に従って巨大生物を殲滅。富士山噴火を直前で停止できたと考えられます。\n　皆さん、やりました。我々と、クジラの勝利です」",
         },
       ],
@@ -2088,7 +2089,7 @@ const GM_DAY_STRUCTURED_PHASES: Record<number, GmStructuredPhase[]> = {
     {
       phaseNumber: "DAY 7 フェーズ 3",
       phaseTitle: "防衛省 運用企画局長・岸部からの直通電話・個別資料（Day 7 配布）配布 ＆ 舟越（気象庁）からの太刀魚宛て緊急連絡（last-mission ➔ 吉備津連絡）",
-      startTrigger: "オペレーターの作戦成功アナウンス（NG-07-2）が完了し、対策本部に安堵が広がった直後",
+      startTrigger: "オペレーターの作戦成功アナウンス（NG-08-2）が完了し、対策本部に安堵が広がった直後",
       handoutBadges: [
         "🟦 SP-08〜SP-10：組織の論理（朝潮・貝浜・長津へ配布）",
         "🟪 SP-11：組織と現場の狭間（坂凪へ配布）",
@@ -2181,11 +2182,11 @@ ${PRE_GAME_GM_ANNOUNCEMENT_PART2}
 
   1: `■ DAY 1 フェーズ1：緊急対策回線の開設 ＆ 各員の点呼・自己紹介
 ⏱️ 開始タイミング・条件：ゲーム開始時（全員がキャラクターハンドアウトを読み終えた時点）
-📦 配布資料：朝潮へ『SP-01：黒い小さな隕石のかけら』『DAY 1 指令書』（7名時は長津経由）
+📦 配布資料：朝潮へ『SP-01：黒い小さな隕石のかけら』『DAY 1 指令書』、7名時は長津へ『長津メモ NG-01』
 📢【GMからの開始描写】：「これより本編を開始します。現在、東京・霞が関にある海上保安庁本部の会議室には朝潮・貝浜・長津（6名時はGMが担当）の3名が、約1,000km離れた小笠原諸島・父島にある海上保安庁支部の会議室には坂凪・太刀魚・浪寄・初瀬の4名が集まっており、両会議室が通信回線で結ばれています。」
 
-┏━━ 📡 オペレーターからの案内（『DAY 1 指令書』と同文） ━━┓
-「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン（総トン数約40t）』が突如全電源を喪失、AIS（自動船舶識別装置）も停波し、救難信号を発信した直後に通信が途絶いたしました。出港記録によると、同船は小笠原でスキューバダイビングの案内を行っており、船長1名と乗客のダイバー2名、計3名が乗船している模様です。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」
+┏━━ 📡 オペレーターからの案内（『DAY 1 指令書』・『長津メモ NG-01』と同文） ━━┓
+「東京本部および小笠原現地チームへ緊急入信。小笠原南西沖にて民間チャーター船『パパズドルフィン』が突如全電源を喪失、自動船舶識別装置も停波し、救難信号を発信した直後に通信が途絶いたしました。出港記録によると、同船は小笠原でスキューバダイビングの案内を行っており、船長1名と乗客のダイバー2名、計3名が乗船している模様です。救難信号の発信から現在20分が経過しております。それでは朝潮危機管理官、よろしくお願いします」
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 ・朝潮（PC1）の進行（ミッション①）で全員の点呼・自己紹介を行わせ、最後に「それではこれより合同海難救助チームを設立する」とまとめさせます。
 
@@ -2254,9 +2255,9 @@ ${PRE_GAME_GM_ANNOUNCEMENT_PART2}
 
 ■ DAY 3 フェーズ2：目標捕捉・北上速度報告 ＆ 航空写真の受信・専門家2名（浪寄・貝浜）への緊急諮問
 ⏱️ 開始タイミング・条件：ソノブイ索敵で鳥島沖の巨大生物の現在位置（B-3）を特定した直後
-📦 配布・提示：長津へ『長津メモ NG-01』『NG-02』、朝潮へ『DAY 3 途中① 指令書』、全体へ『成功時写真（失敗時は失敗時写真＋現地調査1枠を自動充当して浪寄へEV-22）』
+📦 配布・提示：長津へ『長津メモ NG-02』『NG-03』、朝潮へ『DAY 3 途中① 指令書』、全体へ『成功時写真（失敗時は失敗時写真＋現地調査1枠を自動充当して浪寄へEV-22）』
 
-┏━━ 📡 オペレーターからの案内（『DAY 3 途中① 指令書』・『長津メモ NG-01』『NG-02』と同文） ━━┓
+┏━━ 📡 オペレーターからの案内（『DAY 3 途中① 指令書』・『長津メモ NG-02』『NG-03』と同文） ━━┓
 「――洋上捜索ヘリより入電！ アクティブソナーにより鳥島沖の深海で巨大生物の現在位置を捕捉いたしました！ これまでの移動経路と時刻から算出すると、巨大生物は【時速約6km・日速約150km】のペースで北上を続けており、このまま進めば明日にはさらに北方の【明神礁周辺】へ到達する見込みです！
 　続けて洋上捜索ヘリより緊急入電！ 撮影した航空写真データをメインスクリーンへ展開します……海面下に潜む漆黒の巨大生物、そして20本以上の無数の触手群を確認！
 ２つの確認事項があります。
@@ -2266,9 +2267,9 @@ ${PRE_GAME_GM_ANNOUNCEMENT_PART2}
 
 ■ DAY 3 フェーズ3：公式呼称（コードネーム）決定 ＆ 指揮官の最終決断
 ⏱️ 開始タイミング・条件：浪寄・貝浜の所見共有とDay 3優先調査資料の共有が完了した時点（Day 3終盤）
-📦 配布：長津へ『長津メモ NG-03』、朝潮へ『DAY 3 途中② 指令書』
+📦 配布：長津へ『長津メモ NG-04』、朝潮へ『DAY 3 途中② 指令書』
 
-┏━━ 📡 オペレーターからの案内（『DAY 3 途中② 指令書』・『長津メモ NG-03』と同文） ━━┓
+┏━━ 📡 オペレーターからの案内（『DAY 3 途中② 指令書』・『長津メモ NG-04』と同文） ━━┓
 「――防衛省および内閣官房より至急諮問が入電！『今後の公式対処記録および部隊動員計画にあたり、この未確認巨大生物のコードネームを当合同対策本部で決定してほしい』とのことです。現在、上層部からは日本神話の古き海神に由来する【ワタツミ】、もしくは海洋古伝承の異形神に由来する【クスルフ】の2案が有力候補として提示されています。もし、合同対策本部からの提案があればそれを優先するそうです。呼称を決定のうえ、朝潮危機管理官、指揮官として自衛隊への防衛出動を要請するか、または海上警備行動を発令するか最終意思決定をお願いいたします！」
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛`,
 
@@ -2294,22 +2295,22 @@ ${PRE_GAME_GM_ANNOUNCEMENT_PART2}
 
 ■ DAY 4 フェーズ3：防衛省「害獣駆除」方針による海上自衛隊の動員通達
 ⏱️ 開始タイミング・条件：対策本部が最終到達予測地点を報告した直後（Day 4終盤）
-📦 配布：『長津メモ NG-04』
+📦 配布：『長津メモ NG-05』
 
-┏━━ 📡 オペレーターからの案内（『長津メモ NG-04』と同文） ━━┓
+┏━━ 📡 オペレーターからの案内（『長津メモ NG-05』と同文） ━━┓
 「――防衛省より至急通達が入電！ 内閣法制局の見解により武力侵略に対する『防衛出動』は見送られましたが、国民への重大危機を看過できない防衛省は内閣の合意を取り付け、【害獣駆除】という方針に基づき、海上自衛隊の動員を正式決定いたしました！ 八丈島〜御蔵島沖にて魚雷などの通常兵器による一斉駆除作戦を敢行します！」
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛`,
 
   5: `■ DAY 5 フェーズ1：御蔵島沖の海底噴火・残り48時間 ＆ 海上自衛隊の魚雷攻撃失敗（深海での復活）・防衛省からの緊急照会
 ⏱️ 開始タイミング・条件：Day 4が終了し、Day 5へ移行した時点
-📦 配布・提示：朝潮へ『DAY 5 指令書』（前半：舟越 ／ 後半：長津）、長津へ『長津メモ NG-05』配布 ＋ 『Day 5 監視海図』提示
+📦 配布・提示：朝潮へ『DAY 5 指令書』（前半：舟越 ／ 後半：長津）、長津へ『長津メモ NG-06』配布 ＋ 『Day 5 監視海図』提示
 📢【GMからの開始描写】：「Day 5を迎えました。本日も東京・霞が関にある海上保安庁本部の会議室（3名）と、小笠原・父島にある海上保安庁支部の会議室（4名）にそれぞれメンバーが集まり、両会議室を通信回線で繋いで対策会議を行っています。」
 
 ┏━━ 🎙️ 第2オペレーター 舟越（GM）からの案内（『DAY 5 指令書』上段前半と同文） ━━┓
 「伊豆諸島を北上する連続海底噴火を受け、気象庁は【富士山地下深部において微弱な火山性微動が観測された】と発表しました。駿河湾奥までの残距離は【約240km】、現在の巡航速度は【時速5km】であり、危機到達まで【残り48時間】と思われます。」
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
-┏━━ 📡 オペレーター 長津からの案内（『DAY 5 指令書』上段後半・『長津メモ NG-05』と同文） ━━┓
+┏━━ 📡 オペレーター 長津からの案内（『DAY 5 指令書』上段後半・『長津メモ NG-06』と同文） ━━┓
 「――暗号ホットラインに着信！ 貝浜リエゾンへ、防衛省作戦本部より直通無線が接続されました！『魚雷群が命中したと思われるが、目標の活動が停止しているかどうかは不明だ。しかし、目標が発している特有の振動が起きておらず、それにあわせて火山性の周期的な微動が収まっていることを確認できている。アクティブソナーでの確認では、【ゆっくりと深海に沈みこみながら、元の大きさに戻っている傾向】が確認できる。上層部ではさらに魚雷を投下する飽和攻撃で殲滅できると主張しているが、疑問が残る。浪寄准教授の意見を確認しておいてくれ！ あいつらはどうして魚雷の命中後に復活してしまうのか？ 魚雷投下以外の方法があるか検討してほしい』とのことです！」
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 ・①多数のダイオウイカの超群体（コロニー）であるため魚雷で一部を砕いても深海で再結合して復活すること（浪寄）、②［A］盟約の祝詞と［B］海野教授の研究を調査し、天敵である［C］マッコウクジラを集める作戦が有効ではないか（誰でも）という合意を引き出させます。
@@ -2381,9 +2382,9 @@ ${PRE_GAME_GM_ANNOUNCEMENT_PART2}
 
 ■ DAY 6 フェーズ5：深海SOFAR層での新言語祝詞・大出力放流開始
 ⏱️ 開始タイミング・条件：岸部局長の説得に成功し、第1潜水隊群への緊急出動命令が下った直後（Day 6終盤）
-📦 配布：長津へ『長津メモ NG-06』
+📦 配布：長津へ『長津メモ NG-07』
 
-┏━━ 📡 オペレーターからの案内（『長津メモ NG-06』と同文） ━━┓
+┏━━ 📡 オペレーターからの案内（『長津メモ NG-07』と同文） ━━┓
 「――海上自衛隊の潜水艦が水深1,000mの深海SOFAR層へ到達！ 水中スピーカーより、作成したクジラ言語音源の大出力での放流を開始いたしました！ 音波はSOFAR層に乗って、太平洋全域へと急速に拡散しています！ あとは夜明けの決戦までに、マッコウクジラの大群が駿河湾へ集結してくれるのを祈りましょう！」
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛`,
 
@@ -2398,15 +2399,15 @@ ${PRE_GAME_GM_ANNOUNCEMENT_PART2}
 
 ■ DAY 7 フェーズ2：マッコウクジラ大群の集結・深海大捕食 ＆ 富士山噴火危機の完全停止
 ⏱️ 開始タイミング・条件：フェーズ1の開始ブリーフィングに続けて、深海ソナー探知および火山観測データが入電した時点
-📦 配布：長津へ『長津メモ NG-07-1』『NG-07-2』
+📦 配布：長津へ『長津メモ NG-08-1』『NG-08-2』
 
-┏━━ 📡 オペレーターからの案内①（『長津メモ NG-07-1』と同文） ━━┓
+┏━━ 📡 オペレーターからの案内①（『長津メモ NG-08-1』と同文） ━━┓
 「長津です。パッシブソナーによる水中聴音網および海自潜水艦の光学探知から、一頭の白いマッコウクジラに続いて、クジラと思われる生物が100頭以上、駿河湾付近に集結しています。昨夜からの呼びかけに応えたものと考えられます。さらに太平洋全域から、後続の1,000頭近くが駿河湾への移動を示しています。
 　先ほどから、クジラが深海へと潜水を開始。水深1,000m付近の巨大生物への複数回の接触が見られます。大量のクジラが一斉に巨大生物に喰らいついていると考えられます。
 　潜水艦からのソナー探知の結果、巨大生物は急激にその大きさが縮小しており、さきほどクジラとの区別がつかなくなりました。同時に、この巨大生物から発せられていた特有の振動も完全に停止しています」
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
-┏━━ 📡 オペレーターからの案内②（『長津メモ NG-07-2』と同文） ━━┓
+┏━━ 📡 オペレーターからの案内②（『長津メモ NG-08-2』と同文） ━━┓
 「――気象庁火山監視課より緊急入電！ 富士山地下深部における火山性微動、急激に減衰しており、さきほど完全に停止が確認できました！
 　防衛省・自衛艦隊司令部より全潜水艦へ通達入電、『目標の完全消滅を確認。魚雷発射管閉鎖、全部隊攻撃中止』の命令がありました！
 　このあと引き続き巨大生物が復活してこないか継続監視を行うようですが、現状クジラたちが、太古からの盟約に従って巨大生物を殲滅。富士山噴火を直前で停止できたと考えられます。
@@ -2414,7 +2415,7 @@ ${PRE_GAME_GM_ANNOUNCEMENT_PART2}
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
 ■ DAY 7 フェーズ3：防衛省 運用企画局長・岸部からの直通電話・個別資料（Day 7 配布）配布 ＆ 舟越（気象庁）からの太刀魚宛て緊急連絡（last-mission ➔ 吉備津連絡）
-⏱️ 開始タイミング・条件：オペレーターの作戦成功アナウンス（NG-07-2）が完了した直後
+⏱️ 開始タイミング・条件：オペレーターの作戦成功アナウンス（NG-08-2）が完了した直後
 📦 配布：個別資料（Day 7 配布）全7枚（🟦SP-08朝潮・SP-09貝浜・SP-10長津 ／ 🟪SP-11坂凪 ／ 🟥SP-12太刀魚・SP-13初瀬・SP-14浪寄）
 【🎙️ NPC：防衛省 運用企画局長・岸部（GM）】：
 「――朝潮君、貝浜君、聞こえるかね。……まずは、事態をここまで抑え込んだ君たちの尽力には感謝する。だがね……自衛隊の出動まで閣議決定しておいて、自衛隊側は何の活動もしなかったというのは、世間にも国会にも説明ができないんでね。ここは、海上自衛隊の出動を決めた総理が国民に説明するために、少し稼働したいと言っている。このあと、駿河湾沖合に向けて、自衛隊側から『害獣駆除の掃討攻撃（爆雷・魚雷投下）』を一斉に行わせる。……君たちの功績を出さず、国家防衛上の機密として処理したい。だが、君たちの功績として発表し、海上自衛隊は何もせずに解決できたとすることも、今ならばできる。クジラの祝詞などの詳細は伏せるがね。機転を効かせたヒーローとしてメディアにも取り上げてもらうことになる。どちらを選ぶか決めてほしい。このあとの政府の発表内容に関わるからな。少し私の方で時間を稼いでおく。また電話する」
@@ -2480,7 +2481,7 @@ const DEFAULT_GM_CHECKPOINTS: Record<number, string[]> = {
   3: [
     "【Day 3 開始時】Day 3のみ小笠原現地チームの4人全員（坂凪・太刀魚・浪寄・初瀬）が大型捜索ヘリコプターに乗り込み、巡視船『あきつしま』で洋上給油を受けながら鳥島沖へ向かう描写（東京本部3名は霞が関の会議室から無線接続）を行う。舟越（GM）が地図を示しながら鳥島沖噴火と作戦内容を報告し、貝浜（PC2）へ個別資料『SP-04：文民統制の仕組み』、朝潮へ『Day 3 ブリーフィング＆指揮官ミッションシート』を手渡してソノブイ3基による索敵任務を開始させる（目標時間: 30分）",
     "作戦海図（W-3100）上でソノブイ投下地点を決定させる（🎯正解位置：【B-3】 ／ ♨熱水域：【D-2・C-5】［噴火口：E-5］。B-3直上＝確定捕捉、B-3周囲1マス＝約20km先から反響あり、熱水域・噴火口直上＝ノイズで探知不能、熱水域・噴火口の周囲1マス＝直下不在だが周囲反響はノイズで探知不能）",
-    "【目標捕捉・北上速度報告と航空写真提示・失敗時処理】ソノブイ終了後、長津（オペレーター）アナウンス（NG-01：時速約6km・日速約150kmで北上、明日Day 4は明神礁周辺へ到達見込み）を行う。索敵成功時は『成功時の写真（近接浮上）』のみを提示。索敵失敗時は『失敗時の写真（遠距離・航跡波）』のみを提示し、小笠原現地の調査枠（2枠）のうち1枠を『F-3D：撮影した画像の分析（EV-22）』へ自動充当して浪寄へ公開する。その上で浪寄准教授（生物所見）と貝浜リエゾン（法的判断）へ諮問する",
+    "【目標捕捉・北上速度報告と航空写真提示・失敗時処理】ソノブイ終了後、長津（オペレーター）アナウンス（NG-02：時速約6km・日速約150kmで北上、明日Day 4は明神礁周辺へ到達見込み）を行う。索敵成功時は『成功時の写真（近接浮上）』のみを提示。索敵失敗時は『失敗時の写真（遠距離・航跡波）』のみを提示し、小笠原現地の調査枠（2枠）のうち1枠を『F-3D：撮影した画像の分析（EV-22）』へ自動充当して浪寄へ公開する。その上で浪寄准教授（生物所見）と貝浜リエゾン（法的判断）へ諮問する",
     "防衛省・官邸からの緊急諮問として、未確認巨大生物の公式呼称（コードネーム: ワタツミ／クスルフ／独自命名）を合議・決定させる",
     "朝潮危機管理官（PC1）に自衛隊への防衛出動要請、または海上警備行動発令の最終意思決定を行わせる（※どちらを選んでもDay 4終盤で同じ結果へ合流）",
     "合同対策本部の調査枠（東京側2枠、小笠原現地側2枠 ※ソノブイ失敗時は現地1枠をEV-22で消費したため残り1枠）を選択させ、証拠資料を開示する",
@@ -2490,10 +2491,10 @@ const DEFAULT_GM_CHECKPOINTS: Record<number, string[]> = {
     "このまま北上すると伊豆諸島マグマ網を経て【富士山地下マグマ網】へ直撃・破局噴火を招く危機を共有させる",
     "合同対策本部が即応総力体制へ移行し、テーブルの上に出ているこれまで選択していなかった調査資料とDay 4の調査資料をすべて自由に閲覧可能になったと案内する",
     "対策本部として巨大生物の最終目的地（富士山か東京湾か）を結論づけさせる（※『東京湾』と結論づけた場合、Day 6の岸部局長交渉で嫌味を言われる）",
-    "防衛省が「害獣駆除（災害派遣）」として海上自衛隊動員・実弾迎撃作戦を決定した通達（長津メモ NG-04）を長津が読み上げる",
+    "防衛省が「害獣駆除（災害派遣）」として海上自衛隊動員・実弾迎撃作戦を決定した通達（長津メモ NG-05）を長津が読み上げる",
   ],
   5: [
-    "【Day 5 開始時】東京・霞が関の本部会議室（3名）と小笠原・父島の支部会議室（4名）を通信で繋いで対策会議を行っている開始描写を行う。前半（富士山地下の火山性微動・残り48時間）を舟越（GM）が地図を示しながら報告し、続けて後半（魚雷命中後の深海での復活報告と防衛省照会）を長津が『長津メモ NG-05』で読み上げたうえで、朝潮へ『Day 5 ブリーフィング＆指揮官ミッションシート』を手渡す（目標時間: 15分 ※Day 5終了後に10分程度の休憩を入れる）",
+    "【Day 5 開始時】東京・霞が関の本部会議室（3名）と小笠原・父島の支部会議室（4名）を通信で繋いで対策会議を行っている開始描写を行う。前半（富士山地下の火山性微動・残り48時間）を舟越（GM）が地図を示しながら報告し、続けて後半（魚雷命中後の深海での復活報告と防衛省照会）を長津が『長津メモ NG-06』で読み上げたうえで、朝潮へ『Day 5 ブリーフィング＆指揮官ミッションシート』を手渡す（目標時間: 15分 ※Day 5終了後に10分程度の休憩を入れる）",
     "防衛省からの緊急照会に対し、「①超群体（コロニー）であるため魚雷で一部を砕いても深海で再結合して元の大きさに戻ってしまうこと（浪寄）」「②［A］盟約の祝詞と［B］海野教授の研究を調査し、天敵である［C］マッコウクジラを集める作戦が有効ではないか（誰でも）」を議論・合意させる",
     "【東京×小笠原の分断・同時進行マップ捜索ミッション（月島特定パズル×友達6人の証言パズルと3施設回収）】舟越（GM）が東京マップと父島A2マップを広げて分断調査を提案し、朝潮へ『Day 5 途中①指令書』を渡す。東京班には『①元住所（江東区・深川／木場）』で吉備津の容貌（黒縁丸眼鏡・紺ショルダーバッグにクジラの尾びれの木彫り）と転居・勤務先JAMSTECを掴ませ、各拠点と隠し拠点『小笠原酒場ボニンブルー』の地域特徴から現住所【月島・勝どき】を推理・特定して吉備津本人を発見させ、『EV-26：祝詞のクリック音構成』と【吉備津の直通連絡先】を入手させるとともに、小笠原班の依頼を受けて『⑤科学技術館』の解説員【柏木】から3つの機材（ダイブコンピュータ・水中マイク・防水カメラ）の保管場所を聞き出して共有させる。小笠原班には、①研究所から海野教授の友達6人（湊・潮見・神代・磯辺・網野・東京の柏木）の証言を集めさせ、立ち入り制限（④小笠原神社＝初瀬のみ／⑤気象庁観測所＝太刀魚のみ・パパズドルフィン倉庫のダイブコンピュータ確認後／⑥水産センター＝誰でも可）を活かして【①構文規則の草稿（EV-27）・②解析システムパスワード（whale-study）・③実録音響4つ（EV-28〜31）】の3つすべてを回収させる",
   ],
@@ -2503,11 +2504,11 @@ const DEFAULT_GM_CHECKPOINTS: Record<number, string[]> = {
     "アプリで『狂気の深淵を覗く』を使用した場合は【5分の猶予（＋5分延長）】の後、覗いたPCが心臓発作・心停止をアナウンス。GMが心停止を宣言してから数分以内に、坂凪または初瀬による救命処置の口頭宣言（東京班が倒れた場合は通信越しの遠隔救命指示の宣言）＋初瀬の導きによる『名前を呼んで戻ってこい・まだ死ぬなと声をかける』宣言があれば息を吹き返す（※身体演技や接触は不要）",
     "朝潮へ『Day 6 途中① 指令書』を渡し、長津が防衛省運用企画局長・岸部（きしべ）への直通回線を繋いで（7名時はPC7長津が宣言）、朝潮・貝浜を中心に電話交渉を行わせる（※Day 4で東京湾と結論づけていた場合は、岸部局長から嫌味を言わせる）",
     "【岸部局長の反論による思考誘導】もし『水深1,000mのSOFAR層』や『クジラの移動時間』が抜けていても、岸部局長が鋭く反論・質問することでプレイヤー自身にその場で考えさせて解答を導き出させる",
-    "岸部局長の作戦承諾と第1潜水隊群への緊急出動下令、明朝の現場部隊への「魚雷攻撃抑制（スタンドダウン）」通達を読み上げ、続けて深夜の潜水艦による深海SOFAR層での水中スピーカー（水中音響送信機）を用いた人工音源の大出力放流開始（長津メモ NG-06）を長津がアナウンスする",
+    "岸部局長の作戦承諾と第1潜水隊群への緊急出動下令、明朝の現場部隊への「魚雷攻撃抑制（スタンドダウン）」通達を読み上げ、続けて深夜の潜水艦による深海SOFAR層での水中スピーカー（水中音響送信機）を用いた人工音源の大出力放流開始（長津メモ NG-07）を長津がアナウンスする",
   ],
   7: [
     "【Day 7 開始時】東京・霞が関の本部会議室（3名）と小笠原・父島の支部会議室（4名）を通信で繋ぎ、両会議室から固唾を呑んで駿河湾の状況を見守っている開始描写を行う。舟越（GM）が地図を示しながら夜明けの接近状況を報告し、朝潮へ『Day 7 ブリーフィング＆指揮官ミッションシート』を手渡し、祝詞に応えて夜通し泳いできたマッコウクジラ群の駿河湾到達・巨大生物の大捕食・富士山微動の完全停止へ繋げる（目標時間: 15分）",
-    "オペレーターが作戦成功アナウンス（NG-07-1・NG-07-2：水中聴音網および深海ソナー・光学探知による一頭の白いクジラに続くクジラ100頭以上の集結・1,000頭近くの移動、巨大生物の消滅、富士山微動停止、全部隊攻撃中止）を報告する",
+    "オペレーターが作戦成功アナウンス（NG-08-1・NG-08-2：水中聴音網および深海ソナー・光学探知による一頭の白いクジラに続くクジラ100頭以上の集結・1,000頭近くの移動、巨大生物の消滅、富士山微動停止、全部隊攻撃中止）を報告する",
     "防衛省 運用企画局長・岸部からの直通電話を演出し（「少し私の方で時間を稼いでおく。また電話する」で締める）、個別資料（Day 7 配布）全7枚（🟦青：SP-08朝潮・SP-09貝浜・SP-10長津『組織の論理』 ／ 🟪紫：SP-11坂凪『組織と現場の狭間』 ／ 🟥赤：SP-12太刀魚・SP-13初瀬『盟約断絶の危機』・SP-14浪寄『海野研究の危険性』）を配布して議論の時間をとる。議論が始まってすぐ、【第2オペレーター・舟越（GM）から気象庁経由の緊急連絡として太刀魚を指名】し、海自潜水艦部隊の疑問とクジラが繰り返す同じクリック音の解析依頼を伝え、全員にアプリのコード入力で【last-mission】を入力させる",
     "【last-mission 4音声の確認 ➔ 吉備津への連絡】アプリで4つの音声（ド・ドーッカッカッ＝人間とクジラ、チ・トン・チ＝約束、ポ・ルル・トーン＝未知、タ・タン・ドーン＝未知）を確認させ、Day 5で入手した【吉備津の連絡先】へ連絡させる。吉備津から「その音ならわかります。クジラからの合図で、人間に対して『ありがとう』『ごちそうさま』、または『（約束が）完了した』という意味だ」と伝え、岸部へ報告させることで実弾魚雷の発射を完全中止させる。その上で総理への説明・公表方法を「選択肢A：自衛隊の作戦によって完全消滅した（自衛隊）」「選択肢B：合同対策本部の作戦が奏功し、完全消滅は自衛隊が確認できた（自分たち）」の2択から最終決断させる",
     "プレイヤーの選択に応じたテレビ臨時ニュース（パターンA：自衛隊の特命深海作戦により完全消滅を確認したとする報道［報道A］ ／ パターンB：合同対策本部の作戦が奏功し自衛隊が完全消滅を確認したとするヒーロー報道［報道B］）をGMが読み上げる",
@@ -2616,13 +2617,13 @@ function getGmNoteForDay(project: MMProject, dayNumber: number): GmProgressionNo
       existing.readAloudScript.includes("深海音響チャネル") ||
       (dayNumber === 0 && (!existing.readAloudScript.includes("ゲーム開始前 フェーズ1") || existing.readAloudScript.includes("天藍蒼穹") || existing.readAloudScript.includes("最終的な決定権と責任") || existing.readAloudScript.includes("もし6人の場合、長津は不在となります"))) ||
       (dayNumber >= 1 && !existing.readAloudScript.includes("【GMからの開始描写】")) ||
-      (dayNumber === 1 && (existing.readAloudScript.includes("ゲーム開始前アナウンス") || existing.readAloudScript.includes("これより合同海難救助チームを開設します") || !existing.readAloudScript.includes("出港記録によると") || !existing.readAloudScript.includes("ダイビングスーツを着た男性"))) ||
+      (dayNumber === 1 && (existing.readAloudScript.includes("ゲーム開始前アナウンス") || existing.readAloudScript.includes("これより合同海難救助チームを開設します") || !existing.readAloudScript.includes("出港記録によると") || !existing.readAloudScript.includes("ダイビングスーツを着た男性") || existing.readAloudScript.includes("総トン数約40t") || !existing.readAloudScript.includes("NG-01"))) ||
       (dayNumber === 2 && (existing.readAloudScript.includes("3つの調査項目から1つ") || existing.readAloudScript.includes("SP-03") || !existing.readAloudScript.includes("海洋災害合同対策本部"))) ||
-      (dayNumber === 3 && (existing.readAloudScript.includes("時速6.25km") || existing.readAloudScript.includes("移動スピードを算出し") || !existing.readAloudScript.includes("D-2") || existing.readAloudScript.includes("深海写真") || existing.readAloudScript.includes("通常のダイオウイカ（10本）"))) ||
-      (dayNumber === 4 && (!existing.readAloudScript.includes("自由に閲覧可能") || !existing.readAloudScript.includes("SP-03") || !existing.readAloudScript.includes("特別措置法案") || existing.readAloudScript.includes("昨日ヘリコプターで鳥島沖へ出動していた") || existing.readAloudScript.includes("有害鳥獣等駆除"))) ||
-      (dayNumber === 5 && (!existing.readAloudScript.includes("ダイブコンピュータ") || existing.readAloudScript.includes("SP-06") || existing.readAloudScript.includes("なぜ北上し、富士山を目指すのか") || existing.readAloudScript.includes("3つの研究内容") || !existing.readAloudScript.includes("クジラの尾びれの木彫り") || existing.readAloudScript.includes("構文のメモを取っていたよ"))) ||
-      (dayNumber === 6 && (existing.readAloudScript.includes("目安15分") || !existing.readAloudScript.includes("SP-06") || existing.readAloudScript.includes("徹夜で回収した") || existing.readAloudScript.includes("EV-26") || !existing.readAloudScript.includes("作成したクジラ言語音源"))) ||
-      (dayNumber === 7 && (!existing.readAloudScript.includes("SP-14") || !existing.readAloudScript.includes("last-mission") || !existing.readAloudScript.includes("海洋災害合同対策本部") || !existing.readAloudScript.includes("太刀魚さん、海上自衛隊からの連絡です") || existing.readAloudScript.includes("スタンドダウン")));
+      (dayNumber === 3 && (existing.readAloudScript.includes("時速6.25km") || existing.readAloudScript.includes("移動スピードを算出し") || !existing.readAloudScript.includes("D-2") || existing.readAloudScript.includes("深海写真") || existing.readAloudScript.includes("通常のダイオウイカ（10本）") || !existing.readAloudScript.includes("NG-04"))) ||
+      (dayNumber === 4 && (!existing.readAloudScript.includes("自由に閲覧可能") || !existing.readAloudScript.includes("SP-03") || !existing.readAloudScript.includes("特別措置法案") || existing.readAloudScript.includes("昨日ヘリコプターで鳥島沖へ出動していた") || existing.readAloudScript.includes("有害鳥獣等駆除") || !existing.readAloudScript.includes("NG-05"))) ||
+      (dayNumber === 5 && (!existing.readAloudScript.includes("ダイブコンピュータ") || existing.readAloudScript.includes("SP-06") || existing.readAloudScript.includes("なぜ北上し、富士山を目指すのか") || existing.readAloudScript.includes("3つの研究内容") || !existing.readAloudScript.includes("クジラの尾びれの木彫り") || existing.readAloudScript.includes("構文のメモを取っていたよ") || !existing.readAloudScript.includes("NG-06"))) ||
+      (dayNumber === 6 && (existing.readAloudScript.includes("目安15分") || !existing.readAloudScript.includes("SP-06") || existing.readAloudScript.includes("徹夜で回収した") || existing.readAloudScript.includes("EV-26") || !existing.readAloudScript.includes("作成したクジラ言語音源") || !existing.readAloudScript.includes("NG-07"))) ||
+      (dayNumber === 7 && (!existing.readAloudScript.includes("SP-14") || !existing.readAloudScript.includes("last-mission") || !existing.readAloudScript.includes("海洋災害合同対策本部") || !existing.readAloudScript.includes("太刀魚さん、海上自衛隊からの連絡です") || existing.readAloudScript.includes("スタンドダウン") || !existing.readAloudScript.includes("NG-08-2")));
 
     const script = isOldDefaultScript ? defaultNarration : existing.readAloudScript;
 
@@ -3495,6 +3496,8 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
     const isB5HandoutSheet = category === "handouts" && handoutViewMode === "sheet";
     const isSingleEvidenceSheet = category === "evidences" && evidenceViewMode === "single";
     const isNametagSheet = category === "gm_prep";
+    const isLandscapeDuplexCardSheet =
+      category === "handouts" && handoutViewMode === "nagatsu_cards";
     const isDuplexCardSheet =
       (category === "handouts" &&
         (handoutViewMode === "cards" || handoutViewMode === "nagatsu_cards")) ||
@@ -3510,7 +3513,13 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @page {
-      size: ${isSingleEvidenceSheet || isB5HandoutSheet ? "B5 portrait" : "A4 portrait"};
+      size: ${
+        isLandscapeDuplexCardSheet
+          ? "A4 landscape"
+          : isSingleEvidenceSheet || isB5HandoutSheet
+          ? "B5 portrait"
+          : "A4 portrait"
+      };
       margin: ${
         isDuplexCardSheet
           ? "0"
@@ -3671,6 +3680,100 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
         height: 133mm !important;
         min-height: 133mm !important;
         max-height: 133mm !important;
+        border: none !important;
+        background: transparent !important;
+      }
+      /* 長津メモ専用：A4横置き・4面（133mm × 92mm 横長カード・両面印刷対応） */
+      .duplex-a4-page-landscape {
+        position: relative !important;
+        width: 297mm !important;
+        height: 210mm !important;
+        padding: 10mm 12.5mm !important;
+        margin: 0 auto !important;
+        border: none !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        overflow: hidden !important;
+      }
+      .duplex-sheet-block:last-child .duplex-a4-page-landscape {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .duplex-cut-guide-land-h-top,
+      .duplex-cut-guide-land-h,
+      .duplex-cut-guide-land-h-bottom {
+        position: absolute !important;
+        left: 3mm !important;
+        right: 3mm !important;
+        height: 0 !important;
+        border-top: 0.25mm dashed #94a3b8 !important;
+        transform: translateY(-0.125mm) !important;
+        pointer-events: none !important;
+        z-index: 2 !important;
+      }
+      .duplex-cut-guide-land-h-top {
+        top: 7mm !important;
+      }
+      .duplex-cut-guide-land-h {
+        top: 105mm !important;
+      }
+      .duplex-cut-guide-land-h-bottom {
+        top: 203mm !important;
+      }
+      .duplex-cut-guide-land-v-left,
+      .duplex-cut-guide-land-v,
+      .duplex-cut-guide-land-v-right {
+        position: absolute !important;
+        top: 3mm !important;
+        bottom: 3mm !important;
+        width: 0 !important;
+        border-left: 0.25mm dashed #94a3b8 !important;
+        transform: translateX(-0.125mm) !important;
+        pointer-events: none !important;
+        z-index: 2 !important;
+      }
+      .duplex-cut-guide-land-v-left {
+        left: 9.5mm !important;
+      }
+      .duplex-cut-guide-land-v {
+        left: 148.5mm !important;
+      }
+      .duplex-cut-guide-land-v-right {
+        left: 287.5mm !important;
+      }
+      .duplex-card-grid-landscape {
+        position: relative !important;
+        z-index: 1 !important;
+        display: grid !important;
+        grid-template-columns: 133mm 133mm !important;
+        grid-template-rows: 92mm 92mm !important;
+        column-gap: 6mm !important;
+        row-gap: 6mm !important;
+        width: 272mm !important;
+        height: 190mm !important;
+        margin: 0 auto !important;
+      }
+      .card-face-landscape-133x92 {
+        position: relative !important;
+        z-index: 1 !important;
+        width: 133mm !important;
+        height: 92mm !important;
+        min-height: 92mm !important;
+        max-height: 92mm !important;
+        padding: 3.4mm 4.2mm !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+      }
+      .card-empty-slot-landscape {
+        width: 133mm !important;
+        height: 92mm !important;
+        min-height: 92mm !important;
+        max-height: 92mm !important;
         border: none !important;
         background: transparent !important;
       }
@@ -7514,16 +7617,16 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                   </div>
                 ) : (
                   /* ------------------------------------------------------------
-                     🎙️ 長津（PC7）専用 フェーズ進行＆ミッション達成時 長津メモ一覧（全8枚・表紙／内容ページ分離・両面印刷対応・オレンジ統一）
+                     🎙️ 長津（PC7）専用 フェーズ進行＆ミッション達成時 長津メモ一覧（全9枚・横長133mm×92mm・A4横4分割両面印刷対応・オレンジ統一）
                      ------------------------------------------------------------ */
                   <div className="space-y-6">
                     <div className="no-print border-b-2 border-slate-800 pb-3 flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <span className="text-xs font-bold tracking-widest text-slate-500 block">
-                          {project.title} ― 長津（PC7）専用 フェーズ進行＆ミッション達成時 長津メモ（全{NAGATSU_PHASE_CARDS.length}枚・A4 4分割 両面印刷レイアウト）
+                          {project.title} ― 長津（PC7）専用 フェーズ進行＆ミッション達成時 長津メモ（全{NAGATSU_PHASE_CARDS.length}枚・横長133mm×92mm ／ A4横 4分割 両面印刷レイアウト）
                         </span>
                         <h2 className="text-lg font-bold text-slate-900 mt-0.5">
-                          長津メモ一覧（全{NAGATSU_PHASE_CARDS.length}枚・NG-07は枝番2枚組）
+                          長津メモ一覧（全{NAGATSU_PHASE_CARDS.length}枚・横長デザイン ／ NG-08は枝番2枚組）
                         </h2>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -7533,14 +7636,14 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                           className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow hover:bg-emerald-500 transition"
                         >
                           <Printer className="h-3.5 w-3.5" />
-                          A4 両面印刷用（表紙／内容ページ）で印刷・PDF保存
+                          A4横 両面印刷用（表紙／内容ページ）で印刷・PDF保存
                         </button>
                       </div>
                     </div>
 
                     <div className="no-print rounded-lg border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-950 leading-relaxed">
-                      <strong>🖨️ コンビニ・キンコーズ・家庭用プリンタの両面印刷（長辺とじ）完全対応：</strong>
-                      奇数ページに<strong>「表紙のみ（4枚）」</strong>、偶数ページに<strong>「内容のみ（4枚・裏表が重なるよう左右反転配置）」</strong>が交互に並びます。そのまま1つのPDFとして<strong>「倍率100％（等倍）・両面印刷（長辺とじ）」</strong>で出力し、表面（奇数ページ）に入った<strong>上下左右＋中央の破線（タテ3本・ヨコ3本）</strong>に沿ってカットすると、四辺すべて均等な3mm余白（98×139mm）で表裏がピタッと一致します（※裏面には切り取り線を入れないため、印刷のわずかなズレでも余計な線が残りません）。
+                      <strong>🖨️ コンビニ・キンコーズ・家庭用プリンタのA4横・両面印刷（短辺とじ）完全対応：</strong>
+                      奇数ページに<strong>「表紙のみ（横長4枚）」</strong>、偶数ページに<strong>「内容のみ（横長4枚・裏表が重なるよう左右反転配置）」</strong>が交互に並びます。そのまま1つのPDFとして<strong>「A4横・倍率100％（等倍）・両面印刷（短辺とじ）」</strong>で出力し、表面（奇数ページ）に入った<strong>上下左右＋中央の破線（タテ3本・ヨコ3本）</strong>に沿ってカットすると、四辺すべて均等な3mm余白（139×98mm）で表裏がピタッと一致します（※裏面には切り取り線を入れないため、印刷のわずかなズレでも余計な線が残りません）。
                     </div>
 
                     {(() => {
@@ -7562,7 +7665,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                           return (
                             <div
                               key={slotKey}
-                              className="card-empty-slot hidden md:flex print:block items-center justify-center rounded-md border border-dashed border-slate-200 min-h-[380px] text-xs text-slate-400"
+                              className="card-empty-slot-landscape hidden md:flex print:block items-center justify-center rounded-md border border-dashed border-slate-200 aspect-[133/92] text-xs text-slate-400"
                             >
                               <span className="no-print">（空白枠：両面位置合わせ用）</span>
                             </div>
@@ -7574,7 +7677,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                             data-handout-id={nc.id}
                             data-handout-face="front"
                             data-selected={nc.id === activePhaseCardId}
-                            className={`card-face-134mm rounded-md border-2 p-5 flex flex-col justify-between min-h-[380px] shadow-sm ${nc.id === activePhaseCardId ? "ring-2 ring-indigo-500 print:ring-0" : ""}`}
+                            className={`card-face-landscape-133x92 rounded-md border-2 p-4 flex flex-col justify-between aspect-[133/92] shadow-sm ${nc.id === activePhaseCardId ? "ring-2 ring-indigo-500 print:ring-0" : ""}`}
                             style={{
                               borderColor: nc.accentHex,
                               backgroundColor: "#fff7ed",
@@ -7599,7 +7702,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                               </span>
                             </div>
 
-                            <div className="my-auto py-5 text-center space-y-2">
+                            <div className="my-auto py-2 text-center space-y-2">
                               <div
                                 className="text-[11px] font-bold tracking-widest"
                                 style={{ color: nc.accentHex }}
@@ -7608,16 +7711,16 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                               </div>
                               {nc.frontTitleHtml ? (
                                 <div
-                                  className="card-front-title-20px text-[20px] text-xl font-black text-slate-900 leading-snug px-2"
+                                  className="card-front-title-20px text-[20px] font-black text-slate-900 leading-snug px-3"
                                   dangerouslySetInnerHTML={{ __html: nc.frontTitleHtml }}
                                 />
                               ) : (
-                                <div className="card-front-title-20px text-[20px] text-xl font-black text-slate-900 leading-snug px-2">
+                                <div className="card-front-title-20px text-[20px] font-black text-slate-900 leading-snug px-3">
                                   {nc.title}
                                 </div>
                               )}
                               <div
-                                className="mx-auto w-4/5 border-t-2 pt-2 text-xs font-bold"
+                                className="mx-auto w-3/5 border-t-2 pt-1.5 text-xs font-bold"
                                 style={{
                                   borderColor: nc.accentHex,
                                   color: nc.accentHex,
@@ -7628,7 +7731,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                             </div>
 
                             <div
-                              className="border-t border-dashed pt-2 flex items-center justify-end"
+                              className="border-t border-dashed pt-1.5 flex items-center justify-end"
                               style={{ borderColor: "#fdba74" }}
                             >
                               <span
@@ -7650,7 +7753,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                           return (
                             <div
                               key={slotKey}
-                              className="card-empty-slot hidden md:flex print:block items-center justify-center rounded-md border border-dashed border-slate-200 min-h-[380px] text-xs text-slate-400"
+                              className="card-empty-slot-landscape hidden md:flex print:block items-center justify-center rounded-md border border-dashed border-slate-200 aspect-[133/92] text-xs text-slate-400"
                             >
                               <span className="no-print">（空白枠：両面位置合わせ用）</span>
                             </div>
@@ -7662,7 +7765,7 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                             data-handout-id={nc.id}
                             data-handout-face="back"
                             data-selected={nc.id === activePhaseCardId}
-                            className={`card-face-134mm rounded-md border-2 bg-white p-5 flex flex-col justify-between min-h-[380px] shadow-sm ${nc.id === activePhaseCardId ? "ring-2 ring-indigo-500 print:ring-0" : ""}`}
+                            className={`card-face-landscape-133x92 rounded-md border-2 bg-white p-4 flex flex-col justify-between aspect-[133/92] shadow-sm ${nc.id === activePhaseCardId ? "ring-2 ring-indigo-500 print:ring-0" : ""}`}
                             style={{ borderColor: nc.accentHex }}
                           >
                             <div>
@@ -7697,13 +7800,13 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                                 className="border-b-2 pb-1 mb-1.5"
                                 style={{ borderColor: nc.accentHex }}
                               >
-                                <h4 className="text-base font-extrabold text-slate-900 tracking-tight">
+                                <h4 className="text-base font-extrabold text-slate-900 tracking-tight leading-snug">
                                   {nc.title}
                                 </h4>
                               </div>
 
                               <div
-                                className="card-body-12px text-[14px] leading-[1.65] text-slate-800 text-left [&_ruby]:whitespace-nowrap [&_rt]:text-[7.5px] [&_rt]:leading-none [&_rt]:tracking-tight [&_rt]:text-slate-600 [&_rt]:font-semibold"
+                                className="card-body-12px text-[14px] leading-[1.58] text-slate-800 text-left [&_ruby]:whitespace-nowrap [&_rt]:text-[7.5px] [&_rt]:leading-none [&_rt]:tracking-tight [&_rt]:text-slate-600 [&_rt]:font-semibold"
                                 dangerouslySetInnerHTML={{ __html: nc.rubyHtml }}
                               />
                             </div>
@@ -7721,24 +7824,24 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
 
                             return (
                               <React.Fragment key={`ng-sheet-${sheetIdx}`}>
-                                {/* 奇数ページ：表紙のみ 4枚 */}
+                                {/* 奇数ページ：表紙のみ 横長4枚 */}
                                 <div className="duplex-sheet-block space-y-2 print:space-y-0">
                                   <div className="no-print flex items-center justify-between rounded bg-slate-800 px-3 py-1.5 text-xs font-bold text-white">
                                     <span>
-                                      📄 第{sheetIdx + 1}シート 表面（{frontPageNum}ページ目）：【表紙のみ】4枚配置
+                                      📄 第{sheetIdx + 1}シート 表面（{frontPageNum}ページ目）：【表紙のみ】横長4枚配置（A4横）
                                     </span>
                                     <span className="font-mono text-[11px] text-slate-300">
                                       配置順：左上 ➔ 右上 ➔ 左下 ➔ 右下（表面のみ切り取り線あり）
                                     </span>
                                   </div>
-                                  <div className="duplex-a4-page rounded-lg border border-slate-200 bg-slate-50/40 p-4 relative">
-                                    <div className="duplex-cut-guide-h-top hidden print:block" />
-                                    <div className="duplex-cut-guide-h hidden print:block" />
-                                    <div className="duplex-cut-guide-h-bottom hidden print:block" />
-                                    <div className="duplex-cut-guide-v-left hidden print:block" />
-                                    <div className="duplex-cut-guide-v hidden print:block" />
-                                    <div className="duplex-cut-guide-v-right hidden print:block" />
-                                    <div className="duplex-card-grid grid grid-cols-1 md:grid-cols-2 gap-5">
+                                  <div className="duplex-a4-page-landscape rounded-lg border border-slate-200 bg-slate-50/40 p-4 relative">
+                                    <div className="duplex-cut-guide-land-h-top hidden print:block" />
+                                    <div className="duplex-cut-guide-land-h hidden print:block" />
+                                    <div className="duplex-cut-guide-land-h-bottom hidden print:block" />
+                                    <div className="duplex-cut-guide-land-v-left hidden print:block" />
+                                    <div className="duplex-cut-guide-land-v hidden print:block" />
+                                    <div className="duplex-cut-guide-land-v-right hidden print:block" />
+                                    <div className="duplex-card-grid-landscape grid grid-cols-1 md:grid-cols-2 gap-4">
                                       {frontOrder.map((c, slotIdx) =>
                                         renderNagatsuFront(c, `ng-f-${sheetIdx}-${slotIdx}`)
                                       )}
@@ -7746,18 +7849,18 @@ export const BuiltinDistributionStudio: React.FC<DocumentDesignStudioProps> = ({
                                   </div>
                                 </div>
 
-                                {/* 偶数ページ：内容のみ 4枚（長辺とじ裏面合わせ左右反転） */}
+                                {/* 偶数ページ：内容のみ 横長4枚（A4横・短辺とじ裏面合わせ左右反転） */}
                                 <div className="duplex-sheet-block space-y-2 print:space-y-0">
                                   <div className="no-print flex items-center justify-between rounded bg-indigo-900 px-3 py-1.5 text-xs font-bold text-white">
                                     <span>
-                                      📄 第{sheetIdx + 1}シート 裏面（{backPageNum}ページ目）：【内容のみ】4枚配置
+                                      📄 第{sheetIdx + 1}シート 裏面（{backPageNum}ページ目）：【内容のみ】横長4枚配置（A4横）
                                     </span>
                                     <span className="font-mono text-[11px] text-indigo-200">
-                                      ※両面印刷（長辺とじ）で表紙と一致するよう左右列を反転配置済み
+                                      ※A4横・両面印刷（短辺とじ）で表紙と一致するよう左右列を反転配置済み
                                     </span>
                                   </div>
-                                  <div className="duplex-a4-page rounded-lg border border-indigo-200 bg-indigo-50/20 p-4 relative">
-                                    <div className="duplex-card-grid grid grid-cols-1 md:grid-cols-2 gap-5">
+                                  <div className="duplex-a4-page-landscape rounded-lg border border-indigo-200 bg-indigo-50/20 p-4 relative">
+                                    <div className="duplex-card-grid-landscape grid grid-cols-1 md:grid-cols-2 gap-4">
                                       {backOrder.map((c, slotIdx) =>
                                         renderNagatsuBack(c, `ng-b-${sheetIdx}-${slotIdx}`)
                                       )}
